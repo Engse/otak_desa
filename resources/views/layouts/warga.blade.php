@@ -1,0 +1,152 @@
+{{--
+    Layout PORTAL WARGA - "Aurora Glass": header dua tingkat, hero aurora,
+    navigasi dropdown dari config/portal_nav.php, widget aksesibilitas, tombol
+    AI Desa. Pemakaian:
+
+        @extends('layouts.warga', ['title' => 'Judul', 'breadcrumbs' => [['Berita', route('public.berita.index')]], 'seo' => [...]])
+        @section('content') ... @endsection
+
+    Opsi: 'band' => false (tanpa pita judul, dipakai beranda).
+--}}
+@php
+    $seo = $seo ?? [];
+    $pageTitle = $seo['title'] ?? ($title ?? 'Portal Desa');
+    $seoTitle = $pageTitle.' — '.config('portal.village');
+    $seoDescription = $seo['description'] ?? 'Portal resmi informasi, layanan publik, dokumen, dan transparansi Pemerintah Desa Penambangan, Kecamatan Balongbendo, Kabupaten Sidoarjo, Jawa Timur.';
+    $canonical = $seo['canonical'] ?? url()->current();
+    $ogImage = $seo['image'] ?? null;
+    $showBand = $band ?? true;
+    $crumbs = $breadcrumbs ?? [];
+    $nav = config('portal_nav');
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta name="robots" content="{{ $seo['robots'] ?? 'index,follow' }}">
+    <link rel="canonical" href="{{ $canonical }}">
+
+    <meta property="og:site_name" content="{{ config('portal.name') }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    @if($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
+    <meta name="twitter:card" content="{{ $ogImage ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    @if($ogImage)<meta name="twitter:image" content="{{ $ogImage }}">@endif
+    @if(!empty($seo['jsonld']))
+        <script type="application/ld+json">{!! json_encode($seo['jsonld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    @endif
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'sans-serif'],
+                        body: ['Inter', 'ui-sans-serif', 'sans-serif'],
+                    },
+                    colors: {
+                        gov: {
+                            50: 'rgb(var(--c-gov-50) / <alpha-value>)', 100: 'rgb(var(--c-gov-100) / <alpha-value>)',
+                            200: 'rgb(var(--c-gov-200) / <alpha-value>)', 300: 'rgb(var(--c-gov-300) / <alpha-value>)',
+                            400: 'rgb(var(--c-gov-400) / <alpha-value>)', 500: 'rgb(var(--c-gov-500) / <alpha-value>)',
+                            600: 'rgb(var(--c-gov-600) / <alpha-value>)', 700: 'rgb(var(--c-gov-700) / <alpha-value>)',
+                            800: 'rgb(var(--c-gov-800) / <alpha-value>)', 900: 'rgb(var(--c-gov-900) / <alpha-value>)',
+                        },
+                        gold: { 400: '#f6c85f', 500: '#f0b429', 600: '#c98f0a' },
+                        accent: { 400: '#4be0f5', 500: '#22d3ee', 600: '#0fb4cf' },
+                    },
+                },
+            },
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>[x-cloak]{display:none !important}</style>
+    @stack('styles')
+</head>
+<body class="bg-white text-gov-900 font-body" x-data="{ loginOpen: false, searchOpen: false, mobileOpen: false }" @keydown.escape.window="searchOpen = false; loginOpen = false; mobileOpen = false">
+    <a href="#konten" class="skip-link">Lewati ke konten utama</a>
+
+    <x-warga.navbar :nav="$nav" />
+
+    <main id="konten">
+        @if($showBand)
+            <x-warga.page-band :title="$title ?? ''" :crumbs="$crumbs" />
+        @endif
+
+        @if(session('success') || session('error') || session('info'))
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-3" role="status" aria-live="polite">
+                @if(session('success'))<x-ui.alert type="success">{{ session('success') }}</x-ui.alert>@endif
+                @if(session('error'))<x-ui.alert type="error">{{ session('error') }}</x-ui.alert>@endif
+                @if(session('info'))<x-ui.alert type="info">{{ session('info') }}</x-ui.alert>@endif
+            </div>
+        @endif
+
+        @yield('content')
+    </main>
+
+    <x-warga.footer />
+
+    {{-- Widget aksesibilitas (kiri bawah) --}}
+    <div class="a11y-fab" x-data="{ open: false }">
+        <div x-show="open" x-cloak x-transition class="glass rounded-2xl shadow-2xl p-3 mb-3 w-56" role="dialog" aria-label="Pengaturan aksesibilitas">
+            <p class="text-xs font-bold text-gov-800 mb-2 px-1">Aksesibilitas</p>
+            <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                <button type="button" onclick="desaA11y('bigger')" class="btn-outline rounded-xl px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">A+ Perbesar</button>
+                <button type="button" onclick="desaA11y('smaller')" class="btn-outline rounded-xl px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">A- Perkecil</button>
+                <button type="button" onclick="desaA11y('contrast')" class="col-span-2 rounded-xl px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">Kontras tinggi</button>
+                <button type="button" onclick="desaA11y('reset')" class="col-span-2 rounded-xl px-3 py-2 text-gov-600 hover:bg-gov-50">Atur ulang</button>
+            </div>
+        </div>
+        <button type="button" @click="open = !open" :aria-expanded="open" aria-label="Buka pengaturan aksesibilitas"
+                class="w-12 h-12 rounded-full bg-gov-800 text-white shadow-xl flex items-center justify-center hover:scale-105 transition ring-4 ring-white/70">
+            <i data-lucide="accessibility" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    {{-- Tombol AI Desa (kanan bawah) --}}
+    @unless(request()->routeIs('public.ai-desa.*'))
+        <div class="ai-fab">
+            <a href="{{ route('public.ai-desa.chat') }}" class="btn btn-glow" aria-label="Tanya AI Desa">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> <span class="hidden sm:inline">Tanya AI Desa</span>
+            </a>
+        </div>
+    @endunless
+
+    {{-- Modal login perangkat desa --}}
+    <x-ui.modal show="loginOpen" title="Masuk Perangkat Desa" maxWidth="sm">
+        <form action="{{ route('staff.login') }}" method="POST" class="space-y-4">
+            @csrf
+            <x-form.input name="email" type="email" label="Email" required autocomplete="username" />
+            <x-form.input name="password" type="password" label="Kata sandi atau PIN" required autocomplete="current-password" hint="Akun demo: lihat README (khusus pengembangan)." />
+            <button type="submit" class="btn btn-primary w-full">
+                <i data-lucide="log-in" class="w-4 h-4"></i> Masuk
+            </button>
+        </form>
+    </x-ui.modal>
+
+    <script src="{{ asset('js/portal.js') }}" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () { if (window.lucide) { lucide.createIcons(); } });
+        document.addEventListener('alpine:initialized', function () {
+            Alpine.effect(function () { setTimeout(function () { if (window.lucide) { lucide.createIcons(); } }, 60); });
+        });
+    </script>
+    @stack('scripts')
+</body>
+</html>

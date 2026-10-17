@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '422', 'title' => 'Data tidak dapat diproses', 'message' => 'Data yang dikirim tidak valid. Periksa kembali isian Anda lalu coba lagi.', 'detail' => isset($exception) && $exception->getMessage() && ! app()->environment('production') ? $exception->getMessage() : null])

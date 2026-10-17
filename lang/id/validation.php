@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'accepted' => ':attribute harus diterima.',
+    'array' => ':attribute harus berupa daftar.',
+    'between' => [
+        'numeric' => ':attribute harus antara :min dan :max.',
+        'file' => 'Ukuran :attribute harus antara :min dan :max kilobyte.',
+        'string' => 'Panjang :attribute harus antara :min dan :max karakter.',
+        'array' => ':attribute harus memiliki :min sampai :max item.',
+    ],
+    'boolean' => ':attribute harus bernilai benar atau salah.',
+    'date' => ':attribute bukan tanggal yang valid.',
+    'digits' => ':attribute harus :digits digit.',
+    'email' => ':attribute harus berupa alamat email yang valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'file' => ':attribute harus berupa berkas.',
+    'image' => ':attribute harus berupa gambar.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => ':attribute harus berupa bilangan bulat.',
+    'max' => [
+        'numeric' => ':attribute tidak boleh lebih dari :max.',
+        'file' => 'Ukuran :attribute tidak boleh lebih dari :max kilobyte.',
+        'string' => ':attribute tidak boleh lebih dari :max karakter.',
+        'array' => ':attribute tidak boleh memiliki lebih dari :max item.',
+    ],
+    'mimes' => ':attribute harus berupa berkas bertipe: :values.',
+    'min' => [
+        'numeric' => ':attribute minimal :min.',
+        'file' => 'Ukuran :attribute minimal :min kilobyte.',
+        'string' => ':attribute minimal :min karakter.',
+        'array' => ':attribute minimal memiliki :min item.',
+    ],
+    'numeric' => ':attribute harus berupa angka.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':attribute wajib diisi.',
+    'required_if' => ':attribute wajib diisi bila :other bernilai :value.',
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah digunakan.',
+    'uploaded' => ':attribute gagal diunggah.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi saat ini salah.',
+
+    'custom' => [],
+
+    'attributes' => [
+        'title' => 'Judul', 'slug' => 'Slug', 'category_id' => 'Kategori', 'content' => 'Isi berita', 'excerpt' => 'Ringkasan',
+        'photo' => 'Foto utama', 'file' => 'Berkas', 'files' => 'Berkas', 'email' => 'Email', 'password' => 'Kata sandi',
+        'nik' => 'NIK', 'applicant_name' => 'Nama pemohon', 'phone_number' => 'Nomor HP', 'letter_type_id' => 'Jenis surat',
+        'reporter_name' => 'Nama pelapor', 'reporter_nik' => 'NIK', 'reporter_contact' => 'Kontak', 'category' => 'Kategori',
+        'subject' => 'Judul pengaduan', 'description' => 'Deskripsi', 'location' => 'Lokasi', 'attachment' => 'Lampiran',
+        'activity' => 'Nama kegiatan', 'access_level' => 'Hak akses', 'status' => 'Status', 'period' => 'Periode', 'year' => 'Tahun',
+        'tags' => 'Tag', 'note' => 'Catatan', 'rejection_reason' => 'Alasan penolakan', 'response' => 'Tanggapan',
+        'ktp_file' => 'Berkas KTP', 'kk_file' => 'Berkas KK', 'supporting_files' => 'Dokumen pendukung', 'published_at' => 'Tanggal tayang',
+    ],
+];

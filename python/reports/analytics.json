@@ -1,0 +1,292 @@
+{
+  "service": {
+    "validation": {
+      "rows": 161,
+      "rows_with_issue": 8,
+      "issues": {
+        "nik_invalid": 2,
+        "phone_invalid": 2,
+        "status_invalid": 1,
+        "purpose_empty": 1,
+        "date_order": 1,
+        "duplicate_within_7d": 1
+      },
+      "issue_rows": {
+        "nik_invalid": [
+          "SRT-2026-0004",
+          "SRT-2026-0012"
+        ],
+        "phone_invalid": [
+          "SRT-2026-0018",
+          "SRT-2026-0024"
+        ],
+        "status_invalid": [
+          "SRT-2026-0030"
+        ],
+        "purpose_empty": [
+          "SRT-2026-0042"
+        ],
+        "date_order": [
+          "SRT-2026-0036"
+        ],
+        "duplicate_within_7d": [
+          "SRT-2026-DUP1"
+        ]
+      },
+      "rows_clean": 153
+    },
+    "quality": {
+      "completeness": 0.997,
+      "validity": 0.991,
+      "uniqueness": 0.994,
+      "overall": 0.994
+    },
+    "statistics": {
+      "total": 153,
+      "by_type": {
+        "SKD": 52,
+        "SKU": 28,
+        "SKCK": 23,
+        "N1": 17,
+        "SKL": 14,
+        "SKTM": 11,
+        "SKM": 8
+      },
+      "by_status": {
+        "completed": 103,
+        "processing": 15,
+        "rejected": 10,
+        "verified": 8,
+        "submitted": 6,
+        "needs_revision": 6,
+        "approved": 5
+      },
+      "avg_days_completed": 2.74,
+      "median_days_completed": 2.44,
+      "sla_compliance_rate": 0.214,
+      "revision_rate": 0.039,
+      "monthly": {
+        "2026-06-01": 38,
+        "2026-07-01": 45,
+        "2026-08-01": 25,
+        "2026-09-01": 45
+      }
+    },
+    "classifier": {
+      "samples": 153,
+      "folds": 5,
+      "accuracy": 0.993,
+      "macro_f1": 0.989
+    },
+    "example_suggestion": [
+      [
+        "SKCK",
+        0.874
+      ],
+      [
+        "N1",
+        0.049
+      ]
+    ],
+    "segments": [
+      {
+        "letter_type": "N1",
+        "volume": 17,
+        "avg_days": 2.6,
+        "revision_rate": 0.0,
+        "cluster": 1,
+        "segment": "Layanan reguler"
+      },
+      {
+        "letter_type": "SKCK",
+        "volume": 23,
+        "avg_days": 1.94,
+        "revision_rate": 0.04,
+        "cluster": 0,
+        "segment": "Layanan volume tinggi"
+      },
+      {
+        "letter_type": "SKD",
+        "volume": 52,
+        "avg_days": 1.84,
+        "revision_rate": 0.06,
+        "cluster": 0,
+        "segment": "Layanan volume tinggi"
+      },
+      {
+        "letter_type": "SKL",
+        "volume": 14,
+        "avg_days": 2.48,
+        "revision_rate": 0.07,
+        "cluster": 0,
+        "segment": "Layanan volume tinggi"
+      },
+      {
+        "letter_type": "SKM",
+        "volume": 8,
+        "avg_days": 1.13,
+        "revision_rate": 0.0,
+        "cluster": 1,
+        "segment": "Layanan reguler"
+      },
+      {
+        "letter_type": "SKTM",
+        "volume": 11,
+        "avg_days": 2.34,
+        "revision_rate": 0.0,
+        "cluster": 1,
+        "segment": "Layanan reguler"
+      },
+      {
+        "letter_type": "SKU",
+        "volume": 28,
+        "avg_days": 6.07,
+        "revision_rate": 0.04,
+        "cluster": 2,
+        "segment": "Layanan proses lambat"
+      }
+    ],
+    "privacy": {
+      "direct_identifier_columns": [
+        "nik",
+        "name",
+        "phone"
+      ],
+      "quasi_identifiers": [
+        "rt",
+        "rw",
+        "gender",
+        "age_group"
+      ],
+      "k_target": 3,
+      "min_group_size": 1,
+      "groups": 76,
+      "groups_below_k": 55,
+      "records_below_k": 79,
+      "share_records_below_k": 0.516,
+      "risk": "tinggi",
+      "after_generalization": {
+        "quasi_identifiers": [
+          "rw",
+          "age_group"
+        ],
+        "min_group_size": 6,
+        "records_below_k": 0
+      },
+      "recommendation": "Publikasikan hanya agregat; hapus kolom pengenal langsung; gabungkan RT ke RW dan batasi kelompok umur; sembunyikan sel dengan jumlah < 3."
+    }
+  },
+  "monitoring": {
+    "eda": {
+      "letters": {
+        "mean": 15.67,
+        "std": 9.06,
+        "min": 8.0,
+        "q1": 10.0,
+        "median": 13.5,
+        "q3": 17.25,
+        "max": 42.0,
+        "cv": 0.578
+      },
+      "complaints": {
+        "mean": 7.25,
+        "std": 1.91,
+        "min": 4.0,
+        "q1": 6.0,
+        "median": 7.0,
+        "q3": 8.25,
+        "max": 11.0,
+        "cv": 0.264
+      }
+    },
+    "kpi": {
+      "programs": 10,
+      "avg_progress": 59.7,
+      "weighted_progress": 59.6,
+      "weighted_absorption": 64.4,
+      "avg_spi": 0.77,
+      "late_risk": [
+        "Rehabilitasi Balai Dusun B",
+        "Pembangunan Gapura Batas Desa",
+        "Pengerasan Jalan Usaha Tani"
+      ],
+      "budget_mismatch": [
+        "Pembangunan Gapura Batas Desa"
+      ]
+    },
+    "letters": {
+      "trend": {
+        "slope_per_period": 1.615,
+        "direction": "naik",
+        "pct_change_first3_vs_last3": 172.4
+      },
+      "anomalies": {
+        "zscore": [
+          9
+        ],
+        "iqr": [
+          3,
+          9
+        ],
+        "isolation_forest": [
+          3,
+          9
+        ],
+        "consensus": [
+          3,
+          9
+        ]
+      },
+      "forecast": {
+        "method": "linear",
+        "backtest_mae": {
+          "linear": 14.27,
+          "holt": 16.93
+        },
+        "forecast": [
+          26.2,
+          27.8,
+          29.4
+        ],
+        "note": "Prakiraan indikatif berdasarkan pola historis; bukan jaminan."
+      },
+      "narrative": "letters cenderung naik (kemiringan +1.61 per periode); rata-rata 3 periode terakhir +172% dibanding 3 periode awal; anomali pada 2026-01 (8), 2026-07 (42). (Bahan pertimbangan, bukan keputusan administratif.)"
+    },
+    "complaints": {
+      "trend": {
+        "slope_per_period": 0.451,
+        "direction": "naik",
+        "pct_change_first3_vs_last3": 75.0
+      },
+      "anomalies": {
+        "zscore": [
+          0,
+          2
+        ],
+        "iqr": [],
+        "isolation_forest": [
+          0,
+          2
+        ],
+        "consensus": [
+          0,
+          2
+        ]
+      },
+      "forecast": {
+        "method": "holt",
+        "backtest_mae": {
+          "linear": 0.9,
+          "holt": 0.9
+        },
+        "forecast": [
+          10.8,
+          11.5,
+          12.2
+        ],
+        "note": "Prakiraan indikatif berdasarkan pola historis; bukan jaminan."
+      },
+      "narrative": "complaints cenderung naik (kemiringan +0.45 per periode); rata-rata 3 periode terakhir +75% dibanding 3 periode awal; anomali pada 2025-10 (6), 2025-12 (4). (Bahan pertimbangan, bukan keputusan administratif.)"
+    }
+  }
+}

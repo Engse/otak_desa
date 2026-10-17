@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '500', 'title' => 'Terjadi kesalahan', 'message' => 'Maaf, terjadi kesalahan pada server. Tim kami telah mencatatnya. Silakan coba beberapa saat lagi.', 'detail' => isset($exception) && $exception->getMessage() && ! app()->environment('production') ? $exception->getMessage() : null])

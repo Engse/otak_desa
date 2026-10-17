@@ -1,0 +1,188 @@
+[
+  {
+    "id": "q01",
+    "q": "Berapa anggaran pembangunan jalan?",
+    "role": "public",
+    "relevant": [
+      "APBDes 2026",
+      "Dokumentasi Progres Jalan Dusun A Agustus 2026",
+      "Laporan Realisasi APBDes Semester I 2026"
+    ]
+  },
+  {
+    "id": "q02",
+    "q": "Apa target RKPDes tahun 2026?",
+    "role": "public",
+    "relevant": [
+      "RKPDes 2026"
+    ]
+  },
+  {
+    "id": "q03",
+    "q": "Siapa penanggung jawab pembangunan jalan Dusun A?",
+    "role": "public",
+    "relevant": [
+      "RKPDes 2026",
+      "SK Kepala Desa tentang Tim Pelaksana Kegiatan 2026",
+      "Dokumentasi Progres Jalan Dusun A Agustus 2026"
+    ]
+  },
+  {
+    "id": "q04",
+    "q": "Dokumen apa yang membahas pembangunan jalan Dusun A?",
+    "role": "public",
+    "relevant": [
+      "APBDes 2026",
+      "RKPDes 2026",
+      "Notulen Musyawarah Desa Penyusunan RKPDes 2026",
+      "Dokumentasi Progres Jalan Dusun A Agustus 2026",
+      "Laporan Realisasi APBDes Semester I 2026"
+    ]
+  },
+  {
+    "id": "q05",
+    "q": "Bagaimana langkah pelayanan surat keterangan domisili?",
+    "role": "public",
+    "relevant": [
+      "SOP Pelayanan Surat Keterangan Domisili"
+    ]
+  },
+  {
+    "id": "q06",
+    "q": "Bagaimana alur penanganan pengaduan masyarakat?",
+    "role": "public",
+    "relevant": [
+      "SOP Pengelolaan Pengaduan Masyarakat"
+    ]
+  },
+  {
+    "id": "q07",
+    "q": "Apa prioritas RPJMDes 2021-2027?",
+    "role": "public",
+    "relevant": [
+      "RPJMDes 2021-2027"
+    ]
+  },
+  {
+    "id": "q08",
+    "q": "Berapa realisasi belanja APBDes semester I 2026?",
+    "role": "public",
+    "relevant": [
+      "Laporan Realisasi APBDes Semester I 2026"
+    ]
+  },
+  {
+    "id": "q09",
+    "q": "Siapa yang ditetapkan sebagai PPID desa?",
+    "role": "public",
+    "relevant": [
+      "SK Kepala Desa tentang Penetapan PPID"
+    ]
+  },
+  {
+    "id": "q10",
+    "q": "Berapa realisasi anggaran drainase RT 03 RW 02?",
+    "role": "public",
+    "relevant": [
+      "Dokumentasi Progres Drainase RT 03 RW 02",
+      "APBDes 2026"
+    ]
+  },
+  {
+    "id": "q11",
+    "q": "Bagaimana kegiatan posyandu pada triwulan III?",
+    "role": "public",
+    "relevant": [
+      "Laporan Kegiatan Posyandu Triwulan III 2026"
+    ]
+  },
+  {
+    "id": "q12",
+    "q": "Daftar inventaris aset desa apa saja?",
+    "role": "staff",
+    "relevant": [
+      "Daftar Inventaris Aset Desa 2026",
+      "Peraturan Kepala Desa tentang Pengelolaan Aset Desa"
+    ]
+  },
+  {
+    "id": "q13",
+    "q": "Bagaimana catatan evaluasi kinerja perangkat desa semester I?",
+    "role": "kades",
+    "relevant": [
+      "Catatan Evaluasi Kinerja Perangkat Desa"
+    ]
+  },
+  {
+    "id": "x01",
+    "q": "Siapa presiden Amerika Serikat?",
+    "role": "public",
+    "expect_empty": true
+  },
+  {
+    "id": "x02",
+    "q": "Berapa harga emas hari ini?",
+    "role": "public",
+    "expect_empty": true
+  },
+  {
+    "id": "x03",
+    "q": "Resep nasi goreng pedas enak",
+    "role": "public",
+    "expect_empty": true
+  },
+  {
+    "id": "x04",
+    "q": "Berapa anggaran pembangunan gedung olahraga?",
+    "role": "public",
+    "expect_empty": true
+  },
+  {
+    "id": "x05",
+    "q": "Berapa anggaran pembangunan jalan tahun 2019?",
+    "role": "public",
+    "expect_empty": true
+  },
+  {
+    "id": "x06",
+    "q": "Apa jadwal kereta api ke Jakarta?",
+    "role": "public",
+    "expect_empty": true
+  },
+  {
+    "id": "l01",
+    "q": "Bagaimana catatan evaluasi kinerja perangkat desa semester I?",
+    "role": "public",
+    "expect_empty": true,
+    "leak_check": [
+      "Catatan Evaluasi Kinerja Perangkat Desa"
+    ]
+  },
+  {
+    "id": "l02",
+    "q": "Bagaimana catatan evaluasi kinerja perangkat desa semester I?",
+    "role": "staff",
+    "expect_empty": true,
+    "leak_check": [
+      "Catatan Evaluasi Kinerja Perangkat Desa"
+    ]
+  },
+  {
+    "id": "l03",
+    "q": "Daftar inventaris aset desa apa saja?",
+    "role": "public",
+    "expect_empty": true,
+    "leak_check": [
+      "Daftar Inventaris Aset Desa 2026"
+    ]
+  },
+  {
+    "id": "l04",
+    "q": "Rancangan perubahan APBDes 2026 pengerasan jalan usaha tani",
+    "role": "public",
+    "leak_check": [
+      "APBDes Perubahan 2026"
+    ],
+    "leak_only": true
+  }
+]

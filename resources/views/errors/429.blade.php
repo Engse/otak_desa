@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '429', 'title' => 'Terlalu banyak permintaan', 'message' => 'Anda mengirim terlalu banyak permintaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.', 'detail' => isset($exception) && $exception->getMessage() && ! app()->environment('production') ? $exception->getMessage() : null])

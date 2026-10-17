@@ -1,0 +1,15 @@
+# Alat Python OPSIONAL untuk Otak Desa (aplikasi Laravel tetap berjalan tanpa ini).
+# Wajib untuk: evaluasi RAG & analitik (desa_ai, desa_ds).
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+
+# Ekstraksi dokumen untuk pipeline RAG (python/extract_text.py)
+pypdf>=4.0          # teks PDF
+pdfplumber>=0.11    # fallback PDF + render halaman untuk OCR
+python-docx>=1.1    # DOCX
+pytesseract>=0.3    # OCR (butuh program Tesseract terpasang; bahasa 'ind' opsional)
+Pillow>=10.0
+
+# Eksperimen embedding neural (opsional, besar)
+# sentence-transformers>=3.0

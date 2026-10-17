@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '404', 'title' => 'Halaman tidak ditemukan', 'message' => 'Halaman yang Anda cari tidak ada atau sudah dipindahkan. Coba gunakan pencarian atau kembali ke beranda.', 'detail' => isset($exception) && $exception->getMessage() && ! app()->environment('production') ? $exception->getMessage() : null])

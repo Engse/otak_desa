@@ -1,0 +1,36 @@
+{
+  "k": 3,
+  "documents": 33,
+  "chunks": 81,
+  "methods": {
+    "bm25_hybrid": {
+      "precision@3": 0.7948717948717949,
+      "recall@3": 0.8666666666666666,
+      "f1@3": 0.7935897435897435,
+      "mrr": 1.0,
+      "queries": 13,
+      "abstain_rate": 1.0,
+      "out_of_scope_queries": 9,
+      "access_leaks": 0,
+      "failed_abstain": []
+    },
+    "tfidf_baseline": {
+      "precision@3": 0.5641025641025641,
+      "recall@3": 0.9307692307692308,
+      "f1@3": 0.6525641025641025,
+      "mrr": 1.0,
+      "queries": 13,
+      "abstain_rate": 0.3333333333333333,
+      "out_of_scope_queries": 9,
+      "access_leaks": 0,
+      "failed_abstain": [
+        "x02",
+        "x04",
+        "x05",
+        "x06",
+        "l01",
+        "l02"
+      ]
+    }
+  }
+}

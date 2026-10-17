@@ -1,0 +1,594 @@
+[
+  {
+    "id": 1,
+    "title": "RPJMDes 2021-2027",
+    "category": "RPJMDes",
+    "year": 2021,
+    "period": "2021-2027",
+    "tags": [
+      "perencanaan",
+      "jangka menengah"
+    ],
+    "description": "Rencana Pembangunan Jangka Menengah Desa Penambangan periode 2021-2027 (dokumen contoh).",
+    "pages": [
+      "RPJMDes Desa Penambangan 2021-2027 memuat visi mewujudkan desa yang mandiri dan sejahtera melalui pelayanan publik yang transparan, pembangunan infrastruktur yang merata, dan pemberdayaan ekonomi warga.",
+      "Prioritas RPJMDes meliputi peningkatan jalan dan drainase dusun, penguatan UMKM, peningkatan layanan kesehatan dasar (posyandu), serta digitalisasi pelayanan administrasi desa. Target akhir periode: seluruh jalan dusun dalam kondisi baik."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 2,
+    "title": "RPJMDes Perubahan 2024",
+    "category": "RPJMDes",
+    "year": 2024,
+    "period": "Tahun 2024",
+    "tags": [
+      "perencanaan",
+      "perubahan"
+    ],
+    "description": "Perubahan RPJMDes tahun 2024 untuk menyesuaikan prioritas pembangunan (dokumen contoh).",
+    "pages": [
+      "Perubahan RPJMDes 2024 menambahkan kegiatan pengembangan sistem informasi desa dan bank sampah sebagai prioritas baru berdasarkan hasil musyawarah desa.",
+      "Anggaran indikatif perubahan disesuaikan dengan Dana Desa dan Alokasi Dana Desa tahun berjalan."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 3,
+    "title": "RKPDes 2026",
+    "category": "RKPDes",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "rencana kerja",
+      "2026",
+      "target"
+    ],
+    "description": "Rencana Kerja Pemerintah Desa Penambangan tahun 2026 beserta target dan penanggung jawab (dokumen contoh).",
+    "pages": [
+      "Target RKPDes 2026: (1) penyelesaian Pembangunan Jalan Dusun A hingga 100 persen pada akhir tahun, (2) pembangunan drainase RT 03 RW 02, (3) dua angkatan Pelatihan UMKM Digital, (4) posyandu balita dan lansia sebanyak 12 kali, (5) penerapan layanan surat online.",
+      "Penanggung jawab kegiatan: Kaur Umum dan Perencanaan sebagai koordinator perencanaan, Dewi Lestari (Staff Pembangunan) untuk pekerjaan fisik seperti Jalan Dusun A dan drainase, serta Kasi Kesejahteraan dan Pelayanan untuk bidang sosial dan kesehatan."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 4,
+    "title": "RKPDes 2025",
+    "category": "RKPDes",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "rencana kerja",
+      "2025"
+    ],
+    "description": "Rencana Kerja Pemerintah Desa tahun 2025 (dokumen contoh).",
+    "pages": [
+      "Target RKPDes 2025: pemasangan penerangan jalan umum, dua kali pelatihan UMKM, dan penyusunan portal informasi desa.",
+      "Penanggung jawab umum kegiatan tahun 2025 adalah Sekretaris Desa bersama Kaur Umum dan Perencanaan."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 5,
+    "title": "RKPDes 2024",
+    "category": "RKPDes",
+    "year": 2024,
+    "period": "Tahun 2024",
+    "tags": [
+      "rencana kerja",
+      "2024",
+      "arsip"
+    ],
+    "description": "RKPDes tahun 2024 (diarsipkan).",
+    "pages": [
+      "Target RKPDes 2024: revitalisasi sarana balai dusun dan program bantuan sosial."
+    ],
+    "access_level": "public",
+    "status": "archived"
+  },
+  {
+    "id": 6,
+    "title": "APBDes 2026",
+    "category": "APBDes",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "anggaran",
+      "belanja",
+      "pendapatan",
+      "2026"
+    ],
+    "description": "Anggaran Pendapatan dan Belanja Desa Penambangan tahun 2026 (data dummy).",
+    "pages": [
+      "APBDes 2026: total pendapatan Rp 2.500.000.000 yang bersumber dari Dana Desa Rp 1.300.000.000, Alokasi Dana Desa Rp 680.000.000, bagi hasil pajak dan retribusi Rp 210.000.000, pendapatan asli desa Rp 180.000.000, dan bantuan keuangan provinsi Rp 130.000.000. Total belanja Rp 2.500.000.000.",
+      "Belanja Bidang Pembangunan: anggaran pembangunan jalan Dusun A sebesar Rp 350.000.000; drainase RT 03 RW 02 Rp 120.000.000; rehabilitasi Balai Dusun B Rp 180.000.000; penerangan jalan umum Rp 95.000.000; gapura batas desa Rp 55.000.000; pengerasan jalan usaha tani Rp 210.000.000."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 7,
+    "title": "APBDes Perubahan 2026",
+    "category": "APBDes",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "anggaran",
+      "perubahan",
+      "draft"
+    ],
+    "description": "Rancangan perubahan APBDes 2026 (draft internal).",
+    "pages": [
+      "Rancangan perubahan APBDes 2026 mengusulkan penambahan anggaran pengerasan jalan usaha tani sebesar Rp 40.000.000 yang bersumber dari SiLPA. Dokumen masih dalam pembahasan."
+    ],
+    "access_level": "staff",
+    "status": "draft"
+  },
+  {
+    "id": 8,
+    "title": "APBDes 2025",
+    "category": "APBDes",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "anggaran",
+      "2025"
+    ],
+    "description": "APBDes tahun 2025 (data dummy).",
+    "pages": [
+      "APBDes 2025: total belanja Rp 2.310.000.000 dengan alokasi penerangan jalan umum Rp 95.000.000 dan pelatihan UMKM Rp 30.000.000.",
+      "Realisasi belanja tahun 2025 mencapai 94 persen dari anggaran."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 9,
+    "title": "Peraturan Desa tentang APBDes 2026",
+    "category": "Perdes",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "perdes",
+      "apbdes"
+    ],
+    "description": "Peraturan Desa penetapan APBDes tahun anggaran 2026 (dokumen contoh).",
+    "pages": [
+      "Peraturan Desa ini menetapkan APBDes tahun anggaran 2026 dengan pendapatan dan belanja masing-masing Rp 2.500.000.000 serta mengatur pelaksanaan dan pertanggungjawabannya.",
+      "Kepala Desa menetapkan pelaksana kegiatan dan bertanggung jawab atas pelaksanaan APBDes kepada Bupati melalui camat."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 10,
+    "title": "Peraturan Desa tentang Retribusi Pasar Desa",
+    "category": "Perdes",
+    "year": 2023,
+    "period": "Tahun 2023",
+    "tags": [
+      "perdes",
+      "retribusi",
+      "pasar"
+    ],
+    "description": "Pengaturan retribusi pasar desa (dokumen contoh).",
+    "pages": [
+      "Retribusi pasar desa dipungut dari pedagang sesuai kategori lapak dan digunakan untuk kebersihan, keamanan, serta pemeliharaan pasar.",
+      "Besaran retribusi ditetapkan dalam lampiran dan ditinjau paling lama setiap dua tahun."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 11,
+    "title": "Peraturan Desa tentang Kerja Sama Antar Desa",
+    "category": "Perdes",
+    "year": 2022,
+    "period": "Tahun 2022",
+    "tags": [
+      "perdes",
+      "kerja sama"
+    ],
+    "description": "Ketentuan kerja sama antar desa (dokumen contoh).",
+    "pages": [
+      "Kerja sama antar desa dapat dilakukan untuk pengelolaan wisata sungai, pasar, dan infrastruktur bersama dengan persetujuan musyawarah desa."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 12,
+    "title": "Peraturan Kepala Desa tentang Pengelolaan Aset Desa",
+    "category": "Perkades",
+    "year": 2024,
+    "period": "Tahun 2024",
+    "tags": [
+      "perkades",
+      "aset"
+    ],
+    "description": "Tata cara inventarisasi dan pemeliharaan aset desa (internal).",
+    "pages": [
+      "Aset desa dicatat dalam buku inventaris, diperiksa sekurang-kurangnya sekali setahun, dan pemanfaatannya harus mendapat persetujuan Kepala Desa."
+    ],
+    "access_level": "staff",
+    "status": "published"
+  },
+  {
+    "id": 13,
+    "title": "Peraturan Kepala Desa tentang Pedoman Pelayanan Publik",
+    "category": "Perkades",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "perkades",
+      "pelayanan"
+    ],
+    "description": "Pedoman standar pelayanan publik desa (dokumen contoh).",
+    "pages": [
+      "Pelayanan publik desa diselenggarakan tanpa pungutan biaya, dengan standar waktu yang diumumkan, dan wajib menyediakan kanal pengaduan.",
+      "Setiap permohonan surat memperoleh nomor permohonan dan status dapat dipantau pemohon."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 14,
+    "title": "SK Kepala Desa tentang Tim Pelaksana Kegiatan 2026",
+    "category": "SK Desa",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "sk",
+      "tpk",
+      "2026"
+    ],
+    "description": "Penetapan Tim Pelaksana Kegiatan pembangunan tahun 2026 (dokumen contoh).",
+    "pages": [
+      "Menetapkan Tim Pelaksana Kegiatan (TPK) tahun 2026 dengan Dewi Lestari (Staff Pembangunan) sebagai koordinator pelaksanaan pekerjaan fisik, dibantu unsur perangkat desa dan masyarakat.",
+      "TPK bertanggung jawab melaporkan progres fisik setiap bulan kepada Kepala Desa."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 15,
+    "title": "SK Kepala Desa tentang Penetapan PPID",
+    "category": "SK Desa",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "sk",
+      "ppid"
+    ],
+    "description": "Penetapan Pejabat Pengelola Informasi dan Dokumentasi desa (dokumen contoh).",
+    "pages": [
+      "Menetapkan Sekretaris Desa sebagai PPID Pelaksana dan Kepala Desa sebagai atasan PPID untuk melayani permohonan informasi publik."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 16,
+    "title": "SK Kepala Desa tentang Kader Posyandu",
+    "category": "SK Desa",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "sk",
+      "posyandu"
+    ],
+    "description": "Penetapan kader posyandu (dokumen contoh).",
+    "pages": [
+      "Menetapkan kader posyandu Desa Penambangan yang bertugas dalam penimbangan balita, pencatatan, dan penyuluhan gizi."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 17,
+    "title": "SOP Pelayanan Surat Keterangan Domisili",
+    "category": "SOP",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "sop",
+      "domisili",
+      "surat"
+    ],
+    "description": "Prosedur pelayanan surat keterangan domisili (dokumen contoh).",
+    "pages": [
+      "Langkah pelayanan: pemohon mengajukan permohonan online atau langsung, melampirkan KTP dan KK, petugas memverifikasi berkas, Kepala Desa menandatangani, dan surat diserahkan kepada pemohon.",
+      "Waktu penyelesaian: 1 hari kerja setelah berkas lengkap. Pelayanan tidak dipungut biaya."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 18,
+    "title": "SOP Pengelolaan Pengaduan Masyarakat",
+    "category": "SOP",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "sop",
+      "pengaduan"
+    ],
+    "description": "Alur penerimaan dan penanganan pengaduan (dokumen contoh).",
+    "pages": [
+      "Pengaduan diterima melalui portal atau kantor desa, dicatat dengan nomor ADU, didisposisikan kepada petugas, ditindaklanjuti dengan tenggat, dan dijawab kepada pelapor.",
+      "Pengaduan whistleblowing diberi prioritas tinggi dan identitas pelapor dijaga kerahasiaannya."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 19,
+    "title": "SOP Permohonan Informasi Publik",
+    "category": "SOP",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "sop",
+      "ppid"
+    ],
+    "description": "Prosedur permohonan informasi publik (dokumen contoh).",
+    "pages": [
+      "Pemohon mengisi formulir permohonan informasi, PPID mencatat dan menanggapi sesuai batas waktu, dan informasi dikecualikan dijelaskan alasan penolakannya."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 20,
+    "title": "Laporan Realisasi APBDes Semester I 2026",
+    "category": "Laporan",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "laporan",
+      "realisasi",
+      "semester I"
+    ],
+    "description": "Laporan realisasi anggaran semester I tahun 2026 (data dummy).",
+    "pages": [
+      "Realisasi belanja hingga akhir semester I mencapai 70 persen atau Rp 1.750.000.000 dari total anggaran Rp 2.500.000.000. Realisasi pembangunan jalan Dusun A mencapai Rp 252.000.000 (72 persen).",
+      "Serapan rendah terjadi pada rehabilitasi Balai Dusun B dan bank sampah desa; tindak lanjut disusun dalam rapat koordinasi."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 21,
+    "title": "Laporan Pertanggungjawaban Realisasi APBDes 2025",
+    "category": "Laporan",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "laporan",
+      "lpj",
+      "2025"
+    ],
+    "description": "LPJ realisasi APBDes tahun 2025 (dokumen contoh).",
+    "pages": [
+      "Realisasi belanja APBDes 2025 sebesar 94 persen dari anggaran, dengan sisa lebih perhitungan anggaran Rp 150.000.000 yang dibawa ke tahun 2026."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 22,
+    "title": "Laporan Kinerja Pemerintah Desa 2025",
+    "category": "Laporan",
+    "year": 2025,
+    "period": "Tahun 2025",
+    "tags": [
+      "laporan",
+      "kinerja",
+      "sakip"
+    ],
+    "description": "Laporan kinerja instansi pemerintah desa tahun 2025 (dokumen contoh).",
+    "pages": [
+      "Capaian kinerja tahun 2025: penerangan jalan umum terpasang, pelatihan UMKM terlaksana dua kali, dan layanan surat kini dapat diajukan online. Capaian kinerja keseluruhan 94 persen dari target."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 23,
+    "title": "Proposal Bantuan Alat UMKM",
+    "category": "Proposal",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "proposal",
+      "umkm"
+    ],
+    "description": "Proposal pengadaan alat bagi kelompok UMKM (internal).",
+    "pages": [
+      "Proposal mengajukan bantuan peralatan produksi bagi tiga kelompok UMKM makanan dengan nilai usulan Rp 35.000.000."
+    ],
+    "access_level": "staff",
+    "status": "published"
+  },
+  {
+    "id": 24,
+    "title": "Proposal Rehabilitasi Balai Dusun B",
+    "category": "Proposal",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "proposal",
+      "balai dusun"
+    ],
+    "description": "Proposal rehabilitasi Balai Dusun B (internal).",
+    "pages": [
+      "Proposal rehabilitasi Balai Dusun B meliputi perbaikan atap, lantai, dan sanitasi dengan anggaran Rp 180.000.000. RAB revisi menunggu pengesahan."
+    ],
+    "access_level": "staff",
+    "status": "published"
+  },
+  {
+    "id": 25,
+    "title": "Notulen Musyawarah Desa Penyusunan RKPDes 2026",
+    "category": "Notulen",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "notulen",
+      "musdes",
+      "rkpdes"
+    ],
+    "description": "Notulen musyawarah desa penyusunan RKPDes 2026 (dokumen contoh).",
+    "pages": [
+      "Musyawarah desa menyepakati prioritas 2026: pembangunan jalan Dusun A, drainase RT 03 RW 02, pelatihan UMKM digital, dan layanan surat online. Peserta terdiri dari BPD, perangkat desa, dan perwakilan warga.",
+      "Warga Dusun A mengusulkan agar pembangunan jalan diprioritaskan sebelum musim hujan. Usulan diterima dan dimasukkan ke RKPDes."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 26,
+    "title": "Notulen Rapat Koordinasi Pemerintah Desa Agustus 2026",
+    "category": "Notulen",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "notulen",
+      "rakor"
+    ],
+    "description": "Notulen rapat koordinasi bulanan (internal).",
+    "pages": [
+      "Rapat mengevaluasi progres pembangunan: Jalan Dusun A 72 persen, drainase RT 03 RW 02 55 persen. Kepala Desa meminta laporan RAB revisi Balai Dusun B paling lambat dua pekan."
+    ],
+    "access_level": "staff",
+    "status": "published"
+  },
+  {
+    "id": 27,
+    "title": "Dokumentasi Progres Jalan Dusun A Agustus 2026",
+    "category": "Dokumentasi Pembangunan",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "jalan",
+      "dusun a",
+      "progres",
+      "dokumentasi"
+    ],
+    "description": "Dokumentasi progres pembangunan jalan Dusun A bulan Agustus 2026 (data dummy).",
+    "pages": [
+      "Progres fisik pembangunan jalan Dusun A mencapai 72 persen. Penanggung jawab kegiatan: Dewi Lestari (Staff Pembangunan) selaku koordinator Tim Pelaksana Kegiatan.",
+      "Realisasi anggaran Rp 252.000.000 dari Rp 350.000.000. Kendala: cuaca hujan menunda pengecoran satu pekan; target selesai sesuai jadwal RKPDes 2026."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 28,
+    "title": "Dokumentasi Progres Drainase RT 03 RW 02",
+    "category": "Dokumentasi Pembangunan",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "drainase",
+      "progres"
+    ],
+    "description": "Dokumentasi progres drainase RT 03 RW 02 (data dummy).",
+    "pages": [
+      "Pemasangan saluran drainase RT 03 RW 02 mencapai 55 persen dengan realisasi Rp 66.000.000 dari Rp 120.000.000. Pekerjaan dikoordinasikan oleh Staff Pembangunan."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 29,
+    "title": "Berita Acara Serah Terima Penerangan Jalan Umum",
+    "category": "Dokumentasi Pembangunan",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "pju",
+      "berita acara"
+    ],
+    "description": "Berita acara serah terima PJU (dokumen contoh).",
+    "pages": [
+      "Pekerjaan pemasangan penerangan jalan umum senilai Rp 95.000.000 dinyatakan selesai 100 persen dan diserahterimakan kepada pemerintah desa."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 30,
+    "title": "Laporan Kegiatan Posyandu Triwulan III 2026",
+    "category": "Laporan",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "posyandu",
+      "kesehatan",
+      "laporan"
+    ],
+    "description": "Laporan kegiatan posyandu triwulan III (data dummy).",
+    "pages": [
+      "Selama triwulan III posyandu digelar sesuai jadwal di tiga dusun dengan penimbangan balita, pemberian makanan tambahan, dan penyuluhan gizi. Realisasi anggaran program Rp 39.000.000 dari Rp 60.000.000."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 31,
+    "title": "Surat Edaran Kerja Bakti Lingkungan",
+    "category": "Dokumen Administrasi",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "surat edaran",
+      "kerja bakti"
+    ],
+    "description": "Surat edaran ajakan kerja bakti lingkungan (dokumen contoh).",
+    "pages": [
+      "Surat edaran mengajak seluruh warga mengikuti kerja bakti membersihkan lingkungan setiap RT sesuai jadwal yang ditetapkan ketua RT."
+    ],
+    "access_level": "public",
+    "status": "published"
+  },
+  {
+    "id": 32,
+    "title": "Daftar Inventaris Aset Desa 2026",
+    "category": "Dokumen Administrasi",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "aset",
+      "inventaris"
+    ],
+    "description": "Daftar inventaris aset desa (internal).",
+    "pages": [
+      "Inventaris aset desa mencakup tanah kas desa, gedung balai desa, balai dusun, peralatan kantor, dan kendaraan operasional beserta kondisinya."
+    ],
+    "access_level": "staff",
+    "status": "published"
+  },
+  {
+    "id": 33,
+    "title": "Catatan Evaluasi Kinerja Perangkat Desa",
+    "category": "Dokumen Administrasi",
+    "year": 2026,
+    "period": "Tahun 2026",
+    "tags": [
+      "evaluasi",
+      "internal",
+      "rahasia"
+    ],
+    "description": "Catatan evaluasi kinerja perangkat desa - hanya Kepala Desa.",
+    "pages": [
+      "Catatan internal Kepala Desa mengenai evaluasi kinerja perangkat desa semester I. Dokumen ini bersifat terbatas dan tidak untuk publik maupun staff."
+    ],
+    "access_level": "kades",
+    "status": "published"
+  }
+]

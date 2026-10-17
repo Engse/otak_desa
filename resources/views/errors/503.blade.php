@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '503', 'title' => 'Sedang pemeliharaan', 'message' => 'Layanan sedang dalam pemeliharaan singkat. Silakan kembali beberapa saat lagi.', 'detail' => isset($exception) && $exception->getMessage() && ! app()->environment('production') ? $exception->getMessage() : null])

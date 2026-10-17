@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '403', 'title' => 'Akses ditolak', 'message' => 'Anda tidak memiliki izin untuk membuka halaman ini. Jika merasa ini keliru, hubungi administrator desa.', 'detail' => isset($exception) && $exception->getMessage() && ! app()->environment('production') ? $exception->getMessage() : null])

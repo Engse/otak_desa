@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '419', 'title' => 'Sesi berakhir', 'message' => 'Halaman kedaluwarsa karena terlalu lama tidak aktif. Muat ulang halaman lalu coba lagi.', 'detail' => isset($exception) && $exception->getMessage() && ! app()->environment('production') ? $exception->getMessage() : null])
