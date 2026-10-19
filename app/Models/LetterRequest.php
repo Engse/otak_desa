@@ -44,6 +44,15 @@ class LetterRequest extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * Email tujuan notifikasi: dari akun pemohon jika ada.
+     * Return null jika warga tidak memiliki akun (pengajuan tanpa login).
+     */
+    public function getApplicantEmailAttribute(): ?string
+    {
+        return $this->applicant?->email;
+    }
+
     public function letterType(): BelongsTo
     {
         return $this->belongsTo(LetterType::class);

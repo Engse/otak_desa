@@ -21,6 +21,7 @@ use App\Http\Controllers\Staff\DataQualityController;
 use App\Http\Controllers\Staff\DatabaseDesaController;
 use App\Http\Controllers\Staff\FamilyController;
 use App\Http\Controllers\Staff\GlobalSearchController;
+use App\Http\Controllers\Staff\ResidentClassificationController;
 use App\Http\Controllers\Staff\ResidentController;
 use App\Http\Controllers\Staff\ResidentImportController;
 use App\Http\Controllers\Staff\RolePermissionController;
@@ -190,6 +191,8 @@ Route::prefix('staff')->name('staff.')->middleware('staff.auth')->group(function
         Route::get('/', [DatabaseDesaController::class, 'index'])->middleware('permission:resident.view')->name('index');
         Route::get('/riwayat', [DatabaseDesaController::class, 'history'])->middleware('permission:resident.view')->name('riwayat');
         Route::get('/kualitas-data', [DataQualityController::class, 'index'])->middleware('permission:resident.view')->name('kualitas');
+        Route::get('/kualitas-data/export', [DataQualityController::class, 'export'])->middleware(['permission:resident.export', 'throttle:10,1'])->name('kualitas.export');
+        Route::get('/klasifikasi', [ResidentClassificationController::class, 'index'])->middleware('permission:resident.view')->name('klasifikasi');
 
         Route::prefix('penduduk')->name('penduduk.')->group(function () {
             Route::get('/', [ResidentController::class, 'index'])->middleware('permission:resident.view')->name('index');

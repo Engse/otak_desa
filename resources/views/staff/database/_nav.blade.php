@@ -5,7 +5,8 @@
         ['Ringkasan', 'staff.database.index', 'layout-dashboard', 'resident.view', request()->routeIs('staff.database.index')],
         ['Data Penduduk', 'staff.database.penduduk.index', 'users', 'resident.view', request()->routeIs('staff.database.penduduk.*')],
         ['Data Keluarga', 'staff.database.keluarga.index', 'home', 'resident.view', request()->routeIs('staff.database.keluarga.*')],
-        ['Kualitas Data', 'staff.database.kualitas', 'clipboard-check', 'resident.view', request()->routeIs('staff.database.kualitas')],
+        ['Kualitas Data', 'staff.database.kualitas', 'clipboard-check', 'resident.view', request()->routeIs('staff.database.kualitas') && !request()->routeIs('staff.database.kualitas.export')],
+        ['Klasifikasi Warga', 'staff.database.klasifikasi', 'bar-chart-3', 'resident.view', request()->routeIs('staff.database.klasifikasi')],
         ['Riwayat Perubahan', 'staff.database.riwayat', 'history', 'resident.view', request()->routeIs('staff.database.riwayat')],
         ['Import Data', 'staff.database.import.form', 'upload', 'resident.import', request()->routeIs('staff.database.import.*')],
     ];
