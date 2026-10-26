@@ -50,6 +50,21 @@ class FallbackAiProvider implements AiProviderInterface
         return $this->run(fn (AiProviderInterface $p) => $p->answerQuestion($question, $passages));
     }
 
+    public function answerQuestionWithHistory(string $question, array $passages, array $history = []): ?string
+    {
+        return $this->run(fn (AiProviderInterface $p) => $p->answerQuestionWithHistory($question, $passages, $history));
+    }
+
+    public function answerWithContext(string $question, string $dbAnswer, array $history = []): ?string
+    {
+        return $this->run(fn (AiProviderInterface $p) => $p->answerWithContext($question, $dbAnswer, $history));
+    }
+
+    public function generateSuggestions(string $context, int $count = 5): array
+    {
+        return $this->run(fn (AiProviderInterface $p) => $p->generateSuggestions($context, $count));
+    }
+
     public function summarize(string $text, int $maxSentences = 3): string
     {
         return $this->run(fn (AiProviderInterface $p) => $p->summarize($text, $maxSentences));

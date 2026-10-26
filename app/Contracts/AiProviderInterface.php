@@ -32,6 +32,30 @@ interface AiProviderInterface
      */
     public function answerQuestion(string $question, array $passages): ?string;
 
+    /**
+     * Jawab pertanyaan dengan konteks riwayat percakapan (multi-turn).
+     *
+     * @param  array<int, array{title:string,text:string,page:?int,year:?int}>  $passages
+     * @param  array<int, array{role:string,message:string}>  $history  pesan sebelumnya
+     */
+    public function answerQuestionWithHistory(string $question, array $passages, array $history = []): ?string;
+
+    /**
+     * Jawab pertanyaan dengan data terstruktur dari database (bukan dari dokumen).
+     * Digunakan saat chatbot mengambil data numerik/faktual langsung dari DB.
+     * Model AI hanya menyusun ulang jawaban agar lebih natural — tidak boleh menambah data baru.
+     *
+     * @param  array<int, array{role:string,message:string}>  $history
+     */
+    public function answerWithContext(string $question, string $dbAnswer, array $history = []): ?string;
+
+    /**
+     * Generate saran pertanyaan berdasarkan topik/konteks halaman.
+     *
+     * @return array<int, string>
+     */
+    public function generateSuggestions(string $context, int $count = 5): array;
+
     public function summarize(string $text, int $maxSentences = 3): string;
 
     /**

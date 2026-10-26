@@ -14,6 +14,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\StatistikController;
 use App\Http\Controllers\Staff\AccountController;
+use App\Http\Controllers\Staff\ProfileController;
 use App\Http\Controllers\Staff\AiDesaController;
 use App\Http\Controllers\Staff\ArsipController;
 use App\Http\Controllers\Staff\AuditLogController;
@@ -326,6 +327,10 @@ Route::prefix('staff')->name('staff.')->middleware('staff.auth')->group(function
         Route::get('/ubah-password', [AccountController::class, 'edit'])->name('password');
         Route::put('/password', [AccountController::class, 'updatePassword'])->name('update-password');
         Route::put('/pin', [AccountController::class, 'updatePin'])->name('update-pin');
+
+        // --- Profil publik perangkat desa ---
+        Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
+        Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
     });
 });
 

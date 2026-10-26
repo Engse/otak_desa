@@ -52,12 +52,15 @@ class ServiceAssistant
             $requirements = collect((array) $best->requirements);
             $lines = $requirements->isNotEmpty()
                 ? $requirements->values()->map(fn ($r, $i) => ($i + 1).'. '.$r)->implode("\n")
-                : 'Persyaratan belum dicantumkan; silakan hubungi petugas desa.';
+                : 'Persyaratan belum dicantumkan. Silakan hubungi kantor desa.';
+
+            $days = $best->processing_days;
+            $daysText = $days ? "\n\n⏱️ Estimasi selesai: **{$days} hari kerja** (setelah berkas lengkap)." : '';
 
             return [
-                'reply' => "Persyaratan {$best->name}:\n{$lines}\n\nEstimasi proses: {$best->processing_days} hari kerja setelah berkas lengkap. Anda dapat mengajukannya langsung lewat menu Layanan > Permohonan Surat.",
+                'reply' => "**Persyaratan {$best->name}:**\n{$lines}{$daysText}\n\nAjukan di menu **Layanan → Permohonan Surat**.",
                 'sources' => [[
-                    'title' => 'Katalog Layanan Desa — '.$best->name,
+                    'title' => 'Katalog Layanan — '.$best->name,
                     'url' => route('public.layanan.ajukan', ['jenis' => $best->code]),
                 ]],
                 'found' => true,

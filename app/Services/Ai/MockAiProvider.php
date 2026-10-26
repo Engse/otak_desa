@@ -8,13 +8,69 @@ use Carbon\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * Provider AI tanpa jaringan/API key. TIDAK "berpura-pura pintar": ia hanya
- * menata ulang fakta yang diberikan pengguna (draft berita), mengutip kalimat
- * dari potongan dokumen nyata (tanya-jawab), dan memformat temuan yang sudah
- * dihitung dari data (monitoring). Tidak pernah menambah fakta baru.
+ * Provider AI tanpa jaringan/API key — VERSI DITINGKATKAN.
+ *
+ * Fitur baru:
+ *  - answerQuestionWithHistory() : jawab dengan konteks riwayat percakapan (multi-turn).
+ *  - generateSuggestions()       : hasilkan saran pertanyaan berdasarkan konteks/topik.
+ *  - answerQuestion()            : lebih cerdas — deteкsi pertanyaan lanjutan dan konteks.
+ *
+ * Prinsip: TIDAK mengarang fakta. Semua jawaban berasal dari potongan dokumen nyata
+ * atau data terstruktur yang diberikan. Konteks hanya dipakai untuk memahami pertanyaan,
+ * bukan untuk membuat informasi baru.
  */
 class MockAiProvider implements AiProviderInterface
 {
+    /** Kata pengantar sumber untuk variasi bahasa jawaban */
+    private const SOURCE_INTROS = [
+        'Berdasarkan dokumen %s: %s',
+        'Menurut %s: %s',
+        'Dari dokumen %s ditemukan: %s',
+        'Dalam %s disebutkan: %s',
+    ];
+
+    /** Kata-kata yang menunjukkan pertanyaan lanjutan / referensi ke konteks sebelumnya */
+    private const FOLLOW_UP_SIGNALS = [
+        'itu', 'tersebut', 'tadi', 'sebelumnya', 'yang tadi', 'apa maksudnya',
+        'lebih lanjut', 'lebih detail', 'lebih jelasnya', 'contohnya', 'misalnya',
+        'kenapa', 'mengapa', 'bagaimana caranya', 'siapa yang', 'kapan',
+    ];
+
+    /** Template saran pertanyaan berdasarkan kategori/topik */
+    private const SUGGESTION_TEMPLATES = [
+        'anggaran' => [
+            'Berapa total anggaran APBDes tahun ini?',
+            'Apa saja pos belanja terbesar di APBDes?',
+            'Bagaimana realisasi anggaran pembangunan desa?',
+            'Apa sumber pendapatan desa terbesar?',
+        ],
+        'pembangunan' => [
+            'Apa saja proyek pembangunan yang sedang berjalan?',
+            'Berapa persen progres pembangunan jalan desa?',
+            'Kapan target selesai pembangunan infrastruktur?',
+            'Siapa penanggung jawab pembangunan dusun?',
+        ],
+        'layanan' => [
+            'Apa syarat membuat surat keterangan domisili?',
+            'Berapa lama proses pembuatan KTP?',
+            'Dokumen apa yang perlu dibawa untuk mengurus KK?',
+            'Bagaimana cara mengajukan permohonan surat secara online?',
+        ],
+        'rkpdes' => [
+            'Apa saja prioritas program RKPDes tahun ini?',
+            'Bagaimana target capaian RKPDes bidang pendidikan?',
+            'Apa program pemberdayaan masyarakat di RKPDes?',
+            'Siapa yang menyusun RKPDes desa ini?',
+        ],
+        'default' => [
+            'Apa visi dan misi Desa Penambangan?',
+            'Berapa jumlah penduduk Desa Penambangan?',
+            'Apa saja program unggulan desa ini?',
+            'Bagaimana struktur organisasi pemerintah desa?',
+            'Dokumen apa saja yang tersedia di portal ini?',
+        ],
+    ];
+
     public function name(): string
     {
         return 'mock';
@@ -22,7 +78,7 @@ class MockAiProvider implements AiProviderInterface
 
     public function model(): string
     {
-        return 'mock-template-v1';
+        return 'mock-enhanced-v2';
     }
 
     public function isMock(): bool
@@ -96,9 +152,40 @@ class MockAiProvider implements AiProviderInterface
         ];
     }
 
+    /**
+     * Jawab pertanyaan standar (tanpa riwayat percakapan).
+     * Delegasikan ke answerQuestionWithHistory dengan history kosong.
+     */
     public function answerQuestion(string $question, array $passages): ?string
     {
-        $keywords = Text::keywords($question);
+        return $this->answerQuestionWithHistory($question, $passages, []);
+    }
+
+    /**
+     * Jawab pertanyaan dengan data faktual dari database.
+     * MockProvider: kembalikan dbAnswer langsung (sudah dalam format yang readable).
+     *
+     * @param  array<int, array{role:string,message:string}>  $history
+     */
+    public function answerWithContext(string $question, string $dbAnswer, array $history = []): ?string
+    {
+        // MockProvider tidak memanggil API — kembalikan data apa adanya.
+        // Data dari ChatbotDataService sudah berbentuk teks yang readable.
+        return $dbAnswer ?: null;
+    }
+
+    /**
+     * Jawab pertanyaan dengan konteks riwayat percakapan (multi-turn).
+     *
+     * Strategi:
+     * 1. Periksa apakah pertanyaan adalah lanjutan — jika ya, perkaya dengan konteks sebelumnya.
+     * 2. Ambil kalimat relevan dari passages (BM25-like keyword matching).
+     * 3. Susun jawaban dengan format yang lebih natural dan informatif.
+     */
+    public function answerQuestionWithHistory(string $question, array $passages, array $history = []): ?string
+    {
+        $enrichedQuestion = $this->enrichQuestionFromHistory($question, $history);
+        $keywords = Text::keywords($enrichedQuestion);
 
         if (! $keywords || ! $passages) {
             return null;
@@ -107,10 +194,15 @@ class MockAiProvider implements AiProviderInterface
         $picked = [];
         foreach ($passages as $passage) {
             $hits = [];
-            foreach (Text::sentences((string) $passage['text']) as $sentence) {
+            $sentences = Text::sentences((string) $passage['text']);
+
+            foreach ($sentences as $sentence) {
                 $matched = count(array_intersect($keywords, Text::tokens($sentence)));
+                $sentLen = str_word_count($sentence);
+                // Bobot: lebih tinggi untuk kalimat yang lebih informatif (bukan terlalu pendek)
+                $weight = $sentLen >= 5 ? $matched * 1.2 : $matched;
                 if ($matched > 0) {
-                    $hits[] = ['sentence' => $sentence, 'matched' => $matched];
+                    $hits[] = ['sentence' => $sentence, 'matched' => $weight, 'len' => $sentLen];
                 }
             }
 
@@ -119,9 +211,10 @@ class MockAiProvider implements AiProviderInterface
             }
 
             usort($hits, fn ($a, $b) => $b['matched'] <=> $a['matched']);
-            $picked[] = ['passage' => $passage, 'sentences' => array_slice($hits, 0, 2)];
+            // Ambil hingga 3 kalimat terbaik per passage (lebih banyak dari sebelumnya)
+            $picked[] = ['passage' => $passage, 'sentences' => array_slice($hits, 0, 3)];
 
-            if (count($picked) >= 2) {
+            if (count($picked) >= 3) {
                 break;
             }
         }
@@ -131,18 +224,83 @@ class MockAiProvider implements AiProviderInterface
         }
 
         $paragraphs = [];
-        foreach ($picked as $item) {
+        $introTemplates = self::SOURCE_INTROS;
+
+        foreach ($picked as $idx => $item) {
             $p = $item['passage'];
             $meta = array_filter([
                 ! empty($p['year']) ? 'tahun '.$p['year'] : null,
-                ! empty($p['page']) ? 'hlm. '.$p['page'] : null,
+                ! empty($p['page']) ? 'halaman '.$p['page'] : null,
             ]);
             $label = '"'.$p['title'].'"'.($meta ? ' ('.implode(', ', $meta).')' : '');
-            $paragraphs[] = 'Menurut dokumen '.$label.': '
-                .implode(' ', array_map(fn ($h) => trim($h['sentence']), $item['sentences']));
+            $sentences = implode(' ', array_map(fn ($h) => trim($h['sentence']), $item['sentences']));
+
+            // Variasikan template intro untuk jawaban yang lebih natural
+            $template = $introTemplates[$idx % count($introTemplates)];
+            $paragraphs[] = sprintf($template, $label, $sentences);
         }
 
-        return implode("\n\n", $paragraphs);
+        // Tambahkan catatan konteks jika ini pertanyaan lanjutan
+        $isFollowUp = $this->isFollowUpQuestion($question, $history);
+        $answer = implode("\n\n", $paragraphs);
+
+        if ($isFollowUp && count($history) > 0) {
+            $lastAssistant = collect($history)->where('role', 'assistant')->last();
+            if ($lastAssistant && strlen($answer) > 0) {
+                $answer = "Melanjutkan penjelasan sebelumnya:\n\n".$answer;
+            }
+        }
+
+        return $answer;
+    }
+
+    /**
+     * Generate saran pertanyaan berdasarkan konteks/topik.
+     * Menganalisis kata kunci konteks untuk memilih kategori yang relevan.
+     *
+     * @return array<int, string>
+     */
+    public function generateSuggestions(string $context, int $count = 5): array
+    {
+        $contextLower = mb_strtolower($context);
+        $selected = [];
+
+        // Deteksi kategori dari konteks
+        $categoryScores = [];
+        foreach (array_keys(self::SUGGESTION_TEMPLATES) as $category) {
+            if ($category === 'default') {
+                continue;
+            }
+            $score = substr_count($contextLower, $category);
+            // Tambahkan sinonim/kata terkait
+            $synonyms = [
+                'anggaran' => ['apbdes', 'keuangan', 'belanja', 'pendapatan', 'dana'],
+                'pembangunan' => ['infrastruktur', 'jalan', 'proyek', 'konstruksi', 'fisik'],
+                'layanan' => ['surat', 'pelayanan', 'permohonan', 'administrasi', 'ktp', 'kk'],
+                'rkpdes' => ['rencana', 'program', 'kegiatan', 'musrenbang', 'rpjmdes'],
+            ];
+            foreach (($synonyms[$category] ?? []) as $syn) {
+                $score += substr_count($contextLower, $syn);
+            }
+            $categoryScores[$category] = $score;
+        }
+
+        arsort($categoryScores);
+        $topCategory = array_key_first($categoryScores) ?? 'default';
+        $topScore = $categoryScores[$topCategory] ?? 0;
+
+        // Gunakan kategori terbaik, fallback ke default
+        $pool = $topScore > 0
+            ? array_merge(
+                self::SUGGESTION_TEMPLATES[$topCategory],
+                array_slice(self::SUGGESTION_TEMPLATES['default'], 0, 2)
+            )
+            : self::SUGGESTION_TEMPLATES['default'];
+
+        // Shuffle untuk variasi, ambil sejumlah $count
+        shuffle($pool);
+
+        return array_slice(array_values(array_unique($pool)), 0, $count);
     }
 
     public function summarize(string $text, int $maxSentences = 3): string
@@ -183,6 +341,67 @@ class MockAiProvider implements AiProviderInterface
             'risks' => array_values($facts['risks'] ?? []),
             'recommendations' => array_values($facts['suggestions'] ?? []),
         ];
+    }
+
+    // ─── Private helpers ────────────────────────────────────────────────────
+
+    /**
+     * Apakah pertanyaan adalah lanjutan dari percakapan sebelumnya?
+     *
+     * @param  array<int, array{role:string,message:string}>  $history
+     */
+    private function isFollowUpQuestion(string $question, array $history): bool
+    {
+        if (empty($history)) {
+            return false;
+        }
+
+        $qLower = mb_strtolower($question);
+
+        foreach (self::FOLLOW_UP_SIGNALS as $signal) {
+            if (str_contains($qLower, $signal)) {
+                return true;
+            }
+        }
+
+        // Pertanyaan sangat pendek (< 4 kata) kemungkinan adalah follow-up
+        if (str_word_count($question) < 4) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Perkaya pertanyaan dengan topik dari riwayat percakapan untuk retrieval yang lebih baik.
+     *
+     * @param  array<int, array{role:string,message:string}>  $history
+     */
+    private function enrichQuestionFromHistory(string $question, array $history): string
+    {
+        if (empty($history) || ! $this->isFollowUpQuestion($question, $history)) {
+            return $question;
+        }
+
+        // Ambil pesan user terakhir sebagai konteks tambahan
+        $recentHistory = array_slice($history, -4); // 2 turn terakhir
+        $contextKeywords = [];
+
+        foreach ($recentHistory as $msg) {
+            if ($msg['role'] === 'user') {
+                $keywords = Text::keywords($msg['message'] ?? '');
+                $contextKeywords = array_merge($contextKeywords, $keywords);
+            }
+        }
+
+        if (! $contextKeywords) {
+            return $question;
+        }
+
+        // Tambahkan keyword konteks ke pertanyaan untuk retrieval yang lebih baik
+        $contextStr = implode(' ', array_unique(array_slice($contextKeywords, 0, 5)));
+
+        return $question.' '.$contextStr;
     }
 
     /** @return array<int, string> */

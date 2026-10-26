@@ -31,9 +31,10 @@ class RagService
 
     /**
      * @param  string  $role  'public' | 'staff' | 'kades' - HARUS dari sesi server, bukan input klien.
+     * @param  array<int, array{role:string,message:string}>  $history  riwayat percakapan untuk konteks multi-turn.
      * @return array{reply:string,sources:array<int,array<string,mixed>>,found:bool,confidence:?float,provider:string,latency_ms:int}
      */
-    public function answer(string $question, string $role, ?int $userId = null): array
+    public function answer(string $question, string $role, ?int $userId = null, array $history = []): array
     {
         $started = microtime(true);
         $question = trim($question);
@@ -49,7 +50,10 @@ class RagService
                 'year' => $this->yearOf($h['document']),
             ])->values()->all();
 
-            $reply = $this->ai->answerQuestion($question, $passages);
+            // Gunakan multi-turn jika ada history, fallback ke single-turn
+            $reply = empty($history)
+                ? $this->ai->answerQuestion($question, $passages)
+                : $this->ai->answerQuestionWithHistory($question, $passages, $history);
 
             if ($reply !== null && trim($reply) !== '') {
                 $result = [
@@ -69,6 +73,7 @@ class RagService
             'role' => $role,
             'provider' => $this->ai->name(),
             'model' => $this->ai->model(),
+            'history_turns' => count($history),
             'retrieved' => $hits->map(fn ($h) => ['document_id' => $h['document']->id, 'page' => $h['chunk']->page_number, 'score' => round($h['score'], 3)])->values()->all(),
             'found' => $result['found'],
             'latency_ms' => $latency,
@@ -76,6 +81,7 @@ class RagService
 
         return $result + ['provider' => $this->ai->name(), 'latency_ms' => $latency];
     }
+
 
     /**
      * Retrieval hibrida. Publik untuk dipakai pencarian semantik & evaluasi.

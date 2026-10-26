@@ -143,7 +143,8 @@
 
         <p class="nav-caption px-4 pt-4 pb-1 uppercase font-bold" x-show="sidebarOpen" x-cloak>Akun</p>
         <x-staff.nav-link :href="route('staff.notifikasi.index')" icon="bell" :active="request()->routeIs('staff.notifikasi.*')" :badge="$unread ?: null">Notifikasi</x-staff.nav-link>
-        <x-staff.nav-link :href="route('staff.akun.password')" icon="key-round" :active="request()->routeIs('staff.akun.*')">Ubah Password/PIN</x-staff.nav-link>
+        <x-staff.nav-link :href="route('staff.akun.profil.edit')" icon="user-circle" :active="request()->routeIs('staff.akun.profil.*')">Edit Profil Publik</x-staff.nav-link>
+        <x-staff.nav-link :href="route('staff.akun.password')" icon="key-round" :active="request()->routeIs('staff.akun.password') || request()->routeIs('staff.akun.update*')">Ubah Password/PIN</x-staff.nav-link>
         <a href="{{ route('public.home') }}" target="_blank" rel="noopener" class="flex items-center px-4 py-2.5 hover-desa-dark rounded-r-xl mr-2">
             <i data-lucide="external-link" class="w-[18px] h-[18px] mr-3 flex-shrink-0"></i>
             <span x-show="sidebarOpen" x-cloak>Buka Portal Warga</span>

@@ -119,13 +119,9 @@
         </button>
     </div>
 
-    {{-- Tombol AI Desa (kanan bawah) --}}
+    {{-- Floating AI Widget (kanan bawah) — mini chatbot di semua halaman --}}
     @unless(request()->routeIs('public.ai-desa.*'))
-        <div class="ai-fab">
-            <a href="{{ route('public.ai-desa.chat') }}" class="btn btn-glow" aria-label="Tanya AI Desa">
-                <i data-lucide="sparkles" class="w-4 h-4"></i> <span class="hidden sm:inline">Tanya AI Desa</span>
-            </a>
-        </div>
+        <x-warga.ai-widget />
     @endunless
 
     {{-- Modal login perangkat desa --}}

@@ -135,6 +135,9 @@
                     <p class="text-sm font-semibold truncate">{{ $u->name ?? '' }}</p>
                     <p class="text-xs text-slate-500 truncate">{{ $u->email ?? '' }}</p>
                 </div>
+                <a href="{{ route('staff.akun.profil.edit') }}" class="block px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5 flex items-center gap-2">
+                    <i data-lucide="user-circle" class="w-3.5 h-3.5 text-slate-400"></i>Edit Profil Publik
+                </a>
                 <a href="{{ route('staff.akun.password') }}" class="block px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5">Ubah Password/PIN</a>
                 <a href="{{ route('public.home') }}" target="_blank" rel="noopener" class="block px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5">Buka Portal Warga</a>
                 <form method="POST" action="{{ route('staff.logout') }}">@csrf<button class="w-full text-left px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">Keluar</button></form>

@@ -55,7 +55,7 @@
         <div class="flex-1 flex flex-col min-w-0">
             <x-staff.topbar :title="$title ?? 'Dashboard'" :notifications="$notifications ?? null" />
 
-            <main class="staff-main flex-1 p-4 sm:p-6 lg:p-8">
+            <main class="staff-main flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
                 <div class="space-y-4 mb-4 empty:hidden">
                     @if(session('success'))<x-ui.alert type="success">{{ session('success') }}</x-ui.alert>@endif
                     @if(session('error'))<x-ui.alert type="error">{{ session('error') }}</x-ui.alert>@endif

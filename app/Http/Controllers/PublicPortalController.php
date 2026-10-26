@@ -15,6 +15,8 @@ use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
 use App\Models\VillageProgram;
 use App\Services\AuditLogger;
+use App\Services\ChatbotDataService;
+use App\Services\GeneralKnowledgeService;
 use App\Services\RagService;
 use App\Services\ServiceAssistant;
 use App\Services\StaffNotifier;
@@ -160,10 +162,16 @@ class PublicPortalController extends Controller
      * AI Desa. Cakupan dokumen (public/staff/kades) SELALU ditentukan dari
      * sesi server, tidak pernah dari input klien. Pertanyaan tentang layanan
      * dijawab dari katalog layanan; selebihnya lewat RAG dokumen.
+     * Mendukung multi-turn: history percakapan dikirim untuk konteks.
      */
     public function aiAssist(Request $request, RagService $rag, ServiceAssistant $assistant)
     {
-        $validated = $request->validate(['message' => ['required', 'string', 'max:1000']]);
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:1000'],
+            'history' => ['nullable', 'array', 'max:20'],
+            'history.*.role' => ['required', 'string', 'in:user,assistant'],
+            'history.*.message' => ['required', 'string', 'max:2000'],
+        ]);
 
         $user = auth()->user();
         $role = $user?->isKades() ? 'kades' : ($user?->isStaff() ? 'staff' : 'public');
@@ -176,13 +184,60 @@ class PublicPortalController extends Controller
         $conversation->update(['last_activity_at' => now()]);
         $conversation->messages()->create(['role' => 'user', 'message' => $validated['message']]);
 
-        $started = microtime(true);
-        $service = $assistant->answer($validated['message']);
+        // Ambil history dari request (frontend) atau fallback ke DB untuk konteks multi-turn
+        $history = $validated['history'] ?? [];
+        if (empty($history)) {
+            // Fallback: ambil 6 pesan terakhir dari DB
+            $history = $conversation->messages()
+                ->latest('created_at')
+                ->take(7)
+                ->get()
+                ->reverse()
+                ->map(fn ($m) => ['role' => $m->role, 'message' => $m->message])
+                ->values()
+                ->all();
+            // Hapus pesan terakhir (yang baru saja ditambahkan) agar tidak duplikat
+            array_pop($history);
+        }
 
-        if ($service) {
-            $result = $service + ['confidence' => null];
+        $started = microtime(true);
+
+        // ── Layer 0: ChatbotDataService — data terstruktur langsung dari DB ──
+        // Harus dipanggil PERTAMA sebelum RAG/LLM agar pertanyaan numerik seperti
+        // "berapa lansia", "jumlah KK", "anggaran desa" dijawab langsung & akurat.
+        $dbResult = app(ChatbotDataService::class)->resolve(
+            $validated['message'],
+            $role,
+            $user
+        );
+
+        if ($dbResult && $dbResult['found']) {
+            // Data DB ditemukan — langsung kembalikan tanpa memanggil LLM
+            // (data sudah akurat, tidak perlu diparafrase oleh model)
+            $result = [
+                'reply'      => $dbResult['reply'],
+                'sources'    => $dbResult['sources'],
+                'found'      => true,
+                'confidence' => null,
+            ];
         } else {
-            $result = $rag->answer($validated['message'], $role, $user?->id);
+            // ── Layer 1: ServiceAssistant — layanan/surat dari katalog ──
+            $service = $assistant->answer($validated['message']);
+
+            if ($service) {
+                $result = $service + ['confidence' => null];
+            } else {
+                // ── Layer 2: RAG — cari di dokumen publik ──
+                $result = $rag->answer($validated['message'], $role, $user?->id, $history);
+
+                if (! $result['found']) {
+                    // ── Layer 3: GeneralKnowledgeService — pengetahuan umum desa dari DB ──
+                    $general = app(GeneralKnowledgeService::class)->answer($validated['message'], $history);
+                    if ($general) {
+                        $result = $general + ['confidence' => null];
+                    }
+                }
+            }
         }
 
         $assistantMessage = $conversation->messages()->create([
@@ -216,6 +271,25 @@ class PublicPortalController extends Controller
             ], $result['sources']),
             'found' => $result['found'],
         ]);
+    }
+
+    /**
+     * Endpoint saran pertanyaan kontekstual — dipanggil dari floating widget
+     * dan halaman AI Desa untuk menampilkan saran yang relevan dengan halaman.
+     */
+    public function aiSuggestions(Request $request, RagService $rag)
+    {
+        $validated = $request->validate([
+            'context' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $context = $validated['context'] ?? 'Desa Penambangan informasi layanan dokumen';
+
+        // Gunakan AI provider untuk generate suggestions
+        $ai = app(\App\Contracts\AiProviderInterface::class);
+        $suggestions = $ai->generateSuggestions($context, 5);
+
+        return response()->json(['suggestions' => $suggestions]);
     }
 
     private function storeAttachment(LetterRequest $letterRequest, $file, string $label): void
