@@ -121,6 +121,8 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::get('/ai-desa', fn () => view('warga.ai-desa.chat'))->name('public.ai-desa.chat');
 Route::post('/api/ai-chat', [PublicPortalController::class, 'aiAssist'])->name('public.ai.chat')->middleware('throttle:20,1');
+Route::get('/api/ai-suggestions', [PublicPortalController::class, 'aiSuggestions'])->name('public.ai.suggestions')->middleware('throttle:30,1');
+
 
 // ================= AUTENTIKASI STAFF & KADES =================
 
