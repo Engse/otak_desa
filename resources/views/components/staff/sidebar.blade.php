@@ -58,7 +58,8 @@
                 @if($can('resident.create'))
                     <x-staff.nav-link :href="route('staff.database.penduduk.create')" sub :active="request()->routeIs('staff.database.penduduk.create')">+ Tambah Penduduk</x-staff.nav-link>
                 @endif
-                <x-staff.nav-link :href="route('staff.database.kualitas')" sub :active="request()->routeIs('staff.database.kualitas')">Kualitas Data</x-staff.nav-link>
+                <x-staff.nav-link :href="route('staff.database.kualitas')" sub :active="request()->routeIs('staff.database.kualitas') && !request()->routeIs('staff.database.kualitas.export')">Kualitas Data</x-staff.nav-link>
+                <x-staff.nav-link :href="route('staff.database.klasifikasi')" sub :active="request()->routeIs('staff.database.klasifikasi')">Klasifikasi Warga</x-staff.nav-link>
                 <x-staff.nav-link :href="route('staff.database.riwayat')" sub :active="request()->routeIs('staff.database.riwayat')">Riwayat Perubahan</x-staff.nav-link>
                 @if($can('resident.import'))
                     <x-staff.nav-link :href="route('staff.database.import.form')" sub :active="request()->routeIs('staff.database.import.*')">Import Data</x-staff.nav-link>

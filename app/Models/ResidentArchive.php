@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ResidentArchive extends Model
@@ -21,6 +22,7 @@ class ResidentArchive extends Model
         'document_name',
         'file_path',
         'file_type',
+        'file_size_kb',
         'description',
         'archived_by',
         'archived_at',
@@ -44,11 +46,28 @@ class ResidentArchive extends Model
         return $this->belongsTo(LetterType::class);
     }
 
-    public function resident(): BelongsTo
+    /**
+     * Penduduk pemilik arsip ini (via NIK — bukan FK konvensional).
+     * Arsip bisa ada meski penduduk belum terdaftar di database desa,
+     * sehingga relasi nullable (return null jika NIK tidak ditemukan).
+     *
+     * BUG FIX: Relasi ini sebelumnya salah mengarah ke User::class.
+     */
+    public function resident(): HasOne
+    {
+        return $this->hasOne(Resident::class, 'nik', 'nik');
+    }
+
+    /**
+     * Pengguna (staff) yang mengupload dokumen ini ke sistem.
+     * Sebelumnya relasi ini bernama resident() dan mengarah ke User::class — sudah diperbaiki.
+     */
+    public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** Staff yang mengarsipkan dokumen ini (pencatat arsip). */
     public function archivedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'archived_by');

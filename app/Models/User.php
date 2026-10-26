@@ -48,6 +48,15 @@ class User extends Authenticatable
         return $this->role === 'kades';
     }
 
+    /**
+     * Arahkan notifikasi mail ke email user ini.
+     * Digunakan oleh ServiceStatusUpdated dan notifikasi lain.
+     */
+    public function routeNotificationForMail(): string
+    {
+        return $this->email;
+    }
+
     public function isStaff(): bool
     {
         return in_array($this->role, ['staff', 'kades'], true);
