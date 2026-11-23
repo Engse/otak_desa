@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Complaint;
 use App\Services\AuditLogger;
 use App\Services\StaffNotifier;
+use App\Support\Mask;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -13,6 +14,11 @@ use Illuminate\Support\Str;
  * Pengaduan publik. Nomor: ADU-2026-0001. Setelah kirim, pelapor menerima
  * nomor + kode cek acak; status hanya bisa dilihat dengan keduanya.
  * Kategori juga menampung Permohonan/Keberatan Informasi (PPID) dan WBS.
+ *
+ * Akun warga (opsional): bila pelapor login, pengaduan tertaut ke akunnya (user_id) sehingga
+ * tanggapan petugas dikirim ke email akun yang sudah terverifikasi dan tampil di "Akun Saya".
+ * Mode ANONIM: nama, NIK, kontak, dan email TIDAK ditampilkan ke petugas (lihat Complaint::
+ * getReporterEmailAttribute). Tautan akun hanya dipakai internal untuk mengirim balasan ke pemiliknya.
  */
 class ComplaintController extends Controller
 {
@@ -39,10 +45,18 @@ class ComplaintController extends Controller
     {
         [$complaint, $trackingCode] = $this->persist($request);
 
-        return redirect()->route('public.pengaduan.create')
+        $redirect = redirect()->route('public.pengaduan.create')
             ->with('success', 'Pengaduan berhasil dikirim. Simpan nomor dan kode cek Anda.')
             ->with('complaint_number', $complaint->complaint_number)
             ->with('tracking_code', $trackingCode);
+
+        // Pemilik akun dengan email terverifikasi: beri tahu ke mana balasan desa akan dikirim.
+        $user = auth()->user();
+        if ($user && $user->canReceiveEmail()) {
+            $redirect->with('reply_email', Mask::email($user->email));
+        }
+
+        return $redirect;
     }
 
     /**
@@ -78,7 +92,8 @@ class ComplaintController extends Controller
                 $complaint = Complaint::create([
                     'complaint_number' => $this->nextNumber(),
                     'tracking_code' => $trackingCode,
-                    'user_id' => auth()->id(),
+                    'user_id' => auth()->id(), // tautan akun (untuk balasan); disembunyikan dari petugas bila anonim
+                    'is_anonymous' => $isAnonymous,
                     'reporter_name' => $isAnonymous ? 'Anonim' : $validated['reporter_name'],
                     'reporter_nik' => $isAnonymous ? null : ($validated['reporter_nik'] ?? null),
                     'reporter_contact' => $isAnonymous ? null : ($validated['reporter_contact'] ?? null),

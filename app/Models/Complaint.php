@@ -19,6 +19,7 @@ class Complaint extends Model
         'reporter_contact',
         'reporter_nik',
         'tracking_code',
+        'is_anonymous',
         'category',
         'subject',
         'description',
@@ -35,6 +36,7 @@ class Complaint extends Model
     protected function casts(): array
     {
         return [
+            'is_anonymous' => 'boolean',
             'submitted_at' => 'datetime',
             'resolved_at' => 'datetime',
         ];
@@ -43,6 +45,20 @@ class Complaint extends Model
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Email pelapor untuk TAMPILAN STAFF. Selalu null bila pengaduan anonim — email, nama akun,
+     * dan data lain milik pelapor tidak boleh sampai ke layar petugas. (Pengiriman balasan memakai
+     * $complaint->reporter langsung di sisi server, bukan accessor ini.)
+     */
+    public function getReporterEmailAttribute(): ?string
+    {
+        if ($this->is_anonymous) {
+            return null;
+        }
+
+        return $this->reporter?->email;
     }
 
     public function responses(): HasMany

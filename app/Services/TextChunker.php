@@ -13,8 +13,8 @@ class TextChunker
      */
     public function chunk(array $pages, ?int $size = null, ?int $overlap = null): array
     {
-        $size = max(200, $size ?? (int) config('ai.rag.chunk_size', 900));
-        $overlap = max(0, min($overlap ?? (int) config('ai.rag.chunk_overlap', 120), (int) floor($size / 2)));
+        $size = max(200, $size ?? $this->setting('ai.rag.chunk_size', 900));
+        $overlap = max(0, min($overlap ?? $this->setting('ai.rag.chunk_overlap', 120), (int) floor($size / 2)));
 
         $chunks = [];
 
@@ -70,5 +70,18 @@ class TextChunker
         $space = mb_strpos($tail, ' ');
 
         return $space !== false ? trim(mb_substr($tail, $space + 1)) : $tail;
+    }
+
+    /**
+     * Baca konfigurasi, dengan nilai bawaan bila dipakai di luar aplikasi Laravel
+     * (mis. unit test murni yang tidak mem-boot container sehingga config() gagal).
+     */
+    private function setting(string $key, int $default): int
+    {
+        try {
+            return (int) config($key, $default);
+        } catch (\Throwable) {
+            return $default;
+        }
     }
 }

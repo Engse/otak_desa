@@ -2,6 +2,7 @@
 
 @section('content')
 @php
+    $wargaUser = auth()->user()?->isWarga() ? auth()->user() : null;
     $typesJson = $letterTypes->mapWithKeys(fn ($t) => [$t->id => ['name' => $t->name, 'days' => $t->processing_days, 'requirements' => (array) $t->requirements]]);
 @endphp
 <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12" x-data="{ types: {{ \Illuminate\Support\Js::from($typesJson) }}, selected: '{{ old('letter_type_id', $selectedType?->id) }}' }">
@@ -12,7 +13,28 @@
             <p class="mt-3 text-gov-200">Permohonan berhasil dikirim. Nomor permohonan Anda:</p>
             <p class="font-display text-4xl font-extrabold gradient-text mt-1">{{ session('letter_number') }}</p>
             <p class="text-sm text-gov-200 mt-3">Simpan nomor ini. Untuk mengecek status, gunakan nomor permohonan <strong>dan</strong> nomor HP yang Anda isi.</p>
+            @if(session('reply_email'))
+                <p class="text-sm text-gov-200 mt-3">Konfirmasi dikirim ke email akun Anda (<strong>{{ session('reply_email') }}</strong>), dan setiap perubahan status juga dikirim ke sana.</p>
+            @endif
             <a href="{{ route('public.layanan.status') }}" class="btn btn-glow mt-5">Cek Status</a>
+        </div>
+    @endif
+
+    @if(! $wargaUser)
+        <div class="rounded-2xl border border-gov-100 bg-gov-50 p-4 mb-8 text-sm text-slate-600 flex flex-wrap items-center justify-between gap-3">
+            <p>Ingin status dan balasan desa dikirim ke <strong class="text-gov-800">email</strong> Anda? Masuk atau daftar akun warga dulu. Tanpa akun, permohonan tetap bisa diajukan seperti biasa.</p>
+            <div class="flex gap-2 flex-shrink-0">
+                <a href="{{ route('warga.login') }}" class="btn btn-outline !py-2">Masuk</a>
+                <a href="{{ route('warga.register') }}" class="btn btn-primary !py-2">Daftar</a>
+            </div>
+        </div>
+    @elseif($wargaUser->canReceiveEmail())
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 mb-8 text-sm text-emerald-800">
+            Masuk sebagai <strong>{{ $wargaUser->name }}</strong>. Status dan balasan desa akan dikirim ke <strong>{{ \App\Support\Mask::email($wargaUser->email) }}</strong> dan tampil di Akun Saya.
+        </div>
+    @else
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 mb-8 text-sm text-amber-800">
+            Email akun Anda belum diverifikasi, jadi balasan desa belum dikirim ke email. <a href="{{ route('warga.dashboard') }}" class="underline font-semibold">Verifikasi sekarang</a>. Permohonan tetap tercatat di Akun Saya.
         </div>
     @endif
 
@@ -28,10 +50,10 @@
                 </select>
                 @error('letter_type_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
             </div>
-            <x-form.input name="applicant_name" label="Nama Lengkap" required autocomplete="name" />
+            <x-form.input name="applicant_name" label="Nama Lengkap" required autocomplete="name" :value="$wargaUser?->name" />
             <div class="grid sm:grid-cols-2 gap-5">
                 <x-form.input name="nik" label="NIK" required inputmode="numeric" maxlength="16" hint="16 digit. Dipakai petugas untuk verifikasi; tidak ditampilkan di publik." />
-                <x-form.input name="phone_number" label="Nomor HP / WhatsApp" required inputmode="tel" hint="Dipakai untuk mengecek status." />
+                <x-form.input name="phone_number" label="Nomor HP / WhatsApp" required inputmode="tel" hint="Dipakai untuk mengecek status." :value="$wargaUser?->phone_number" />
             </div>
             <x-form.input name="address" label="Alamat (Dusun/RT/RW)" />
             <x-form.textarea name="purpose" label="Keperluan" rows="3" />

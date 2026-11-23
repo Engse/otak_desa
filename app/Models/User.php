@@ -2,6 +2,10 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetWargaPassword;
+use App\Notifications\VerifyWargaEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,9 +13,24 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 
-class User extends Authenticatable
+/**
+ * Peran akun (kolom users.role):
+ *  - warga : akun warga (publik). Hanya boleh memakai portal + "Akun Saya"; TIDAK punya izin apa pun
+ *            di area staff (hasPermission() selalu false, StaffAuthMiddleware menolak).
+ *  - staff : perangkat desa; izin mengikuti jabatan (staff_roles -> permissions).
+ *  - kades : Kepala Desa; memegang semua izin.
+ *
+ * Peran TIDAK boleh ditentukan dari input pengguna. Pendaftaran warga selalu mengisi 'warga' secara eksplisit.
+ */
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
+
+    public const ROLE_WARGA = 'warga';
+
+    public const ROLE_STAFF = 'staff';
+
+    public const ROLE_KADES = 'kades';
 
     protected $fillable = [
         'name',
@@ -34,6 +53,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
             // FIX AUDIT FASE 1: PIN sebelumnya disimpan & dibandingkan plaintext.
             // Cast 'hashed' otomatis meng-hash nilai baru dengan Hash::make()
@@ -59,7 +80,40 @@ class User extends Authenticatable
 
     public function isStaff(): bool
     {
-        return in_array($this->role, ['staff', 'kades'], true);
+        return in_array($this->role, [self::ROLE_STAFF, self::ROLE_KADES], true);
+    }
+
+    public function isWarga(): bool
+    {
+        return $this->role === self::ROLE_WARGA;
+    }
+
+    /** Hanya akun warga: dipakai daftar/relasi yang tidak boleh bercampur dengan staff. */
+    public function scopeWarga(Builder $query): Builder
+    {
+        return $query->where('role', self::ROLE_WARGA);
+    }
+
+    /**
+     * Apakah balasan/notifikasi desa boleh dikirim ke email akun ini?
+     * Syarat: ada email, akun aktif, dan email sudah diverifikasi (bukan sembarang alamat).
+     * Akun staff tidak memverifikasi email, jadi tidak menerima email layanan warga.
+     */
+    public function canReceiveEmail(): bool
+    {
+        return filled($this->email) && $this->is_active !== false && $this->hasVerifiedEmail();
+    }
+
+    /** Email verifikasi berbahasa Indonesia (menggantikan notifikasi bawaan Laravel). */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyWargaEmail);
+    }
+
+    /** @param  string  $token */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetWargaPassword((string) $token));
     }
 
     /** Cache slug permission per-instance supaya tidak query berulang dalam satu request. */

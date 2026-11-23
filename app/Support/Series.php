@@ -82,7 +82,8 @@ class Series
 
         $out = [];
         for ($i = 0; $i < $ahead; $i++) {
-            $out[] = round(max(0.0, $intercept + $slope * ($n + $i)), 1);
+            // Half-even (seperti round() Python) agar hasilnya identik dengan python/desa_ds/series.py
+            $out[] = round(max(0.0, $intercept + $slope * ($n + $i)), 1, PHP_ROUND_HALF_EVEN);
         }
 
         return $out;

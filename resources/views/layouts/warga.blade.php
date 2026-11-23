@@ -79,7 +79,7 @@
     <style>[x-cloak]{display:none !important}</style>
     @stack('styles')
 </head>
-<body class="bg-white text-gov-900 font-body" x-data="{ loginOpen: false, searchOpen: false, mobileOpen: false }" @keydown.escape.window="searchOpen = false; loginOpen = false; mobileOpen = false">
+<body class="bg-white text-gov-900 font-body" x-data="{ loginOpen: false, loginTab: 'warga', searchOpen: false, mobileOpen: false }" @keydown.escape.window="searchOpen = false; loginOpen = false; mobileOpen = false">
     <a href="#konten" class="skip-link">Lewati ke konten utama</a>
 
     <x-warga.navbar :nav="$nav" />
@@ -124,16 +124,53 @@
         <x-warga.ai-widget />
     @endunless
 
-    {{-- Modal login perangkat desa --}}
-    <x-ui.modal show="loginOpen" title="Masuk Perangkat Desa" maxWidth="sm">
-        <form action="{{ route('staff.login') }}" method="POST" class="space-y-4">
-            @csrf
-            <x-form.input name="email" type="email" label="Email" required autocomplete="username" />
-            <x-form.input name="password" type="password" label="Kata sandi atau PIN" required autocomplete="current-password" hint="Akun demo: lihat README (khusus pengembangan)." />
-            <button type="submit" class="btn btn-primary w-full">
-                <i data-lucide="log-in" class="w-4 h-4"></i> Masuk
-            </button>
-        </form>
+    {{-- Modal masuk: tab "Warga" (akun warga) dan tab "Perangkat Desa" (staff/Kades, jalur terpisah) --}}
+    <x-ui.modal show="loginOpen" title="Masuk" maxWidth="sm">
+        <div class="grid grid-cols-2 gap-1 rounded-2xl bg-gov-50 p-1 mb-5 text-sm font-semibold" role="tablist">
+            <button type="button" role="tab" @click="loginTab = 'warga'" :aria-selected="loginTab === 'warga'"
+                    :class="loginTab === 'warga' ? 'bg-white shadow text-gov-800' : 'text-slate-500'" class="rounded-xl py-2 transition">Warga</button>
+            <button type="button" role="tab" @click="loginTab = 'staff'" :aria-selected="loginTab === 'staff'"
+                    :class="loginTab === 'staff' ? 'bg-white shadow text-gov-800' : 'text-slate-500'" class="rounded-xl py-2 transition">Perangkat Desa</button>
+        </div>
+
+        {{-- Warga --}}
+        <div x-show="loginTab === 'warga'">
+            <form action="{{ route('warga.login.submit') }}" method="POST" class="space-y-4">
+                @csrf
+                <div>
+                    <label for="m-warga-email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+                    <input id="m-warga-email" name="email" type="email" required autocomplete="username" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-4 focus:ring-sky-400/25 focus:border-sky-500 outline-none">
+                </div>
+                <div>
+                    <label for="m-warga-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata sandi</label>
+                    <input id="m-warga-password" name="password" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-4 focus:ring-sky-400/25 focus:border-sky-500 outline-none">
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <label class="inline-flex items-center gap-2 text-slate-600"><input type="checkbox" name="remember" value="1" class="rounded"> Ingat saya</label>
+                    <a href="{{ route('warga.password.request') }}" class="font-semibold text-gov-600 hover:underline">Lupa kata sandi?</a>
+                </div>
+                <button type="submit" class="btn btn-primary w-full"><i data-lucide="log-in" class="w-4 h-4"></i> Masuk sebagai Warga</button>
+            </form>
+            <p class="text-sm text-slate-500 text-center mt-5">Belum punya akun? <a href="{{ route('warga.register') }}" class="font-semibold text-gov-600 hover:underline">Daftar di sini</a></p>
+        </div>
+
+        {{-- Perangkat desa / Kades --}}
+        <div x-show="loginTab === 'staff'" x-cloak>
+            <form action="{{ route('staff.login') }}" method="POST" class="space-y-4">
+                @csrf
+                <div>
+                    <label for="m-staff-email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+                    <input id="m-staff-email" name="email" type="email" required autocomplete="username" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-4 focus:ring-sky-400/25 focus:border-sky-500 outline-none">
+                </div>
+                <div>
+                    <label for="m-staff-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata sandi atau PIN</label>
+                    <input id="m-staff-password" name="password" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-4 focus:ring-sky-400/25 focus:border-sky-500 outline-none">
+                    <p class="text-xs text-gray-400 mt-1">Akun demo: lihat README (khusus pengembangan).</p>
+                </div>
+                <button type="submit" class="btn btn-primary w-full"><i data-lucide="shield-check" class="w-4 h-4"></i> Masuk Perangkat Desa</button>
+            </form>
+            <p class="text-xs text-slate-400 text-center mt-4">Khusus perangkat desa &amp; Kepala Desa. Akun warga tidak dapat masuk ke area ini.</p>
+        </div>
     </x-ui.modal>
 
     <script src="{{ asset('js/portal.js') }}" defer></script>

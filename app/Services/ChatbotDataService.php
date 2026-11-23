@@ -8,6 +8,7 @@ use App\Models\Resident;
 use App\Models\User;
 use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
+use App\Support\QuestionFocus;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -164,10 +165,8 @@ class ChatbotDataService
     {
         // Cek public intents dulu (semua role bisa)
         foreach (self::PUBLIC_INTENTS as $intent => $keywords) {
-            foreach ($keywords as $kw) {
-                if (str_contains($q, $kw)) {
-                    return $intent;
-                }
+            if ($this->matches($q, $keywords)) {
+                return $intent;
             }
         }
 
@@ -182,15 +181,32 @@ class ChatbotDataService
                     continue;
                 }
 
-                foreach ($keywords as $kw) {
-                    if (str_contains($q, $kw)) {
-                        return $intent;
-                    }
+                if ($this->matches($q, $keywords)) {
+                    return $intent;
                 }
             }
         }
 
         return null;
+    }
+
+    /**
+     * Sebuah intent hanya dipakai bila (1) ada kata kuncinya DAN (2) seluruh kata inti pertanyaan
+     * memang bagian dari intent itu. Tanpa syarat kedua, "berapa anggaran pembangunan jalan?"
+     * dijawab dengan total APBDes dan "catatan evaluasi kinerja perangkat desa" dijawab dengan
+     * daftar perangkat desa. Pertanyaan spesifik seperti itu diteruskan ke RAG/dokumen.
+     *
+     * @param  array<int, string>  $keywords
+     */
+    private function matches(string $q, array $keywords): bool
+    {
+        foreach ($keywords as $kw) {
+            if (str_contains($q, $kw)) {
+                return QuestionFocus::isFocused($q, $keywords, 0);
+            }
+        }
+
+        return false;
     }
 
     // ── Data Resolvers — Publik ────────────────────────────────────────────
@@ -427,17 +443,14 @@ class ChatbotDataService
         );
     }
 
-    private function replyAnggaranTotal(): array
+    private function replyAnggaranTotal(): ?array
     {
         $year    = (int) (ApbdesItem::max('year') ?: now()->year);
         $planned = (float) ApbdesItem::where('year', $year)->where('component', 'belanja')->sum('budget');
         $realized= (float) ApbdesItem::where('year', $year)->where('component', 'belanja')->sum('realized');
 
         if ($planned <= 0) {
-            return $this->makeReply(
-                "Data anggaran APBDes belum tersedia di sistem untuk saat ini.",
-                'database_apbdes'
-            );
+            return null; // tidak ada data terstruktur: biarkan RAG (dokumen APBDes) yang menjawab
         }
 
         $pct     = $planned > 0 ? round($realized / $planned * 100, 1) : 0;
@@ -450,17 +463,14 @@ class ChatbotDataService
         );
     }
 
-    private function replyRealisasiAnggaran(): array
+    private function replyRealisasiAnggaran(): ?array
     {
         $year     = (int) (ApbdesItem::max('year') ?: now()->year);
         $planned  = (float) ApbdesItem::where('year', $year)->where('component', 'belanja')->sum('budget');
         $realized = (float) ApbdesItem::where('year', $year)->where('component', 'belanja')->sum('realized');
 
         if ($planned <= 0) {
-            return $this->makeReply(
-                "Data realisasi anggaran belum tersedia di sistem.",
-                'database_apbdes'
-            );
+            return null;
         }
 
         $pct       = $planned > 0 ? round($realized / $planned * 100, 1) : 0;
@@ -477,7 +487,7 @@ class ChatbotDataService
     /**
      * Anggaran per kategori/bidang — hanya untuk staff dengan permission monitoring.
      */
-    private function replyAnggaranKategori(string $q): array
+    private function replyAnggaranKategori(string $q): ?array
     {
         $year = (int) (ApbdesItem::max('year') ?: now()->year);
 
@@ -519,10 +529,7 @@ class ChatbotDataService
         $totalRealized = (float) ($items?->total_realized ?? 0);
 
         if ($totalBudget <= 0) {
-            return $this->makeReply(
-                "Data anggaran bidang **{$matchedBidang}** tidak ditemukan dalam APBDes tahun {$year}.",
-                'database_apbdes'
-            );
+            return null;
         }
 
         $pct        = $totalBudget > 0 ? round($totalRealized / $totalBudget * 100, 1) : 0;

@@ -62,7 +62,9 @@ class ServiceStatusUpdated extends Notification
         $mail = (new MailMessage)
             ->subject('Update Permohonan Surat — ' . $lr->request_number)
             ->greeting('Yth. ' . $lr->applicant_name . ',')
-            ->line('Status permohonan surat Anda telah diperbarui oleh petugas Desa Penambangan.')
+            ->line($status === 'submitted'
+                ? 'Permohonan surat Anda telah kami terima dan akan segera diproses oleh petugas Desa Penambangan.'
+                : 'Status permohonan surat Anda telah diperbarui oleh petugas Desa Penambangan.')
             ->line('**Nomor Permohonan:** ' . $lr->request_number)
             ->line('**Jenis Surat:** ' . ($lr->letterType?->name ?? '-'))
             ->line('**Status Terbaru:** ' . $label);
@@ -81,11 +83,13 @@ class ServiceStatusUpdated extends Notification
             default => null,
         };
 
+        // Pemilik akun warga: buka lewat Akun Saya (tanpa nomor HP di URL). Selain itu: cek status publik.
+        $statusUrl = ($notifiable instanceof \App\Models\User && $notifiable->isWarga() && $lr->user_id === $notifiable->id)
+            ? route('warga.surat.show', $lr)
+            : route('public.layanan.status', ['nomor' => $lr->request_number, 'hp' => $lr->phone_number]);
+
         $mail
-            ->action('Cek Status Permohonan', route('public.layanan.status', [
-                'nomor' => $lr->request_number,
-                'hp'    => $lr->phone_number,
-            ]))
+            ->action('Cek Status Permohonan', $statusUrl)
             ->line('Terima kasih telah menggunakan layanan online Desa Penambangan.')
             ->salutation('Salam, Perangkat Desa Penambangan');
 

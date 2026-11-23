@@ -375,16 +375,24 @@ class KalenderKegiatanTest extends TestCase
         $month = $event->start_at->format('Y-m');
         $agenda = fn () => $this->get(route('public.agenda', ['bulan' => $month]));
 
+        // Setelah menyimpan, browser mengikuti redirect ke halaman staf sehingga pesan flash
+        // ("Kegiatan "..." diperbarui.") sudah terpakai. Test tidak mengikuti redirect, jadi pesan
+        // itu akan ikut tampil di halaman publik berikutnya dan mengacaukan assertDontSee.
+        $settle = fn () => $this->get(route('staff.kantor.kalender.index'))->assertOk();
+
         $agenda()->assertOk()->assertSee('Rapat Awal Publik');
 
         $this->put(route('staff.kantor.kalender.update', $event), $this->payloadFor($event, ['title' => 'Rapat Sudah Diubah']));
+        $settle();
         $agenda()->assertOk()->assertSee('Rapat Sudah Diubah')->assertDontSee('Rapat Awal Publik');
 
         $this->put(route('staff.kantor.kalender.update', $event), $this->payloadFor($event->fresh(), ['is_public' => '0']));
+        $settle();
         $agenda()->assertOk()->assertDontSee('Rapat Sudah Diubah');                        // jadi internal: hilang dari warga
 
         $this->put(route('staff.kantor.kalender.update', $event), $this->payloadFor($event->fresh(), ['is_public' => '1']));
         $this->delete(route('staff.kantor.kalender.destroy', $event));
+        $settle();
         $agenda()->assertOk()->assertDontSee('Rapat Sudah Diubah');                        // dihapus: hilang dari warga
     }
 

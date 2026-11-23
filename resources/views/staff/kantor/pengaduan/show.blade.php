@@ -12,7 +12,17 @@
                 <div>
                     <p class="text-xs font-mono text-gray-400">{{ $complaint->complaint_number }}</p>
                     <h1 class="text-lg font-bold text-gray-800 dark:text-gray-100 mt-1">{{ $complaint->subject }}</h1>
-                    <p class="text-xs text-gray-400 mt-1">Oleh {{ $complaint->reporter_name }} &middot; {{ $complaint->submitted_at->diffForHumans() }}</p>
+                    @if($complaint->is_anonymous)
+                        {{-- Anonim: nama, NIK, kontak, dan email pelapor TIDAK ditampilkan. --}}
+                        <p class="text-xs text-gray-400 mt-1 flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold px-2 py-0.5"><i data-lucide="user-x" class="w-3 h-3"></i> Pelapor anonim</span>
+                            <span>Identitas &amp; email disembunyikan &middot; {{ $complaint->submitted_at->diffForHumans() }}</span>
+                        </p>
+                    @else
+                        <p class="text-xs text-gray-400 mt-1">Oleh {{ $complaint->reporter_name }}
+                            @if($complaint->reporter_email) &middot; <span title="Email akun warga">{{ $complaint->reporter_email }}</span> @endif
+                            &middot; {{ $complaint->submitted_at->diffForHumans() }}</p>
+                    @endif
                 </div>
                 <x-ui.status-badge :status="$complaint->status" />
             </div>

@@ -206,10 +206,16 @@ class DataQualityService
     /** NIK valid = tepat 16 karakter dan seluruhnya digit. */
     private function invalidNikQuery()
     {
+        $nonDigit = match ((new Resident())->getConnection()->getDriverName()) {
+            'sqlite' => "nik GLOB '*[^0-9]*'",      // SQLite tidak punya REGEXP bawaan
+            'pgsql'  => "nik ~ '[^0-9]'",
+            default  => "nik REGEXP '[^0-9]'",      // MySQL / MariaDB (XAMPP)
+        };
+
         return Resident::active()
-            ->where(function ($q) {
+            ->where(function ($q) use ($nonDigit) {
                 $q->whereRaw('LENGTH(nik) != 16')
-                  ->orWhereRaw("nik REGEXP '[^0-9]'");
+                  ->orWhereRaw($nonDigit);
             });
     }
 

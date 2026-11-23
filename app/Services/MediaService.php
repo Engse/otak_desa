@@ -26,8 +26,15 @@ class MediaService
             throw new InvalidArgumentException('Berkas gagal diunggah atau melebihi 4 MB.');
         }
 
+        $binary = @file_get_contents($file->getRealPath() ?: $file->getPathname());
+
+        if ($binary === false) {
+            // Mis. berkas sementara terkunci/hilang (terjadi di Windows). Tolak dengan pesan jelas.
+            throw new InvalidArgumentException('Berkas tidak dapat dibaca. Silakan unggah ulang.');
+        }
+
         return $this->storeBinary(
-            (string) file_get_contents($file->getRealPath()),
+            $binary,
             $file->getClientOriginalName(),
             $user,
             $category,

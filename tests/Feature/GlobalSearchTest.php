@@ -38,7 +38,7 @@ class GlobalSearchTest extends TestCase
         return $resident->fresh();
     }
 
-    private function groups(string $q): array
+    private function searchGroups(string $q): array
     {
         return collect($this->getJson(route('staff.search', ['q' => $q]))->assertOk()->json('groups'))->keyBy('key')->all();
     }
@@ -83,7 +83,7 @@ class GlobalSearchTest extends TestCase
         $this->loginAs('database@penambangan.test');
         $this->resident('Budi Diarsipkan')->update(['is_active' => false]);
 
-        $this->assertArrayNotHasKey('penduduk', $this->groups('diarsipkan'));
+        $this->assertArrayNotHasKey('penduduk', $this->searchGroups('diarsipkan'));
     }
 
     public function test_groups_are_limited_by_the_users_permissions(): void
@@ -92,17 +92,17 @@ class GlobalSearchTest extends TestCase
         Complaint::create(['complaint_number' => 'PGD-UJI-1', 'subject' => 'Jalan rusak Siti', 'description' => 'x', 'status' => 'open', 'submitted_at' => now()]);
 
         $this->loginAs('berita@penambangan.test'); // tanpa resident.view / complaint.manage
-        $this->assertArrayNotHasKey('penduduk', $this->groups('siti'));
-        $this->assertArrayNotHasKey('pengaduan', $this->groups('siti'));
+        $this->assertArrayNotHasKey('penduduk', $this->searchGroups('siti'));
+        $this->assertArrayNotHasKey('pengaduan', $this->searchGroups('siti'));
         $this->assertSame([], $this->getJson(route('staff.search', ['q' => $resident->demo_id]))->json('groups'));
 
         $this->loginAs('staff@penambangan.test'); // pelayanan: resident.view + complaint.manage
-        $this->assertArrayHasKey('penduduk', $this->groups('siti'));
-        $this->assertArrayHasKey('pengaduan', $this->groups('siti'));
+        $this->assertArrayHasKey('penduduk', $this->searchGroups('siti'));
+        $this->assertArrayHasKey('pengaduan', $this->searchGroups('siti'));
 
         $this->loginAs('database@penambangan.test'); // operator database: resident.view, tanpa complaint.manage
-        $this->assertArrayHasKey('penduduk', $this->groups('siti'));
-        $this->assertArrayNotHasKey('pengaduan', $this->groups('siti'));
+        $this->assertArrayHasKey('penduduk', $this->searchGroups('siti'));
+        $this->assertArrayNotHasKey('pengaduan', $this->searchGroups('siti'));
     }
 
     public function test_restricted_documents_are_hidden_from_staff_but_visible_to_kades(): void
@@ -112,15 +112,15 @@ class GlobalSearchTest extends TestCase
         $this->makeDocument(['title' => 'Notulen Publik Uji', 'access_level' => 'public']);
 
         $this->loginAs('staff@penambangan.test');
-        $titles = collect($this->groups('notulen')['dokumen']['items'])->pluck('title')->sort()->values()->all();
+        $titles = collect($this->searchGroups('notulen')['dokumen']['items'])->pluck('title')->sort()->values()->all();
         $this->assertSame(['Notulen Internal Uji', 'Notulen Publik Uji'], $titles);
 
         $this->loginAs('kades@penambangan.test');
-        $titles = collect($this->groups('notulen')['dokumen']['items'])->pluck('title')->sort()->values()->all();
+        $titles = collect($this->searchGroups('notulen')['dokumen']['items'])->pluck('title')->sort()->values()->all();
         $this->assertSame(['Notulen Internal Uji', 'Notulen Publik Uji', 'Notulen Rahasia Uji'], $titles);
 
         $this->loginAs('berita@penambangan.test'); // tanpa document.view
-        $this->assertArrayNotHasKey('dokumen', $this->groups('notulen'));
+        $this->assertArrayNotHasKey('dokumen', $this->searchGroups('notulen'));
     }
 
     public function test_wildcards_and_sql_fragments_are_treated_as_literal_text(): void
@@ -140,7 +140,7 @@ class GlobalSearchTest extends TestCase
 
         $this->loginAs('berita@penambangan.test');
 
-        $this->assertSame('Gotong Royong Uji', $this->groups('gotong')['agenda']['items'][0]['title']);
+        $this->assertSame('Gotong Royong Uji', $this->searchGroups('gotong')['agenda']['items'][0]['title']);
     }
 
     public function test_search_box_is_rendered_in_the_staff_layout(): void

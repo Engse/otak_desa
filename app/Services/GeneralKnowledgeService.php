@@ -11,6 +11,7 @@ use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
 use App\Models\VillageProgram;
 use App\Services\StatisticsService;
+use App\Support\QuestionFocus;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -101,11 +102,22 @@ class GeneralKnowledgeService
         // Deteksi topik dengan bobot
         $topic = $this->detectTopic($q);
 
-        if ($topic === null) {
-            // Coba tebak dari kata tanya umum
-            return $this->answerGenericQuestion($q, $history);
+        // Topik hanya dijawab bila pertanyaannya memang tentang topik itu. Pertanyaan spesifik yang
+        // kebetulan memuat satu kata kunci (mis. "anggaran pembangunan gedung olahraga") tidak
+        // boleh dijawab dengan daftar umum; biarkan berakhir di pesan "tidak ditemukan".
+        if ($topic !== null && $this->isFocused($q, $topic)) {
+            return $this->respond($topic, $q);
         }
 
+        // Tidak ada topik yang cocok: coba routing berbasis kalimat.
+        return $this->answerGenericQuestion($q, $history);
+    }
+
+    /**
+     * @return array{reply:string,sources:array<int,array<string,mixed>>,found:bool}|null
+     */
+    private function respond(string $topic, string $q): ?array
+    {
         return match ($topic) {
             'profil_desa'    => $this->answerProfilDesa(),
             'visi_misi'      => $this->answerVisiMisi(),
@@ -125,6 +137,17 @@ class GeneralKnowledgeService
             'jam_layanan'    => $this->answerJamLayanan(),
             default          => null,
         };
+    }
+
+    /**
+     * Apakah kata inti pertanyaan hampir seluruhnya dikenali oleh topik ini? Toleransi satu kata
+     * asing (mis. "cara pakai website ini" -> "pakai").
+     *
+     * @param  array<int, string>  $extraKeywords
+     */
+    private function isFocused(string $q, string $topic, array $extraKeywords = []): bool
+    {
+        return QuestionFocus::isFocused($q, array_merge(self::TOPICS[$topic] ?? [], $extraKeywords), 1);
     }
 
     // ─── Topic Detection ─────────────────────────────────────────────────────
@@ -201,62 +224,20 @@ class GeneralKnowledgeService
         foreach ($routingMap as $handler => $keywords) {
             foreach ($keywords as $kw) {
                 if (str_contains($q, $kw)) {
-                    return match ($handler) {
-                        'cara_pengaduan' => $this->answerCaraPengaduan(),
-                        'layanan_umum'   => $this->answerLayananUmum(),
-                        'profil_desa'    => $this->answerProfilDesa(),
-                        'perangkat'      => $this->answerPerangkat(),
-                        'kontak'         => $this->answerKontak(),
-                        'berita'         => $this->answerBerita(),
-                        'agenda_spesifik'=> $this->answerAgendaSpesifik($q),
-                        'agenda'         => $this->answerAgenda($q),
-                        'dokumen'        => $this->answerDokumen(),
-                        'program'        => $this->answerProgram(),
-                        'website'        => $this->answerWebsite(),
-                        'ai_desa'        => $this->answerTentangAi(),
-                        'jam_layanan'    => $this->answerJamLayanan(),
-                        'statistik'      => $this->answerStatistik(),
-                        'visi_misi'      => $this->answerVisiMisi(),
-                        'sejarah'        => $this->answerSejarah(),
-                        default          => null,
-                    };
+                    // Kata kunci cocok belum cukup: pertanyaannya harus memang tentang topik ini.
+                    if (! $this->isFocused($q, $handler, $keywords)) {
+                        break; // coba handler berikutnya
+                    }
+
+                    return $this->respond($handler, $q);
                 }
             }
         }
 
-        // ── Deteksi dari pola kata tanya ────────────────────────────────
-        // Kata tanya umum yang kemungkinan besar tentang desa/website ini
-        $isGenericQuestion = preg_match(
-            '/^(bagaimana|cara |gimana|gmn|apa itu|apa yang|apa saja|siapa|dimana|di mana|kapan|berapa|ada tidak|ada gak|apakah|tolong|bantu|jelaskan|ceritakan)\b/u',
-            $q
-        );
-
-        if (! $isGenericQuestion) {
-            // Tidak terdeteksi sebagai pertanyaan umum, kembalikan null agar
-            // sistem tampilkan pesan "tidak ditemukan" yang sesungguhnya
-            return null;
-        }
-
-        // ── Fallback terakhir: panduan umum portal ──────────────────────
-        $profile = VillageProfile::current();
-        $village = $profile->village_name ?? 'Desa Penambangan';
-
-        return [
-            'reply' => "Halo! Saya AI Desa {$village}. Saya bisa membantu Anda dengan informasi berikut:\n\n".
-                "📋 **Layanan surat** — ketik \"syarat surat [nama surat]\"\n".
-                "📢 **Pengaduan/laporan** — ketik \"cara membuat pengaduan\"\n".
-                "📄 **Dokumen publik** — ketik \"daftar dokumen desa\"\n".
-                "👥 **Perangkat desa** — ketik \"siapa kepala desa\"\n".
-                "📰 **Berita terkini** — ketik \"berita terbaru desa\"\n".
-                "📅 **Agenda kegiatan** — ketik \"agenda desa\"\n".
-                "🏗️ **Program pembangunan** — ketik \"program pembangunan desa\"\n".
-                "📍 **Kontak & jam layanan** — ketik \"kontak kantor desa\"\n\n".
-                "Atau tanyakan langsung dengan kalimat lengkap — saya akan berusaha menjawab! 😊",
-            'sources' => [
-                ['title' => "Portal {$village}", 'url' => route('public.home')],
-            ],
-            'found' => true,
-        ];
+        // Tidak ada topik desa yang dikenali. JANGAN mengarang jawaban/panduan dengan found=true
+        // (mis. untuk "Siapa presiden Amerika Serikat?" atau "Berapa harga emas hari ini?");
+        // kembalikan null agar sistem menampilkan pesan "tidak ditemukan" yang sebenarnya.
+        return null;
     }
 
     // ─── Topic Handlers ───────────────────────────────────────────────────────

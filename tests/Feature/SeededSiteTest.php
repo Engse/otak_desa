@@ -74,7 +74,7 @@ class SeededSiteTest extends TestCase
     {
         $urls = [
             '/', '/berita', '/dokumen', '/layanan', '/layanan/ajukan', '/layanan/status', '/pengaduan', '/pengaduan/status',
-            '/agenda', '/galeri', '/ai-desa', '/cari?q=jalan', '/cari?q=jalan&mode=ai', '/data-penduduk',
+            '/agenda', '/galeri', '/ai-desa', '/cari?q=jalan', '/cari?q=jalan&mode=ai',
             '/profil/visi-misi', '/profil/sejarah', '/profil/struktur', '/halaman/inovasi', '/sitemap.xml', '/robots.txt',
         ];
 
@@ -97,6 +97,9 @@ class SeededSiteTest extends TestCase
         foreach ($urls as $url) {
             $this->get($url)->assertOk();
         }
+
+        // Alamat lama hanya mengarahkan ke halaman statistik (yang sudah ikut diuji di atas).
+        $this->get('/data-penduduk')->assertRedirect('/statistik/penduduk');
     }
 
     public function test_every_navigation_link_resolves(): void

@@ -158,6 +158,7 @@ class ServiceDemoSeeder extends Seeder
             $complaint = Complaint::create([
                 'complaint_number' => sprintf('ADU-%d-%04d', now()->year, $i + 1),
                 'tracking_code' => $i === 0 ? 'DEMO01' : strtoupper(substr(md5('cmp'.$i), 0, 6)),
+                'is_anonymous' => (bool) $anonymous,
                 'reporter_name' => $anonymous ? 'Anonim' : ['Budi Santoso', 'Siti Aminah', 'Andi Pratama', 'Dewi Lestari'][$i % 4],
                 'reporter_contact' => $anonymous ? null : '08129990'.sprintf('%03d', $i),
                 'category' => $category,

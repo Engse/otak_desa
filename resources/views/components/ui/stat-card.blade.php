@@ -4,10 +4,14 @@
     API sama dengan versi lama sehingga seluruh halaman tetap kompatibel.
 --}}
 @props(['value', 'label', 'icon', 'color' => '#1d6fd6', 'href' => null, 'textClass' => null, 'hint' => null])
-@php $tag = $href ? 'a' : 'div'; @endphp
+@php $cardClass = 'stat-card group block'.($href ? ' focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/40' : ''); @endphp
 
-<{{ $tag }} @if($href) href="{{ $href }}" aria-label="{{ $label }}: {{ $value }}. Buka rincian." @endif
-    class="stat-card group block {{ $href ? 'focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/40' : '' }}">
+{{-- Bila href ada: <a href="..." aria-label="..." class="stat-card ...">; bila tidak: <div class="stat-card ...">. --}}
+@if($href)
+<a href="{{ $href }}" aria-label="{{ $label }}: {{ $value }}. Buka rincian." class="{{ $cardClass }}">
+@else
+<div class="{{ $cardClass }}">
+@endif
     <span class="glow" style="background: {{ $color }}"></span>
     <div class="p-5 relative">
         <div class="flex items-start justify-between">
@@ -24,4 +28,8 @@
         <p class="text-sm text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ $label }}</p>
         @if($hint)<p class="text-xs text-slate-400 mt-1 truncate">{{ $hint }}</p>@endif
     </div>
-</{{ $tag }}>
+@if($href)
+</a>
+@else
+</div>
+@endif

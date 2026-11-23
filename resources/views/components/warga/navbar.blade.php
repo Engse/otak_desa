@@ -1,7 +1,9 @@
 {{--
     Header dua tingkat: (1) identitas + aksi cepat, (2) bilah navigasi dropdown
     dari config/portal_nav.php. Menggunakan state Alpine dari <body>:
-    loginOpen, searchOpen, mobileOpen.
+    loginOpen, loginTab ('warga' | 'staff'), searchOpen, mobileOpen.
+    Tombol akun: tamu = Daftar + Masuk (modal: tab Warga / Perangkat Desa);
+    warga login = menu Akun Saya; staff/Kades login = tombol Dashboard.
 --}}
 @props(['nav' => []])
 
@@ -26,9 +28,34 @@
                 <a href="{{ route('public.layanan.ajukan') }}" class="btn btn-primary hidden md:inline-flex">
                     <i data-lucide="file-plus-2" class="w-4 h-4"></i> Ajukan Surat
                 </a>
-                <button type="button" @click="loginOpen = true" class="btn btn-outline hidden sm:inline-flex">
-                    <i data-lucide="log-in" class="w-4 h-4"></i> Login Staff
-                </button>
+                @auth
+                    @if(auth()->user()->isStaff())
+                        <a href="{{ route(auth()->user()->isKades() ? 'kades.dashboard' : 'staff.dashboard') }}" class="btn btn-outline hidden sm:inline-flex">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                        </a>
+                    @else
+                        <div class="relative hidden sm:block" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="menu = false">
+                            <button type="button" @click="menu = !menu" :aria-expanded="menu" class="btn btn-outline">
+                                <i data-lucide="user-round" class="w-4 h-4"></i> {{ \Illuminate\Support\Str::limit(auth()->user()->name, 14) }}
+                            </button>
+                            <div x-show="menu" x-cloak x-transition class="absolute right-0 mt-2 w-52 glass rounded-2xl shadow-2xl p-2 z-50 text-sm">
+                                <a href="{{ route('warga.dashboard') }}" class="block rounded-xl px-3 py-2 hover:bg-gov-50 font-semibold text-gov-800">Akun Saya</a>
+                                <a href="{{ route('warga.profil') }}" class="block rounded-xl px-3 py-2 hover:bg-gov-50 text-slate-700">Profil &amp; Email</a>
+                                <form action="{{ route('warga.logout') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left rounded-xl px-3 py-2 hover:bg-rose-50 text-rose-600">Keluar</button>
+                                </form>
+                            </div>
+                        </div>
+                    @endif
+                @else
+                    <a href="{{ route('warga.register') }}" class="btn btn-outline hidden lg:inline-flex">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar
+                    </a>
+                    <button type="button" @click="loginTab = 'warga'; loginOpen = true" class="btn btn-outline hidden sm:inline-flex">
+                        <i data-lucide="log-in" class="w-4 h-4"></i> Masuk
+                    </button>
+                @endauth
                 <button type="button" @click="mobileOpen = !mobileOpen" class="lg:hidden w-11 h-11 rounded-full bg-gov-800 text-white flex items-center justify-center" :aria-expanded="mobileOpen" aria-label="Buka menu">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
@@ -94,7 +121,20 @@
             @endforeach
             <div class="grid grid-cols-2 gap-2 pt-3">
                 <a href="{{ route('public.layanan.ajukan') }}" class="btn btn-glow text-sm">Ajukan Surat</a>
-                <button type="button" @click="loginOpen = true; mobileOpen = false" class="btn btn-ghost text-sm">Login Staff</button>
+                @auth
+                    @if(auth()->user()->isStaff())
+                        <a href="{{ route(auth()->user()->isKades() ? 'kades.dashboard' : 'staff.dashboard') }}" class="btn btn-ghost text-sm">Dashboard</a>
+                    @else
+                        <a href="{{ route('warga.dashboard') }}" class="btn btn-ghost text-sm">Akun Saya</a>
+                        <form action="{{ route('warga.logout') }}" method="POST" class="col-span-2">@csrf
+                            <button type="submit" class="btn btn-ghost text-sm w-full">Keluar</button>
+                        </form>
+                    @endif
+                @else
+                    <button type="button" @click="loginTab = 'warga'; loginOpen = true; mobileOpen = false" class="btn btn-ghost text-sm">Masuk</button>
+                    <a href="{{ route('warga.register') }}" class="btn btn-ghost text-sm">Daftar</a>
+                    <button type="button" @click="loginTab = 'staff'; loginOpen = true; mobileOpen = false" class="btn btn-ghost text-sm">Login Staff</button>
+                @endauth
             </div>
         </div>
     </div>

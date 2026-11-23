@@ -14,6 +14,7 @@ use App\Models\VillageEvent;
 use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
 use App\Models\VillageProgram;
+use App\Notifications\ServiceStatusUpdated;
 use App\Services\AuditLogger;
 use App\Services\ChatbotDataService;
 use App\Services\GeneralKnowledgeService;
@@ -21,10 +22,12 @@ use App\Services\RagService;
 use App\Services\ServiceAssistant;
 use App\Services\StaffNotifier;
 use App\Services\StatisticsService;
+use App\Support\Mask;
 use App\Support\Phone;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PublicPortalController extends Controller
 {
@@ -131,9 +134,24 @@ class PublicPortalController extends Controller
         AuditLogger::log('create', 'pelayanan', $letterRequest, 'Permohonan publik '.$letterRequest->request_number.' ('.$letterType->code.')');
         StaffNotifier::toPermission(['service.manage'], 'Permohonan surat baru', $letterRequest->request_number.' — '.$letterType->name, route('staff.pelayanan.show', $letterRequest->id), 'service');
 
-        return redirect()->back()
+        $redirect = redirect()->back()
             ->with('success', 'Permohonan berhasil dikirim. Simpan nomor permohonan dan nomor HP Anda untuk mengecek status.')
             ->with('letter_number', $letterRequest->request_number);
+
+        // Pemilik akun dengan email terverifikasi: kirim konfirmasi, dan balasan desa selanjutnya
+        // (setiap perubahan status) juga masuk ke email yang sama.
+        $user = auth()->user();
+        if ($user && $user->canReceiveEmail()) {
+            try {
+                $user->notify(new ServiceStatusUpdated($letterRequest, 'submitted'));
+                $redirect->with('reply_email', Mask::email($user->email));
+            } catch (\Throwable $e) {
+                // Gagal kirim email TIDAK boleh menggagalkan permohonan yang sudah tersimpan.
+                Log::warning('Gagal kirim email konfirmasi permohonan: '.$e->getMessage(), ['letter_request_id' => $letterRequest->id]);
+            }
+        }
+
+        return $redirect;
     }
 
     /** Cek status: wajib nomor permohonan DAN nomor HP pemohon (mencegah pengintaian lewat NIK/nomor berurutan). */

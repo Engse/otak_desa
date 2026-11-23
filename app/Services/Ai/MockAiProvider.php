@@ -230,7 +230,7 @@ class MockAiProvider implements AiProviderInterface
             $p = $item['passage'];
             $meta = array_filter([
                 ! empty($p['year']) ? 'tahun '.$p['year'] : null,
-                ! empty($p['page']) ? 'halaman '.$p['page'] : null,
+                ! empty($p['page']) ? 'hlm. '.$p['page'] : null,
             ]);
             $label = '"'.$p['title'].'"'.($meta ? ' ('.implode(', ', $meta).')' : '');
             $sentences = implode(' ', array_map(fn ($h) => trim($h['sentence']), $item['sentences']));

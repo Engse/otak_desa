@@ -68,7 +68,7 @@
                         </div>
                     </article>
                 @empty
-                    <x-ui.empty-state icon="git-fork" title="Belum ada disposisi" description="Buat disposisi untuk menugaskan petugas menindaklanjuti surat ini." />
+                    <x-ui.empty-state icon="git-fork" title="Belum ada disposisi" :description="$canManage && $open ? 'Buat disposisi untuk menugaskan petugas menindaklanjuti surat ini.' : 'Surat ini belum didisposisikan kepada petugas.'" />
                 @endforelse
             </section>
         </div>

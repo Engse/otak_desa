@@ -5,7 +5,7 @@ Semua data adalah **dummy**. Akun lengkap ada di `README.md` §5 (password `pass
 
 | # | Langkah | Yang ditunjukkan / hasil yang diharapkan |
 |---|---|---|
-| 1 | Klik **Login Staff** → `kades@penambangan.test` / `password` | Masuk ke **Ringkasan Eksekutif** (`/kades/dashboard`). Audit log mencatat login. |
+| 1 | Klik **Masuk** → tab **Perangkat Desa** → `kades@penambangan.test` / `password` | Masuk ke **Ringkasan Eksekutif** (`/kades/dashboard`). Audit log mencatat login. |
 | 2 | Perhatikan dashboard | 12 kartu KPI, **AI Insight** dari data: "N pelayanan melewati SLA", "Realisasi program rata-rata …%", "3 program berisiko terlambat", "2 dokumen program belum tersedia", "Pengaduan bidang infrastruktur meningkat…", cincin realisasi APBDes **70%** (Rp 1,75 M / 2,5 M). |
 | 3 | **Buat Berita** (tombol di topbar) | Halaman sederhana: judul, kategori, foto utama (drag & drop), editor WYSIWYG, tombol Simpan Draft / Terbitkan. Slug, ringkasan, SEO, waktu baca terisi otomatis. |
 | 4 | **✨ Bantu Buat Berita** → isi: *Kegiatan kerja bakti lingkungan RT 02 RW 01*, tanggal, lokasi, peserta *perangkat desa dan warga*, poin penting → **Generate Draft** | AI menyusun draft formal (hanya dari fakta yang Anda isi), caption, tag, hashtag. Banner: "Draft dibuat oleh AI… periksa kembali". **Gunakan Draft** mengisi editor — belum terbit. |

@@ -13,7 +13,6 @@ use App\Services\ServiceSla;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -31,6 +30,7 @@ class PelayananController extends Controller
         $term = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
         return view('staff.pelayanan.index', [
+            'term' => $term,
             'letterRequests' => LetterRequest::with('letterType')
                 // status=open -> semua yang belum selesai; sla=overdue -> melewati batas layanan (ServiceSla)
                 ->when(is_string($request->query('status')) && $request->query('status') !== '', fn ($q) => $request->query('status') === 'open'
@@ -193,28 +193,25 @@ class PelayananController extends Controller
     }
 
     /**
-     * Kirim email notifikasi ke pemohon.
-     * Jika email tidak ada (warga tanpa akun) atau MAIL_MAILER=log, tidak ada error.
+     * Kirim email notifikasi ke pemohon (akun warga dengan email TERVERIFIKASI).
+     * Tanpa akun / email belum terverifikasi / SMTP gagal: tidak ada error, status tetap tersimpan.
      */
     private function sendEmailNotification(LetterRequest $letterRequest, string $status, ?string $note): void
     {
-        // Cari email: dari akun pemohon (jika ada) atau tidak kirim
-        $recipientEmail = $letterRequest->applicant?->email ?? null;
+        $applicant = $letterRequest->applicant;
 
-        if (! $recipientEmail) {
-            // Warga tanpa akun tidak punya email terdaftar — tidak bisa kirim
+        if (! $applicant || ! $applicant->canReceiveEmail()) {
+            // Warga tanpa akun, atau email belum diverifikasi — tidak ada alamat tepercaya untuk dikirimi.
             return;
         }
 
         try {
-            Notification::route('mail', $recipientEmail)
-                ->notify(new ServiceStatusUpdated($letterRequest, $status, $note));
+            $applicant->notify(new ServiceStatusUpdated($letterRequest, $status, $note));
         } catch (\Throwable $e) {
             // Kegagalan pengiriman email TIDAK boleh menggagalkan update status
             Log::warning('Gagal kirim email notifikasi pelayanan: '.$e->getMessage(), [
                 'letter_request_id' => $letterRequest->id,
                 'status'            => $status,
-                'email'             => $recipientEmail,
             ]);
         }
     }

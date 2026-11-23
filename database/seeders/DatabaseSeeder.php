@@ -33,6 +33,7 @@ class DatabaseSeeder extends Seeder
         // VillageHistory.created_by wajib merujuk user, jadi setelah UserSeeder.
         $this->call([
             UserSeeder::class,
+            WargaDemoSeeder::class,
             VillageHistorySeeder::class,
             VillageOfficialSeeder::class,
             NewsSeeder::class,

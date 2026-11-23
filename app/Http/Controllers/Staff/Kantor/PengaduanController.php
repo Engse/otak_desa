@@ -5,12 +5,18 @@ namespace App\Http\Controllers\Staff\Kantor;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
+use App\Notifications\ComplaintResponded;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
-/** Manajemen pengaduan (staff): terima, tanggapi, ubah status, unduh lampiran (audit). */
+/**
+ * Manajemen pengaduan (staff): terima, tanggapi, ubah status, unduh lampiran (audit).
+ * Setiap tanggapan juga dikirim ke email pemilik akun warga (bila pengaduan tertaut ke akun
+ * dan emailnya terverifikasi). Identitas pelapor anonim tidak pernah ditampilkan di sini.
+ */
 class PengaduanController extends Controller
 {
     public function index(Request $request)
@@ -77,7 +83,38 @@ class PengaduanController extends Controller
 
         AuditLogger::log('update', 'pengaduan', $complaint, 'Tanggapan untuk '.$complaint->complaint_number, ['status' => $complaint->status]);
 
-        return back()->with('success', 'Tanggapan terkirim'.(! empty($validated['status']) ? ' dan status diperbarui.' : '.'));
+        $emailed = $this->notifyReporter($complaint, $validated['response'], $validated['status'] ?? null);
+
+        $message = 'Tanggapan terkirim'.(! empty($validated['status']) ? ' dan status diperbarui.' : '.');
+        // Untuk pengaduan anonim, jangan menyiratkan ada/tidaknya akun di balik pelapor.
+        if ($emailed && ! $complaint->is_anonymous) {
+            $message .= ' Pemberitahuan juga dikirim ke email pelapor.';
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /**
+     * Kirim tanggapan ke pemilik akun (email + notifikasi di Akun Saya).
+     * Kegagalan SMTP TIDAK boleh menggagalkan penyimpanan tanggapan.
+     */
+    private function notifyReporter(Complaint $complaint, string $responseText, ?string $status): bool
+    {
+        $reporter = $complaint->reporter;
+
+        if (! $reporter || ! $reporter->canReceiveEmail()) {
+            return false;
+        }
+
+        try {
+            $reporter->notify(new ComplaintResponded($complaint, $responseText, $status));
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('Gagal kirim notifikasi tanggapan pengaduan: '.$e->getMessage(), ['complaint_id' => $complaint->id]);
+
+            return false;
+        }
     }
 
     public function attachment(Complaint $complaint)

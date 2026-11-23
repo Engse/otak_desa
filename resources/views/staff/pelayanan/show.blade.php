@@ -22,6 +22,8 @@
                 <div><p class="text-gray-400">Nama Pemohon</p><p class="font-medium text-gray-800 dark:text-gray-100">{{ $letterRequest->applicant_name }}</p></div>
                 <div><p class="text-gray-400">NIK</p><p class="font-medium text-gray-800 dark:text-gray-100">{{ $letterRequest->nik }}</p></div>
                 <div><p class="text-gray-400">No. HP/WhatsApp</p><p class="font-medium text-gray-800 dark:text-gray-100">{{ $letterRequest->phone_number }}</p></div>
+                <div><p class="text-gray-400">Email</p><p class="font-medium text-gray-800 dark:text-gray-100">{{ $letterRequest->applicant_email ?: '—' }}
+                    @if($letterRequest->applicant_email && ! $letterRequest->applicant?->hasVerifiedEmail()) <span class="text-xs font-normal text-amber-600">(belum terverifikasi)</span> @endif</p></div>
                 <div><p class="text-gray-400">Alamat</p><p class="font-medium text-gray-800 dark:text-gray-100">{{ $letterRequest->address ?: '-' }}</p></div>
             </div>
             @if($letterRequest->purpose)

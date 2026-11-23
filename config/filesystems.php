@@ -33,7 +33,10 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Disk privat TIDAK boleh disajikan lewat URL (/storage/...). Berkas privat hanya
+            // diunduh lewat controller yang memeriksa izin. 'serve' => true akan mendaftarkan rute
+            // /storage/{path} yang menjawab 403 (non-production) atau 404 (production).
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

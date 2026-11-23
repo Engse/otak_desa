@@ -13,6 +13,10 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\StatistikController;
+use App\Http\Controllers\Warga\AccountController as WargaAccountController;
+use App\Http\Controllers\Warga\AuthController as WargaAuthController;
+use App\Http\Controllers\Warga\PasswordResetController as WargaPasswordResetController;
+use App\Http\Controllers\Warga\VerificationController as WargaVerificationController;
 use App\Http\Controllers\Staff\AccountController;
 use App\Http\Controllers\Staff\ProfileController;
 use App\Http\Controllers\Staff\AiDesaController;
@@ -96,12 +100,13 @@ Route::prefix('layanan')->name('public.layanan.')->group(function () {
         'letterTypes' => LetterType::where('is_active', true)->orderBy('name')->get(),
     ]))->name('index');
 
+    // 'warga.required' hanya berlaku bila WARGA_REQUIRE_LOGIN_FOR_LETTERS=true (default false: tanpa login tetap bisa).
     Route::get('/ajukan', fn () => view('warga.layanan.ajukan', [
         'letterTypes' => LetterType::where('is_active', true)->orderBy('name')->get(),
         'selectedType' => request('jenis') ? LetterType::where('code', request('jenis'))->first() : null,
-    ]))->name('ajukan');
+    ]))->name('ajukan')->middleware('warga.required');
 
-    Route::post('/ajukan', [PublicPortalController::class, 'submitSurat'])->name('submit')->middleware('throttle:6,1');
+    Route::post('/ajukan', [PublicPortalController::class, 'submitSurat'])->name('submit')->middleware(['warga.required', 'throttle:6,1']);
     Route::get('/status', [PublicPortalController::class, 'letterStatus'])->name('status');
 });
 
@@ -125,6 +130,36 @@ Route::get('/ai-desa', fn () => view('warga.ai-desa.chat'))->name('public.ai-des
 Route::post('/api/ai-chat', [PublicPortalController::class, 'aiAssist'])->name('public.ai.chat')->middleware('throttle:20,1');
 Route::get('/api/ai-suggestions', [PublicPortalController::class, 'aiSuggestions'])->name('public.ai.suggestions')->middleware('throttle:30,1');
 
+
+// ================= AKUN WARGA (sign up, login, Akun Saya) =================
+// Role "warga" = pengguna biasa: boleh portal publik + "Akun Saya", TIDAK punya akses area staff.
+// Jalur login warga dan staff dipisah; akun staff tidak bisa masuk lewat sini dan sebaliknya.
+
+Route::get('/masuk', [WargaAuthController::class, 'showLogin'])->name('warga.login');
+Route::post('/masuk', [WargaAuthController::class, 'login'])->name('warga.login.submit')->middleware('throttle:10,1');
+Route::get('/daftar', [WargaAuthController::class, 'showRegister'])->name('warga.register');
+Route::post('/daftar', [WargaAuthController::class, 'register'])->name('warga.register.submit')->middleware('throttle:6,10');
+Route::post('/keluar', [WargaAuthController::class, 'logout'])->name('warga.logout');
+
+Route::get('/lupa-password', [WargaPasswordResetController::class, 'showForgot'])->name('warga.password.request');
+Route::post('/lupa-password', [WargaPasswordResetController::class, 'sendLink'])->name('warga.password.email')->middleware('throttle:5,10');
+Route::get('/reset-password/{token}', [WargaPasswordResetController::class, 'showReset'])->name('warga.password.reset');
+Route::post('/reset-password', [WargaPasswordResetController::class, 'reset'])->name('warga.password.store')->middleware('throttle:10,10');
+
+// Tautan dari email: bertanda tangan (signed), tidak butuh sesi login.
+Route::get('/verifikasi-email/{id}/{hash}', [WargaVerificationController::class, 'verify'])
+    ->whereNumber('id')->middleware(['signed', 'throttle:10,1'])->name('warga.verify');
+
+Route::prefix('akun')->name('warga.')->middleware('warga.auth')->group(function () {
+    Route::get('/', [WargaAccountController::class, 'dashboard'])->name('dashboard');
+    Route::get('/pengaduan/{complaint}', [WargaAccountController::class, 'complaint'])->whereNumber('complaint')->name('pengaduan.show');
+    Route::get('/surat/{letterRequest}', [WargaAccountController::class, 'letter'])->whereNumber('letterRequest')->name('surat.show');
+    Route::get('/profil', [WargaAccountController::class, 'profile'])->name('profil');
+    Route::put('/profil', [WargaAccountController::class, 'updateProfile'])->name('profil.update');
+    Route::put('/email', [WargaAccountController::class, 'updateEmail'])->middleware('throttle:5,10')->name('email.update');
+    Route::put('/password', [WargaAccountController::class, 'updatePassword'])->middleware('throttle:5,10')->name('password.update');
+    Route::post('/verifikasi-ulang', [WargaVerificationController::class, 'resend'])->middleware('throttle:3,10')->name('verification.send');
+});
 
 // ================= AUTENTIKASI STAFF & KADES =================
 
