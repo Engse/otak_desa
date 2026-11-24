@@ -3,15 +3,7 @@ import os
 
 # Tambahkan path modul python desa
 base_dir = os.path.dirname(os.path.abspath(__file__))
-possible_python_paths = [
-    os.path.join(base_dir, '..', 'python'),
-    os.path.join(base_dir, 'python'),
-    os.path.join(base_dir, 'Smart-Desa-Penambangan-Data-Science-Generative-AI-Project-', 'python'),
-]
-for p in possible_python_paths:
-    if os.path.exists(p) and p not in sys.path:
-        sys.path.insert(0, p)
-
+sys.path.insert(0, os.path.join(base_dir, 'Smart-Desa-Penambangan-Data-Science-Generative-AI-Project-', 'python'))
 
 import matplotlib.pyplot as plt
 import numpy as np
