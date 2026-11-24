@@ -127,7 +127,12 @@
 
         <div class="relative" x-data="{ open: false }">
             <button @click="open = !open" class="flex items-center gap-2 pl-1 pr-2 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition" aria-label="Menu akun">
-                <span class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">{{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}</span>
+                @if($u && $u->photo_url)
+                    <img src="{{ $u->photo_url }}" alt="{{ $u->name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shadow-xs" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <span class="w-8 h-8 rounded-full items-center justify-center text-white text-xs font-bold hidden" style="background: linear-gradient(135deg, #7c5cff, #22d3ee); display: none">{{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}</span>
+                @else
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">{{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}</span>
+                @endif
                 <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 hidden sm:block"></i>
             </button>
             <div x-show="open" @click.outside="open = false" x-transition x-cloak class="absolute right-0 mt-2 w-56 panel overflow-hidden shadow-2xl">
@@ -135,12 +140,19 @@
                     <p class="text-sm font-semibold truncate">{{ $u->name ?? '' }}</p>
                     <p class="text-xs text-slate-500 truncate">{{ $u->email ?? '' }}</p>
                 </div>
-                <a href="{{ route('staff.akun.profil.edit') }}" class="block px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5 flex items-center gap-2">
-                    <i data-lucide="user-circle" class="w-3.5 h-3.5 text-slate-400"></i>Edit Profil Publik
+                <a href="{{ route('staff.akun.profil') }}" class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200">
+                    <i data-lucide="user-check" class="w-4 h-4 text-sky-500"></i> Edit Profil
                 </a>
-                <a href="{{ route('staff.akun.password') }}" class="block px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5">Ubah Password/PIN</a>
-                <a href="{{ route('public.home') }}" target="_blank" rel="noopener" class="block px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5">Buka Portal Warga</a>
-                <form method="POST" action="{{ route('staff.logout') }}">@csrf<button class="w-full text-left px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">Keluar</button></form>
+                <a href="{{ route('staff.akun.password') }}" class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200">
+                    <i data-lucide="key" class="w-4 h-4 text-amber-500"></i> Ubah Password/PIN
+                </a>
+                <a href="{{ route('public.profil.struktur') }}" target="_blank" rel="noopener" class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200">
+                    <i data-lucide="network" class="w-4 h-4 text-emerald-500"></i> Lihat Struktur Desa
+                </a>
+                <a href="{{ route('public.home') }}" target="_blank" rel="noopener" class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200">
+                    <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i> Buka Portal Warga
+                </a>
+                <form method="POST" action="{{ route('staff.logout') }}">@csrf<button class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"><i data-lucide="log-out" class="w-4 h-4"></i> Keluar</button></form>
             </div>
         </div>
     </div>

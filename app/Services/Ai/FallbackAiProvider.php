@@ -75,6 +75,27 @@ class FallbackAiProvider implements AiProviderInterface
         return $this->run(fn (AiProviderInterface $p) => $p->analyzeMonitoring($topic, $facts));
     }
 
+    /**
+     * Chatbot AI Desa TIDAK BOLEH silent fallback ke Mock.
+     * Jika provider utama (LLM) gagal, lemparkan exception agar error ditampilkan dengan jelas.
+     */
+    public function chatWithContext(string $question, array $context): string
+    {
+        $this->lastUsed = $this->primary;
+
+        try {
+            return $this->primary->chatWithContext($question, $context);
+        } catch (AiProviderException $e) {
+            Log::channel('ai')->error('llm_chat_failed_no_fallback', [
+                'provider' => $this->primary->name(),
+                'model' => $this->primary->model(),
+                'error' => $e->getMessage(),
+            ]);
+
+            throw $e;
+        }
+    }
+
     private function run(callable $call): mixed
     {
         try {

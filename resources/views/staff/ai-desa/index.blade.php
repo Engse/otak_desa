@@ -23,17 +23,33 @@
             <div class="flex gap-3">
                 <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></div>
                 <div class="bg-gray-50 dark:bg-gray-700 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-gray-700 dark:text-gray-200 max-w-[85%]">
-                    Halo! Tanyakan apa saja seputar dokumen, program, atau data desa - saya akan merujuk ke dokumen resmi yang tersimpan di Knowledge Desa.
+                    Halo! Saya Asisten AI Desa berbasis LLM untuk internal pemerintahan desa. Anda dapat menanyakan dokumen resmi, rekap data penduduk, progres program, pengaduan masyarakat, APBDes, maupun analisis administrasi.
                 </div>
             </div>
             <template x-for="(msg, index) in messages" :key="index">
                 <div class="flex gap-3" :class="msg.role === 'user' ? 'flex-row-reverse' : ''">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                         :class="msg.role === 'user' ? 'bg-teal-600 text-white' : 'bg-blue-600 text-white'">
-                        <i :data-lucide="msg.role === 'user' ? 'user' : 'bot'" class="w-4 h-4"></i>
+                         :class="msg.role === 'user' ? 'bg-teal-600 text-white' : (msg.error ? 'bg-red-600 text-white' : 'bg-blue-600 text-white')">
+                        <i :data-lucide="msg.role === 'user' ? 'user' : (msg.error ? 'alert-triangle' : 'bot')" class="w-4 h-4"></i>
                     </div>
                     <div class="rounded-2xl px-4 py-3 text-sm max-w-[85%]"
-                         :class="msg.role === 'user' ? 'bg-blue-600 text-white rounded-tr-sm' : 'bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-tl-sm'">
+                         :class="msg.role === 'user' ? 'bg-blue-600 text-white rounded-tr-sm' : (msg.error ? 'bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-tl-sm' : 'bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-tl-sm')">
+                        <template x-if="msg.source_type && msg.role === 'assistant' && !msg.error">
+                            <div class="mb-1.5">
+                                <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                                      :class="{
+                                          'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300': msg.source_type === 'rag',
+                                          'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300': msg.source_type === 'database',
+                                          'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300': msg.source_type === 'service',
+                                          'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300': msg.source_type === 'llm_general'
+                                      }">
+                                    <template x-if="msg.source_type === 'rag'"><span>📄 Dokumen Desa</span></template>
+                                    <template x-if="msg.source_type === 'database'"><span>📊 Data Aktual Database</span></template>
+                                    <template x-if="msg.source_type === 'service'"><span>🏛️ Layanan Surat</span></template>
+                                    <template x-if="msg.source_type === 'llm_general'"><span>🤖 Pengetahuan LLM</span></template>
+                                </span>
+                            </div>
+                        </template>
                         <p x-text="msg.text" class="whitespace-pre-line"></p>
                         <template x-if="msg.sources && msg.sources.length">
                             <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-600 space-y-1">
@@ -112,9 +128,19 @@
                         body: JSON.stringify({ message: question, channel: 'staff' }),
                     });
                     const data = await response.json();
-                    this.messages.push({ role: 'assistant', text: data.reply ?? 'Maaf, terjadi kendala.', sources: data.sources ?? [] });
+                    this.messages.push({
+                        role: 'assistant',
+                        text: data.reply ?? 'Maaf, terjadi kendala saat memproses pertanyaan.',
+                        sources: data.sources ?? [],
+                        source_type: data.source_type ?? 'llm_general',
+                        error: data.error ?? false
+                    });
                 } catch (e) {
-                    this.messages.push({ role: 'assistant', text: 'AI Desa sedang tidak dapat dihubungi.' });
+                    this.messages.push({
+                        role: 'assistant',
+                        text: e.message || 'AI Desa sedang tidak dapat dihubungi.',
+                        error: true
+                    });
                 } finally { this.loading = false; }
             },
         };

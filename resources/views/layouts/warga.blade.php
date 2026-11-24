@@ -119,9 +119,9 @@
         </button>
     </div>
 
-    {{-- Floating AI Widget (kanan bawah) — mini chatbot di semua halaman --}}
+    {{-- Widget Pop-up Tanya AI Desa (kanan bawah) --}}
     @unless(request()->routeIs('public.ai-desa.*'))
-        <x-warga.ai-widget />
+        <x-warga.ai-popup />
     @endunless
 
     {{-- Modal masuk: tab "Warga" (akun warga) dan tab "Perangkat Desa" (staff/Kades, jalur terpisah) --}}

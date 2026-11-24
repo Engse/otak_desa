@@ -26,9 +26,16 @@
     </div>
 
     <div class="mx-3 mt-4 mb-2 p-3 rounded-2xl glass-dark flex items-center gap-3 flex-shrink-0" style="background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1)">
-        <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">
-            {{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}
-        </div>
+        @if($u && $u->photo_url)
+            <img src="{{ $u->photo_url }}" alt="{{ $u->name }}" class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-white/20 shadow-md" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="w-10 h-10 rounded-full items-center justify-center text-white font-bold flex-shrink-0 hidden" style="background: linear-gradient(135deg, #7c5cff, #22d3ee); display: none">
+                {{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}
+            </div>
+        @else
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">
+                {{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}
+            </div>
+        @endif
         <div class="text-white text-sm min-w-0" x-show="sidebarOpen" x-cloak>
             <p class="font-semibold truncate">{{ $u->name ?? 'Administrator' }}</p>
             <p class="text-xs text-emerald-300 flex items-center mt-0.5 truncate">
@@ -142,8 +149,8 @@
         @endif
 
         <p class="nav-caption px-4 pt-4 pb-1 uppercase font-bold" x-show="sidebarOpen" x-cloak>Akun</p>
+        <x-staff.nav-link :href="route('staff.akun.profil')" icon="user-cog" :active="request()->routeIs('staff.akun.profil*')">Profil Saya</x-staff.nav-link>
         <x-staff.nav-link :href="route('staff.notifikasi.index')" icon="bell" :active="request()->routeIs('staff.notifikasi.*')" :badge="$unread ?: null">Notifikasi</x-staff.nav-link>
-        <x-staff.nav-link :href="route('staff.akun.profil.edit')" icon="user-circle" :active="request()->routeIs('staff.akun.profil.*')">Edit Profil Publik</x-staff.nav-link>
         <x-staff.nav-link :href="route('staff.akun.password')" icon="key-round" :active="request()->routeIs('staff.akun.password') || request()->routeIs('staff.akun.update*')">Ubah Password/PIN</x-staff.nav-link>
         <a href="{{ route('public.home') }}" target="_blank" rel="noopener" class="flex items-center px-4 py-2.5 hover-desa-dark rounded-r-xl mr-2">
             <i data-lucide="external-link" class="w-[18px] h-[18px] mr-3 flex-shrink-0"></i>

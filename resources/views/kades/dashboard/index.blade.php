@@ -7,18 +7,58 @@
     $ring = 2 * pi() * 52;
 @endphp
 
-{{-- Sapaan --}}
-<div class="aurora rounded-3xl p-6 sm:p-8 mb-6 relative">
-    <div class="blob w-64 h-64 -top-20 -right-10" style="background: rgba(34,211,238,.45)"></div>
-    <div class="relative flex flex-wrap items-center justify-between gap-5">
-        <div>
-            <p class="kicker">{{ now()->translatedFormat('l, d F Y') }}</p>
-            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Selamat datang, {{ auth()->user()->name }}</h2>
-            <p class="text-gov-200 mt-1 text-sm">Ringkasan eksekutif Desa Penambangan. Seluruh angka berasal dari data sistem (demo).</p>
+{{-- Sapaan Eksekutif dengan Foto Profil --}}
+<div class="relative overflow-hidden rounded-3xl p-6 sm:p-8 mb-6 text-white shadow-xl bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 border border-sky-500/20">
+    {{-- Glow background efek halus --}}
+    <div class="absolute -right-10 -top-20 w-80 h-80 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute -left-10 -bottom-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-6">
+        <div class="flex items-center gap-5">
+            {{-- Foto Profil Kepala Desa --}}
+            <div class="relative flex-shrink-0">
+                @if(auth()->user()?->photo_url)
+                    <img src="{{ auth()->user()->photo_url }}"
+                         alt="{{ auth()->user()->name }}"
+                         class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-cyan-400/50 shadow-2xl ring-4 ring-white/10"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl items-center justify-center text-white text-3xl font-extrabold shadow-2xl ring-4 ring-white/10 hidden"
+                         style="background: linear-gradient(135deg, #7c5cff, #22d3ee); display: none;">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'KD', 0, 2)) }}
+                    </div>
+                @else
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center text-white text-3xl font-extrabold shadow-2xl ring-4 ring-white/10"
+                         style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'KD', 0, 2)) }}
+                    </div>
+                @endif
+                <span class="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 border-2 border-slate-900 rounded-full shadow" title="Aktif"></span>
+            </div>
+
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                        {{ auth()->user()->staffRole?->name ?? (auth()->user()->isKades() ? 'Kepala Desa' : 'Perangkat Desa') }}
+                    </span>
+                    <span class="text-xs text-slate-300">• {{ now()->translatedFormat('l, d F Y') }}</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1.5 text-white tracking-tight">Selamat datang, {{ auth()->user()->name }}</h2>
+                <p class="text-slate-300 mt-1 text-sm max-w-xl">Ringkasan eksekutif Desa Penambangan. Pantau indikator kinerja, pelayanan warga, dan program pembangunan.</p>
+            </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('staff.berita.create') }}" class="btn btn-glow !py-2.5"><i data-lucide="plus" class="w-4 h-4"></i> Buat Berita</a>
-            @if($kpis['news_pending'])<a href="{{ route('staff.berita.index', ['status' => 'review']) }}" class="btn btn-ghost !py-2.5">{{ $kpis['news_pending'] }} berita menunggu review</a>@endif
+
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('staff.akun.profil') }}" class="btn-s btn-s-outline text-white border-white/20 bg-white/10 hover:bg-white/20 !py-2.5 shadow-sm">
+                <i data-lucide="user" class="w-4 h-4 text-cyan-300"></i> Edit Profil
+            </a>
+            <a href="{{ route('staff.berita.create') }}" class="btn-s btn-s-ai !py-2.5 shadow-lg">
+                <i data-lucide="plus" class="w-4 h-4"></i> Buat Berita
+            </a>
+            @if($kpis['news_pending'])
+                <a href="{{ route('staff.berita.index', ['status' => 'review']) }}" class="btn-s btn-s-outline text-amber-200 border-amber-400/30 bg-amber-500/10 hover:bg-amber-500/20 !py-2.5">
+                    {{ $kpis['news_pending'] }} berita menunggu review
+                </a>
+            @endif
         </div>
     </div>
 </div>

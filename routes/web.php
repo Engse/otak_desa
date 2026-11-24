@@ -129,6 +129,8 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/ai-desa', fn () => view('warga.ai-desa.chat'))->name('public.ai-desa.chat');
 Route::post('/api/ai-chat', [PublicPortalController::class, 'aiAssist'])->name('public.ai.chat')->middleware('throttle:20,1');
 Route::get('/api/ai-suggestions', [PublicPortalController::class, 'aiSuggestions'])->name('public.ai.suggestions')->middleware('throttle:30,1');
+Route::get('/api/ai-chat/history', [PublicPortalController::class, 'aiHistory'])->name('public.ai.history');
+Route::post('/api/ai-chat/reset', [PublicPortalController::class, 'aiReset'])->name('public.ai.reset');
 
 
 // ================= AKUN WARGA (sign up, login, Akun Saya) =================
@@ -359,6 +361,8 @@ Route::prefix('staff')->name('staff.')->middleware('staff.auth')->group(function
 
     // --- Akun ---
     Route::prefix('akun')->name('akun.')->group(function () {
+        Route::get('/profil', [AccountController::class, 'profile'])->name('profil');
+        Route::put('/profil', [AccountController::class, 'updateProfile'])->name('update-profil');
         Route::get('/ubah-password', [AccountController::class, 'edit'])->name('password');
         Route::put('/password', [AccountController::class, 'updatePassword'])->name('update-password');
         Route::put('/pin', [AccountController::class, 'updatePin'])->name('update-pin');
@@ -374,3 +378,14 @@ Route::prefix('staff')->name('staff.')->middleware('staff.auth')->group(function
 Route::prefix('kades')->name('kades.')->middleware(['staff.auth', 'role:kades'])->group(function () {
     Route::get('/dashboard', [KadesDashboardController::class, 'index'])->name('dashboard');
 });
+
+// Fallback route untuk melayani file publik storage di Windows/OneDrive bila symlink tidak didukung OS
+Route::get('/storage/{path}', function (string $path) {
+    $filePath = public_path('storage/'.$path);
+    if (! file_exists($filePath)) {
+        $filePath = storage_path('app/public/'.$path);
+    }
+    abort_unless(file_exists($filePath), 404);
+
+    return response()->file($filePath);
+})->where('path', '.*')->name('storage.local');

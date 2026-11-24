@@ -74,3 +74,17 @@ body.staff-body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
 .dropzone.is-over { border-color: var(--accent); background: #ecfeff; box-shadow: 0 0 0 4px rgba(34,211,238,.2); }
 .ai-panel { background: linear-gradient(135deg, rgba(124,92,255,.08), rgba(34,211,238,.10)); border: 1px solid rgba(124,92,255,.25); border-radius: 1.1rem; }
 .scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; } .scroll-thin::-webkit-scrollbar-thumb { background: #c5d6ea; border-radius: 8px; }
+
+/* Aurora & Blob compatibility */
+.aurora {
+    position: relative; overflow: hidden; isolation: isolate;
+    background:
+        radial-gradient(1100px 560px at 8% -12%, rgba(34, 211, 238, .28), transparent 60%),
+        radial-gradient(900px 520px at 92% 8%, rgba(124, 92, 255, .30), transparent 55%),
+        linear-gradient(160deg, #051325 0%, #0a2540 55%, #061528 100%);
+    color: #fff;
+}
+.blob {
+    position: absolute; border-radius: 9999px; filter: blur(80px); opacity: .45;
+    z-index: 0; pointer-events: none;
+}

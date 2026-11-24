@@ -37,11 +37,32 @@ class User extends Authenticatable implements MustVerifyEmail
         'nik',
         'email',
         'phone_number',
+        'photo_path',
+        'office_address',
+        'period',
+        'vision',
+        'missions',
         'password',
         'pin',
         'role',
         'staff_role_id',
     ];
+
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return str_starts_with($this->photo_path, 'http')
+            ? $this->photo_path
+            : asset('storage/'.$this->photo_path);
+    }
+
+    public function villageOfficial(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(VillageOfficial::class);
+    }
 
     protected $hidden = [
         'password',

@@ -1,189 +1,134 @@
-{{-- Profil Publik Perangkat Desa — form edit oleh masing-masing staff. --}}
-@extends('layouts.app', ['title' => 'Edit Profil Publik'])
+@extends('layouts.app', ['title' => 'Edit Profil Staff'])
 
 @section('content')
-<div class="max-w-3xl space-y-6" x-data="{ photoPreview: null }">
-
-    {{-- Header --}}
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                <i data-lucide="user-circle" class="w-5 h-5 text-gov-500"></i>
-                Profil Publik Perangkat Desa
-            </h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                Informasi di bawah akan tampil di halaman
-                <a href="{{ route('public.profil.struktur') }}" target="_blank" class="text-gov-600 hover:underline font-medium">Perangkat Desa</a>
-                pada portal warga.
-            </p>
+<div class="max-w-4xl mx-auto space-y-6">
+    {{-- Banner Notifikasi Integrasi --}}
+    <div class="rounded-2xl p-5 bg-gradient-to-r from-sky-500/10 via-blue-500/10 to-indigo-500/10 border border-sky-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-sky-500/20">
+                <i data-lucide="network" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h2 class="font-display font-bold text-slate-800 dark:text-white text-base">Sinkronisasi Struktur Desa Otomatis</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                    Data profil yang Anda perbarui di sini (nama, foto, jabatan, kontak, periode, visi &amp; misi) akan <strong>langsung terhubung dan tampil otomatis</strong> di halaman publik <a href="{{ route('public.profil.struktur') }}" target="_blank" class="text-sky-600 dark:text-sky-400 font-semibold underline">Struktur Pemerintahan Desa</a>.
+                </p>
+            </div>
         </div>
-        <a href="{{ route('public.profil.struktur') }}" target="_blank"
-           class="hidden sm:flex items-center gap-1.5 text-xs text-gov-600 border border-gov-200 rounded-lg px-3 py-2 hover:bg-gov-50 transition">
+        <a href="{{ route('public.profil.struktur') }}" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-white/10 shadow-xs hover:bg-sky-50 dark:hover:bg-slate-700 transition flex-shrink-0">
+            <span>Lihat Halaman Publik</span>
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            Lihat di Website
         </a>
     </div>
 
-    @if(session('success'))
-        <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl px-4 py-3 flex items-center gap-2">
-            <i data-lucide="check-circle" class="w-4 h-4 flex-shrink-0"></i>
-            {{ session('success') }}
-        </div>
-    @endif
-
-    <form action="{{ route('staff.akun.profil.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+    {{-- Form Edit Profil --}}
+    <form action="{{ route('staff.akun.update-profil') }}" method="POST" enctype="multipart/form-data"
+          x-data="{
+              photoPreview: '{{ $user->photo_url ?? '' }}',
+              handlePhotoChange(event) {
+                  const file = event.target.files[0];
+                  if (file) {
+                      this.photoPreview = URL.createObjectURL(file);
+                  }
+              }
+          }"
+          class="space-y-6">
         @csrf
         @method('PUT')
 
-        {{-- ── FOTO PROFIL ── --}}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
-            <h2 class="font-semibold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
-                <i data-lucide="image" class="w-4 h-4 text-gov-500"></i> Foto Profil Resmi
-            </h2>
+        <div class="grid md:grid-cols-3 gap-6">
+            {{-- Kartu Kiri: Foto Profil & Info Cepat --}}
+            <div class="md:col-span-1 space-y-5">
+                <div class="panel p-6 text-center space-y-4">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Foto Profil</p>
 
-            <div class="flex items-center gap-6">
-                {{-- Preview --}}
-                <div class="flex-shrink-0">
-                    <div class="w-28 h-28 rounded-full overflow-hidden bg-gov-100 flex items-center justify-center border-4 border-gov-200 shadow">
+                    <div class="relative w-32 h-32 mx-auto">
                         <template x-if="photoPreview">
-                            <img :src="photoPreview" class="w-full h-full object-cover" alt="Preview">
+                            <img :src="photoPreview" alt="Foto Profil"
+                                 class="w-32 h-32 rounded-full object-cover border-4 border-white dark:border-slate-800 shadow-xl ring-2 ring-sky-500/30">
                         </template>
                         <template x-if="!photoPreview">
-                            @if($official->photo_url)
-                                <img src="{{ $official->photo_url }}" class="w-full h-full object-cover" alt="{{ $official->name }}">
-                            @else
-                                <i data-lucide="user" class="w-12 h-12 text-gov-300"></i>
-                            @endif
+                            <div class="w-32 h-32 rounded-full flex items-center justify-center text-white text-3xl font-extrabold shadow-xl border-4 border-white dark:border-slate-800 ring-2 ring-sky-500/30"
+                                 style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">
+                                {{ strtoupper(substr($user->name ?? 'AD', 0, 2)) }}
+                            </div>
                         </template>
+                    </div>
+
+                    <div>
+                        <label for="photo" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 dark:bg-white/10 text-sky-600 dark:text-sky-300 border border-sky-200 dark:border-white/15 hover:bg-sky-100 cursor-pointer transition">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            <span>Ganti Foto Profil</span>
+                        </label>
+                        <input type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp"
+                               @change="handlePhotoChange($event)" class="sr-only">
+                        <p class="text-[11px] text-slate-400 mt-2">JPG, PNG, atau WebP. Maksimal 2MB.</p>
+                        @error('photo')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 dark:border-white/10 space-y-1.5 text-left">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Peran Akun</p>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                {{ $user->staffRole?->name ?? ($user->isKades() ? 'Kepala Desa' : 'Staff Desa') }}
+                            </p>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Jabatan diatur oleh Admin melalui modul Peran &amp; Izin.</p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Kartu Kanan: Form Isian Profil --}}
+            <div class="md:col-span-2 panel p-6 space-y-5">
+                <div class="border-b border-slate-100 dark:border-white/10 pb-4">
+                    <h3 class="font-display font-bold text-lg text-slate-800 dark:text-white">Identitas &amp; Kontak Resmi</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Informasi resmi yang akan ditampilkan pada struktur pemerintahan desa.</p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <x-form.input name="name" label="Nama Lengkap (beserta gelar)" :value="old('name', $user->name)" required placeholder="Contoh: Helmy Firmansyah, S.H." />
+                    </div>
+
+                    <div>
+                        <x-form.input name="email" type="email" label="Email Resmi" :value="old('email', $user->email)" required placeholder="nama@penambangan.test" hint="Email login &amp; korespondensi resmi" />
+                    </div>
+
+                    <div>
+                        <x-form.input name="phone_number" label="Nomor HP / WhatsApp" :value="old('phone_number', $user->phone_number)" placeholder="Contoh: 081234567890" hint="Kontak pelayanan dinas" />
+                    </div>
+
+                    <div>
+                        <x-form.input name="period" label="Periode Jabatan" :value="old('period', $user->period ?? $official?->period)" placeholder="Contoh: 2020 - 2026 atau 2024 - 2030" hint="Masa bakti masa dinas" />
+                    </div>
+
+                    <div>
+                        <x-form.input name="office_address" label="Alamat Kantor / Ruangan" :value="old('office_address', $user->office_address ?? $official?->office_address ?? 'Kantor Balai Desa Penambangan, Balongbendo')" placeholder="Ruang Kerja / Alamat Kantor" />
                     </div>
                 </div>
 
-                <div class="flex-1">
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Upload Foto
-                        <span class="font-normal text-gray-400">(JPG/PNG/WEBP, maks. 2 MB)</span>
-                    </label>
-                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
-                           class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gov-50 file:text-gov-700 hover:file:bg-gov-100 cursor-pointer"
-                           @change="photoPreview = URL.createObjectURL($event.target.files[0])">
-                    @error('photo')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                    <p class="text-xs text-gray-400 mt-1">Gunakan foto resmi dengan latar belakang netral dan pencahayaan baik.</p>
-                </div>
-            </div>
-        </div>
+                <div class="border-t border-slate-100 dark:border-white/10 pt-5 space-y-4">
+                    <div>
+                        <h4 class="font-display font-bold text-base text-slate-800 dark:text-white">Visi &amp; Misi Jabatan / Desa</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Visi dan butir misi akan ditampilkan di kartu profil struktur pemerintahan Anda.</p>
+                    </div>
 
-        {{-- ── IDENTITAS ── --}}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
-            <h2 class="font-semibold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
-                <i data-lucide="id-card" class="w-4 h-4 text-gov-500"></i> Identitas & Jabatan
-            </h2>
+                    <x-form.textarea name="vision" label="Visi" :value="old('vision', $user->vision ?? $official?->vision)" rows="3" placeholder="Tuliskan visi pengabdian atau arah kepemimpinan..." hint="Ringkasan visi cita-cita pembangunan atau pelayanan Anda." />
 
-            <div class="grid sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
-                    <x-form.input name="name" label="Nama Lengkap" :value="old('name', $official->name)" required maxlength="120"
-                        hint="Nama tanpa gelar. Gelar diisi terpisah di kolom Gelar." />
+                    <x-form.textarea name="missions" label="Misi" :value="old('missions', $user->missions ?? $official?->missions)" rows="5" placeholder="Tuliskan poin-poin misi (tulis 1 butir per baris)..." hint="Tulis tiap poin misi pada baris baru (Enter) agar otomatis tersusun rapi." />
                 </div>
-                <div>
-                    <x-form.input name="title" label="Gelar Akademik" :value="old('title', $official->title)" maxlength="80"
-                        placeholder="mis. S.H., S.Pd., M.M." hint="Gelar akan ditampilkan setelah nama." />
-                </div>
-                <div>
-                    <x-form.input name="position" label="Jabatan" :value="old('position', $official->position)" required maxlength="120"
-                        placeholder="mis. Kepala Desa, Sekretaris Desa" />
-                </div>
-                <div>
-                    <x-form.input name="period" label="Periode Menjabat" :value="old('period', $official->period)" maxlength="60"
-                        placeholder="mis. 2020–2026" />
-                </div>
-                <div class="flex items-center gap-3 pt-6">
-                    <label class="flex items-center gap-2 cursor-pointer select-none">
-                        <input type="hidden" name="is_active" value="0">
-                        <input type="checkbox" name="is_active" value="1" {{ $official->is_active ? 'checked' : '' }}
-                               class="w-4 h-4 rounded text-gov-600 border-gray-300 focus:ring-gov-500">
-                        <span class="text-sm text-gray-700 dark:text-gray-300 font-medium">Tampilkan di website</span>
-                    </label>
-                </div>
-            </div>
-        </div>
 
-        {{-- ── KONTAK & JAM PELAYANAN ── --}}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
-            <h2 class="font-semibold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
-                <i data-lucide="phone" class="w-4 h-4 text-gov-500"></i> Kontak & Jam Pelayanan
-            </h2>
-
-            <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                    <x-form.input name="phone" label="Nomor Kontak Resmi" :value="old('phone', $official->phone)" maxlength="60"
-                        placeholder="mis. (031) 891XXXX / 0812XXXXXXXX" />
+                <div class="border-t border-slate-100 dark:border-white/10 pt-5 flex items-center justify-between">
+                    <p class="text-xs text-slate-400">Pastikan data sudah benar sebelum menyimpan.</p>
+                    <button type="submit" class="btn-s btn-s-primary px-6 py-2.5">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan Profil</span>
+                    </button>
                 </div>
-                <div>
-                    <x-form.input name="email_official" type="email" label="Email Resmi/Dinas" :value="old('email_official', $official->email_official)" maxlength="120"
-                        placeholder="mis. kades@penambangan.desa.id" />
-                </div>
-                <div class="sm:col-span-2">
-                    <x-form.input name="office_hours" label="Jam Pelayanan" :value="old('office_hours', $official->office_hours)" maxlength="200"
-                        placeholder="mis. Senin–Jumat 08.00–16.00 WIB, Sabtu 08.00–12.00 WIB"
-                        hint="Informasikan jam kantor atau jam bisa dihubungi." />
-                </div>
-            </div>
-        </div>
-
-        {{-- ── VISI & MISI ── --}}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
-            <h2 class="font-semibold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
-                <i data-lucide="target" class="w-4 h-4 text-gov-500"></i> Visi & Misi
-            </h2>
-
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        Visi <span class="font-normal text-gray-400">(opsional, maks 600 karakter)</span>
-                    </label>
-                    <textarea name="vision" rows="3" maxlength="600"
-                              class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 px-3 py-2 text-sm focus:border-gov-500 focus:ring-2 focus:ring-gov-500/20 outline-none transition resize-none"
-                              placeholder="Visi jabatan atau pelayanan Anda…">{{ old('vision', $official->vision) }}</textarea>
-                    @error('vision')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        Misi <span class="font-normal text-gray-400">(opsional, maks 2000 karakter)</span>
-                    </label>
-                    <textarea name="mission" rows="5" maxlength="2000"
-                              class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 px-3 py-2 text-sm focus:border-gov-500 focus:ring-2 focus:ring-gov-500/20 outline-none transition resize-none"
-                              placeholder="Tulis misi atau program kerja bidang Anda…">{{ old('mission', $official->mission) }}</textarea>
-                    @error('mission')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                </div>
-            </div>
-        </div>
-
-        {{-- ── BIO ── --}}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
-            <h2 class="font-semibold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
-                <i data-lucide="file-text" class="w-4 h-4 text-gov-500"></i> Narasi Singkat
-            </h2>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Bio <span class="font-normal text-gray-400">(opsional, maks 600 karakter)</span>
-            </label>
-            <textarea name="bio" rows="3" maxlength="600"
-                      class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 px-3 py-2 text-sm focus:border-gov-500 focus:ring-2 focus:ring-gov-500/20 outline-none transition resize-none"
-                      placeholder="Ceritakan latar belakang atau pengalaman singkat Anda…">{{ old('bio', $official->bio) }}</textarea>
-            @error('bio')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-        </div>
-
-        {{-- Aksi --}}
-        <div class="flex items-center justify-between pt-2 pb-6">
-            <p class="text-xs text-gray-400">Perubahan akan langsung tampil di portal warga setelah disimpan.</p>
-            <div class="flex gap-3">
-                <a href="{{ route('staff.dashboard') }}"
-                   class="px-5 py-2.5 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                    Batal
-                </a>
-                <button type="submit"
-                        class="px-6 py-2.5 rounded-lg bg-gov-700 hover:bg-gov-800 text-white text-sm font-medium transition shadow-sm flex items-center gap-2">
-                    <i data-lucide="save" class="w-4 h-4"></i>
-                    Simpan Profil
-                </button>
             </div>
         </div>
     </form>

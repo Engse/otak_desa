@@ -5,7 +5,7 @@ namespace App\Contracts;
 /**
  * Abstraksi penyedia AI. Aplikasi TIDAK terikat ke satu vendor:
  * MockAiProvider (tanpa jaringan/API key) atau LlmApiProvider (Anthropic /
- * OpenAI-compatible) dipilih lewat config/ai.php + .env.
+ * OpenAI-compatible / Ollama) dipilih lewat config/ai.php + .env.
  */
 interface AiProviderInterface
 {
@@ -65,4 +65,14 @@ interface AiProviderInterface
      * @return array{summary:string,findings:array<int,string>,trend:string,risks:array<int,string>,recommendations:array<int,string>}
      */
     public function analyzeMonitoring(string $topic, array $facts): array;
+
+    /**
+     * Chat dengan konteks multi-sumber dan riwayat percakapan.
+     * Method ini digunakan oleh ChatService untuk chatbot AI Desa.
+     *
+     * @param  string  $question  Pertanyaan user saat ini
+     * @param  array{role:string,ragContext:string,dbContext:string,conversationHistory:array<int,array{role:string,content:string}>}  $context
+     * @return string  Jawaban LLM
+     */
+    public function chatWithContext(string $question, array $context): string;
 }

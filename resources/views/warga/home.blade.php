@@ -33,7 +33,7 @@
             <div class="flex flex-wrap gap-3 mt-8 reveal" data-delay="3">
                 <a href="{{ route('public.layanan.ajukan') }}" class="btn btn-glow"><i data-lucide="file-plus-2" class="w-4 h-4"></i> Ajukan Surat</a>
                 <a href="{{ route('public.pengaduan.create') }}" class="btn btn-ghost"><i data-lucide="megaphone" class="w-4 h-4"></i> Sampaikan Pengaduan</a>
-                <a href="{{ route('public.ai-desa.chat') }}" class="btn btn-ghost"><i data-lucide="sparkles" class="w-4 h-4"></i> Tanya AI Desa</a>
+                <a href="{{ route('public.ai-desa.chat') }}" @click.prevent="$dispatch('open-ai-popup')" class="btn btn-ghost"><i data-lucide="sparkles" class="w-4 h-4"></i> Tanya AI Desa</a>
             </div>
         </div>
 
@@ -71,7 +71,7 @@
                 ['Dokumen Desa', 'folder-open', route('public.knowledge.index')],
                 ['AI Desa', 'sparkles', route('public.ai-desa.chat')],
             ] as $i => [$label, $icon, $url])
-                <a href="{{ $url }}" class="group rounded-2xl p-4 flex flex-col items-center text-center hover:bg-white transition card-lift {{ $i === 4 ? 'col-span-2 md:col-span-1' : '' }}">
+                <a href="{{ $url }}" @if($label === 'AI Desa') @click.prevent="$dispatch('open-ai-popup')" @endif class="group rounded-2xl p-4 flex flex-col items-center text-center hover:bg-white transition card-lift {{ $i === 4 ? 'col-span-2 md:col-span-1' : '' }}">
                     <span class="icon-chip group-hover:scale-110 transition"><i data-lucide="{{ $icon }}" class="w-5 h-5"></i></span>
                     <span class="mt-3 text-sm font-semibold text-gov-800">{{ $label }}</span>
                 </a>
@@ -103,10 +103,36 @@
     <div class="lg:col-span-5 reveal">
         <div class="relative">
             <div class="absolute -inset-3 rounded-[2rem] opacity-60 blur-xl" style="background: linear-gradient(135deg, var(--accent), var(--accent-2))"></div>
-            <div class="relative aurora rounded-[1.75rem] p-8 min-h-[22rem] flex flex-col justify-end">
-                <i data-lucide="quote" class="w-10 h-10 text-accent-400 mb-4"></i>
-                <p class="font-display text-xl font-bold leading-snug">{{ $kades->name ?? 'Kepala Desa Penambangan' }}</p>
-                <p class="text-sm text-gov-200">{{ $kades->position ?? 'Kepala Desa' }}</p>
+            <div class="relative aurora rounded-[1.75rem] overflow-hidden min-h-[22rem] flex flex-col justify-end">
+                {{-- Foto Kepala Desa sebagai background --}}
+                @php
+                    $kadesPhoto = $kades->photo_url ?? null;
+                @endphp
+                @if($kadesPhoto)
+                    <img src="{{ $kadesPhoto }}"
+                         alt="{{ $kades->name ?? 'Kepala Desa' }}"
+                         class="absolute inset-0 w-full h-full object-cover object-top"
+                         onerror="this.style.display='none'">
+                    {{-- Gradient overlay supaya teks tetap terbaca --}}
+                    <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(10,15,40,0.92) 30%, rgba(10,15,40,0.3) 70%, transparent 100%)"></div>
+                @else
+                    {{-- Fallback: initials avatar --}}
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-24 h-24 rounded-full bg-accent-500/20 border-2 border-accent-400/40 flex items-center justify-center">
+                            <span class="text-3xl font-bold text-accent-300">
+                                {{ strtoupper(substr($kades->name ?? 'K', 0, 1)) }}
+                            </span>
+                        </div>
+                    </div>
+                @endif
+                {{-- Nama & jabatan di bawah --}}
+                <div class="relative z-10 p-8">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="quote" class="w-6 h-6 text-accent-400 opacity-80 flex-shrink-0"></i>
+                    </div>
+                    <p class="font-display text-xl font-bold leading-snug">{{ $kades->name ?? 'Kepala Desa Penambangan' }}</p>
+                    <p class="text-sm text-gov-200 mt-1">{{ $kades->position ?? 'Kepala Desa' }}</p>
+                </div>
             </div>
         </div>
     </div>

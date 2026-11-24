@@ -3,30 +3,92 @@
 namespace App\Services;
 
 use App\Support\Text;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /**
- * Embedding lokal berbasis "feature hashing" kata + trigram karakter.
- * Ini BUKAN model neural: tidak butuh jaringan/GPU, deterministik, dan cukup
- * untuk mencocokkan variasi kata ("pembangunan" ~ "membangun"). Model neural
- * (Sentence Transformers) tersedia di python/ untuk evaluasi & eksperimen -
- * lihat docs/AI_RAG.md.
+ * Embedding Service:
+ * - Driver 'hash': Vektor berbasis "feature hashing" kata + trigram karakter lokal (default, deterministik, tanpa jaringan).
+ * - Driver 'ollama': Embedding neural via Ollama (opsional, model nomic-embed-text / 768 dimensi).
  */
 class EmbeddingService
 {
+    public function driver(): string
+    {
+        return (string) config('ai.embedding_driver', 'hash');
+    }
+
     public function dimensions(): int
     {
+        if ($this->driver() === 'ollama') {
+            return (int) config('ai.embedding_dimensions', 768);
+        }
+
         return max(32, (int) config('ai.embedding_dimensions', 256));
     }
 
     public function modelName(): string
     {
+        if ($this->driver() === 'ollama') {
+            return (string) config('ai.ollama_embedding_model', 'nomic-embed-text');
+        }
+
         return (string) config('ai.embedding_model', 'hash-ngram-256');
     }
 
     /** @return array<int, float> vektor ter-normalisasi L2 */
     public function embed(string $text): array
     {
-        $dim = $this->dimensions();
+        if ($this->driver() === 'ollama') {
+            $neural = $this->embedOllama($text);
+            if ($neural !== null) {
+                return $neural;
+            }
+        }
+
+        return $this->embedHash($text);
+    }
+
+    /**
+     * Embedding neural menggunakan API Ollama.
+     * Mengembalikan null bila gagal agar fallback ke hash.
+     */
+    private function embedOllama(string $text): ?array
+    {
+        try {
+            $host = rtrim((string) config('ai.ollama_host', 'http://localhost:11434'), '/');
+            $model = $this->modelName();
+
+            $response = Http::timeout(10)->post("{$host}/api/embeddings", [
+                'model' => $model,
+                'prompt' => mb_substr($text, 0, 4000),
+            ]);
+
+            if ($response->successful()) {
+                $vector = $response->json('embedding');
+                if (is_array($vector) && ! empty($vector)) {
+                    // Normalisasi L2
+                    $norm = sqrt(array_sum(array_map(fn ($v) => $v * $v, $vector)));
+                    if ($norm > 0.0) {
+                        return array_map(fn ($v) => round($v / $norm, 5), $vector);
+                    }
+
+                    return $vector;
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::channel('ai')->warning('ollama_embedding_failed', ['error' => $e->getMessage()]);
+        }
+
+        return null;
+    }
+
+    /**
+     * Feature hashing n-gram lokal.
+     */
+    public function embedHash(string $text): array
+    {
+        $dim = max(32, (int) config('ai.embedding_dimensions', 256));
         $vector = array_fill(0, $dim, 0.0);
 
         foreach (Text::tokens($text) as $token) {

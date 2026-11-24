@@ -17,6 +17,7 @@ use App\Models\VillageProgram;
 use App\Notifications\ServiceStatusUpdated;
 use App\Services\AuditLogger;
 use App\Services\ChatbotDataService;
+use App\Services\ChatService;
 use App\Services\GeneralKnowledgeService;
 use App\Services\RagService;
 use App\Services\ServiceAssistant;
@@ -107,82 +108,86 @@ class PublicPortalController extends Controller
                     $labels[] = $label;
                 }
             }
-            foreach ((array) $request->file('supporting_files', []) as $index => $file) {
-                $label = $assistant->classify($file->getClientOriginalName());
-                $this->storeAttachment($created, $file, $label === 'Dokumen Pendukung' ? 'Dokumen Pendukung '.($index + 1) : $label);
-                $labels[] = $label;
+
+            foreach ($request->file('supporting_files', []) as $idx => $file) {
+                if ($file) {
+                    $label = 'Lampiran Pendukung '.($idx + 1);
+                    $this->storeAttachment($created, $file, $label);
+                    $labels[] = $label;
+                }
             }
 
-            $check = $assistant->completeness($letterType, $labels);
-            $created->update(['ai_check_result' => $check['text']]);
-
-            $created->logs()->create(['status' => 'submitted', 'note' => 'Permohonan diterima sistem.']);
-
-            ServiceNotification::create([
-                'letter_request_id' => $created->id,
-                'user_id' => $created->user_id,
-                'recipient_contact' => $phone,
-                'title' => 'Permohonan diterima',
-                'message' => 'Permohonan '.$letterType->name.' Anda telah diterima dengan nomor '.$created->request_number.'.',
-                'channel' => 'app',
-                'sent_at' => now(),
+            $created->logs()->create([
+                'action' => 'submitted',
+                'description' => 'Permohonan surat diajukan mandiri oleh warga melalui portal web.'.($labels ? ' Berkas diunggah: '.implode(', ', $labels).'.' : ''),
             ]);
+
+            $assistant->logTransaction(
+                'letter',
+                $created->request_number,
+                $created->applicant_name,
+                "Permohonan surat {$letterType->name} diajukan via portal.",
+                ['letter_type_id' => $letterType->id, 'channel' => 'web']
+            );
 
             return $created;
         });
 
-        AuditLogger::log('create', 'pelayanan', $letterRequest, 'Permohonan publik '.$letterRequest->request_number.' ('.$letterType->code.')');
-        StaffNotifier::toPermission(['service.manage'], 'Permohonan surat baru', $letterRequest->request_number.' — '.$letterType->name, route('staff.pelayanan.show', $letterRequest->id), 'service');
+        // Notifikasi internal ke staff
+        try {
+            app(StaffNotifier::class)->notify(
+                'mail.manage',
+                "Permohonan surat baru: {$letterType->name} ({$letterRequest->request_number}) dari {$letterRequest->applicant_name}",
+                route('staff.pelayanan.show', $letterRequest->id)
+            );
+        } catch (\Throwable $e) {
+            Log::warning('staff_notify_failed', ['error' => $e->getMessage()]);
+        }
 
-        $redirect = redirect()->back()
-            ->with('success', 'Permohonan berhasil dikirim. Simpan nomor permohonan dan nomor HP Anda untuk mengecek status.')
-            ->with('letter_number', $letterRequest->request_number);
+        // Simpan nomor pengajuan di session flash (untuk tracking instan)
+        session()->flash('submitted_request_number', $letterRequest->request_number);
 
-        // Pemilik akun dengan email terverifikasi: kirim konfirmasi, dan balasan desa selanjutnya
-        // (setiap perubahan status) juga masuk ke email yang sama.
-        $user = auth()->user();
-        if ($user && $user->canReceiveEmail()) {
-            try {
-                $user->notify(new ServiceStatusUpdated($letterRequest, 'submitted'));
-                $redirect->with('reply_email', Mask::email($user->email));
-            } catch (\Throwable $e) {
-                // Gagal kirim email TIDAK boleh menggagalkan permohonan yang sudah tersimpan.
-                Log::warning('Gagal kirim email konfirmasi permohonan: '.$e->getMessage(), ['letter_request_id' => $letterRequest->id]);
+        return redirect()->route('public.layanan.sukses', $letterRequest->request_number);
+    }
+
+    public function suksesSurat(string $nomor)
+    {
+        $letterRequest = LetterRequest::with('letterType')->where('request_number', $nomor)->firstOrFail();
+
+        return view('warga.layanan.sukses', compact('letterRequest'));
+    }
+
+    public function trackSurat(Request $request)
+    {
+        $nomor = trim((string) $request->input('nomor', ''));
+        $nik = trim((string) $request->input('nik', ''));
+        $letterRequest = null;
+        $error = null;
+
+        if ($nomor !== '' || $nik !== '') {
+            $query = LetterRequest::with(['letterType', 'logs' => fn ($q) => $q->orderBy('created_at')]);
+            if ($nomor !== '') {
+                $query->where('request_number', $nomor);
+            }
+            if ($nik !== '') {
+                $query->where('nik', $nik);
+            }
+            $letterRequest = $query->latest('submitted_at')->first();
+
+            if (! $letterRequest) {
+                $error = 'Permohonan surat tidak ditemukan. Pastikan nomor permohonan atau NIK sesuai.';
             }
         }
 
-        return $redirect;
-    }
-
-    /** Cek status: wajib nomor permohonan DAN nomor HP pemohon (mencegah pengintaian lewat NIK/nomor berurutan). */
-    public function letterStatus(Request $request)
-    {
-        $number = strtoupper(trim((string) $request->query('nomor')));
-        $phone = Phone::normalize((string) $request->query('hp'));
-
-        $letterRequest = null;
-        $searched = $number !== '' || $phone !== '';
-
-        if ($number !== '' && $phone !== '') {
-            $letterRequest = LetterRequest::where('request_number', $number)
-                ->where('phone_number', $phone)
-                ->with(['letterType', 'logs', 'notifications'])
-                ->first();
-        }
-
-        return view('warga.layanan.status', [
-            'letterRequest' => $letterRequest,
-            'searched' => $searched,
-        ]);
+        return view('warga.layanan.lacak', compact('letterRequest', 'error', 'nomor', 'nik'));
     }
 
     /**
-     * AI Desa. Cakupan dokumen (public/staff/kades) SELALU ditentukan dari
-     * sesi server, tidak pernah dari input klien. Pertanyaan tentang layanan
-     * dijawab dari katalog layanan; selebihnya lewat RAG dokumen.
-     * Mendukung multi-turn: history percakapan dikirim untuk konteks.
+     * AI Desa. Cakupan dokumen dan data (public/staff/kades) SELALU ditentukan dari
+     * sesi server terotentikasi, tidak pernah dari input klien.
+     * Menggunakan ChatService berbasis LLM dengan dukungan RAG, Database, dan History.
      */
-    public function aiAssist(Request $request, RagService $rag, ServiceAssistant $assistant)
+    public function aiAssist(Request $request, ChatService $chatService)
     {
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:1000'],
@@ -193,78 +198,30 @@ class PublicPortalController extends Controller
 
         $user = auth()->user();
         $role = $user?->isKades() ? 'kades' : ($user?->isStaff() ? 'staff' : 'public');
-        $channel = $role === 'public' ? 'public' : 'staff'; // enum ai_conversations.channel
+        $channel = $role === 'public' ? 'public' : 'staff';
 
         $conversation = AiConversation::firstOrCreate(
             ['session_id' => $request->session()->getId(), 'channel' => $channel],
             ['user_id' => $user?->id, 'started_at' => now()]
         );
         $conversation->update(['last_activity_at' => now()]);
-        $conversation->messages()->create(['role' => 'user', 'message' => $validated['message']]);
-
-        // Ambil history dari request (frontend) atau fallback ke DB untuk konteks multi-turn
-        $history = $validated['history'] ?? [];
-        if (empty($history)) {
-            // Fallback: ambil 6 pesan terakhir dari DB
-            $history = $conversation->messages()
-                ->latest('created_at')
-                ->take(7)
-                ->get()
-                ->reverse()
-                ->map(fn ($m) => ['role' => $m->role, 'message' => $m->message])
-                ->values()
-                ->all();
-            // Hapus pesan terakhir (yang baru saja ditambahkan) agar tidak duplikat
-            array_pop($history);
-        }
 
         $started = microtime(true);
 
-        // ── Layer 0: ChatbotDataService — data terstruktur langsung dari DB ──
-        // Harus dipanggil PERTAMA sebelum RAG/LLM agar pertanyaan numerik seperti
-        // "berapa lansia", "jumlah KK", "anggaran desa" dijawab langsung & akurat.
-        $dbResult = app(ChatbotDataService::class)->resolve(
-            $validated['message'],
-            $role,
-            $user
-        );
+        // ChatService mengorkestrasi RAG, Database, History, dan LLM
+        $result = $chatService->answer($validated['message'], $conversation, $role, $user);
 
-        if ($dbResult && $dbResult['found']) {
-            // Data DB ditemukan — langsung kembalikan tanpa memanggil LLM
-            // (data sudah akurat, tidak perlu diparafrase oleh model)
-            $result = [
-                'reply'      => $dbResult['reply'],
-                'sources'    => $dbResult['sources'],
-                'found'      => true,
-                'confidence' => null,
-            ];
-        } else {
-            // ── Layer 1: ServiceAssistant — layanan/surat dari katalog ──
-            $service = $assistant->answer($validated['message']);
-
-            if ($service) {
-                $result = $service + ['confidence' => null];
-            } else {
-                // ── Layer 2: RAG — cari di dokumen publik ──
-                $result = $rag->answer($validated['message'], $role, $user?->id, $history);
-
-                if (! $result['found']) {
-                    // ── Layer 3: GeneralKnowledgeService — pengetahuan umum desa dari DB ──
-                    $general = app(GeneralKnowledgeService::class)->answer($validated['message'], $history);
-                    if ($general) {
-                        $result = $general + ['confidence' => null];
-                    }
-                }
-            }
-        }
+        // Rekam percakapan user dan assistant ke database
+        $conversation->messages()->create(['role' => 'user', 'message' => $validated['message']]);
 
         $assistantMessage = $conversation->messages()->create([
             'role' => 'assistant',
             'message' => $result['reply'],
             'response_time_ms' => (int) round((microtime(true) - $started) * 1000),
+            'model_used' => config('ai.provider'),
         ]);
 
-        foreach ($result['sources'] as $source) {
+        foreach ($result['sources'] ?? [] as $source) {
             if (! empty($source['document_id'])) {
                 $assistantMessage->sources()->create([
                     'document_id' => $source['document_id'],
@@ -275,19 +232,21 @@ class PublicPortalController extends Controller
             }
         }
 
-        AuditLogger::log('ai_query', 'ai-desa', $conversation, mb_substr($validated['message'], 0, 200), ['role' => $role, 'found' => $result['found']]);
+        AuditLogger::log('ai_query', 'ai-desa', $conversation, mb_substr($validated['message'], 0, 200), ['role' => $role, 'found' => $result['found'] ?? false]);
 
         return response()->json([
             'reply' => $result['reply'],
             'sources' => array_map(fn ($s) => [
-                'title' => $s['title'],
+                'title' => $s['title'] ?? 'Dokumen Desa',
                 'url' => $s['url'] ?? null,
                 'year' => $s['year'] ?? null,
                 'category' => $s['category'] ?? null,
                 'page' => $s['page'] ?? null,
                 'excerpt' => $s['excerpt'] ?? null,
-            ], $result['sources']),
-            'found' => $result['found'],
+            ], $result['sources'] ?? []),
+            'found' => $result['found'] ?? false,
+            'source_type' => $result['source_type'] ?? null,
+            'error' => $result['error'] ?? false,
         ]);
     }
 
@@ -308,6 +267,60 @@ class PublicPortalController extends Controller
         $suggestions = $ai->generateSuggestions($context, 5);
 
         return response()->json(['suggestions' => $suggestions]);
+    }
+
+    public function aiHistory(Request $request)
+    {
+        $user = auth()->user();
+        $role = $user?->isKades() ? 'kades' : ($user?->isStaff() ? 'staff' : 'public');
+        $channel = $role === 'public' ? 'public' : 'staff';
+
+        $conversation = AiConversation::where('session_id', $request->session()->getId())
+            ->where('channel', $channel)
+            ->first();
+
+        if (! $conversation) {
+            return response()->json(['messages' => []]);
+        }
+
+        $messages = $conversation->messages()
+            ->with(['sources.document.category'])
+            ->oldest('id')
+            ->get();
+
+        return response()->json([
+            'messages' => $messages->map(fn ($m) => [
+                'role' => $m->role,
+                'text' => $m->message,
+                'sources' => $m->sources->map(fn ($s) => [
+                    'title' => $s->document?->title ?? 'Dokumen Desa',
+                    'url' => $s->document ? route('public.knowledge.show', $s->document->slug) : null,
+                    'year' => $s->document?->year,
+                    'category' => $s->document?->category?->name,
+                    'page' => $s->page_number,
+                    'excerpt' => $s->excerpt,
+                ]),
+                'source_type' => null,
+                'error' => false,
+            ]),
+        ]);
+    }
+
+    public function aiReset(Request $request)
+    {
+        $user = auth()->user();
+        $role = $user?->isKades() ? 'kades' : ($user?->isStaff() ? 'staff' : 'public');
+        $channel = $role === 'public' ? 'public' : 'staff';
+
+        $conversation = AiConversation::where('session_id', $request->session()->getId())
+            ->where('channel', $channel)
+            ->first();
+
+        if ($conversation) {
+            $conversation->messages()->delete();
+        }
+
+        return response()->json(['success' => true]);
     }
 
     private function storeAttachment(LetterRequest $letterRequest, $file, string $label): void

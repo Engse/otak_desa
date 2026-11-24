@@ -220,7 +220,7 @@ class RagService
     }
 
     /** @return array<int, array<string, mixed>> satu sumber per dokumen (potongan terbaik). */
-    private function sources(Collection $hits, string $role): array
+    public function sources(Collection $hits, string $role): array
     {
         return $hits->unique(fn ($h) => $h['document']->id)->take(4)->map(fn ($h) => [
             'title' => $h['document']->title,
