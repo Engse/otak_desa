@@ -108,78 +108,73 @@ class PublicPortalController extends Controller
                     $labels[] = $label;
                 }
             }
-
-            foreach ($request->file('supporting_files', []) as $idx => $file) {
-                if ($file) {
-                    $label = 'Lampiran Pendukung '.($idx + 1);
-                    $this->storeAttachment($created, $file, $label);
-                    $labels[] = $label;
-                }
+            foreach ((array) $request->file('supporting_files', []) as $index => $file) {
+                $label = $assistant->classify($file->getClientOriginalName());
+                $this->storeAttachment($created, $file, $label === 'Dokumen Pendukung' ? 'Dokumen Pendukung '.($index + 1) : $label);
+                $labels[] = $label;
             }
 
-            $created->logs()->create([
-                'action' => 'submitted',
-                'description' => 'Permohonan surat diajukan mandiri oleh warga melalui portal web.'.($labels ? ' Berkas diunggah: '.implode(', ', $labels).'.' : ''),
-            ]);
+            $check = $assistant->completeness($letterType, $labels);
+            $created->update(['ai_check_result' => $check['text']]);
 
-            $assistant->logTransaction(
-                'letter',
-                $created->request_number,
-                $created->applicant_name,
-                "Permohonan surat {$letterType->name} diajukan via portal.",
-                ['letter_type_id' => $letterType->id, 'channel' => 'web']
-            );
+            $created->logs()->create(['status' => 'submitted', 'note' => 'Permohonan diterima sistem.']);
+
+            ServiceNotification::create([
+                'letter_request_id' => $created->id,
+                'user_id' => $created->user_id,
+                'recipient_contact' => $phone,
+                'title' => 'Permohonan diterima',
+                'message' => 'Permohonan '.$letterType->name.' Anda telah diterima dengan nomor '.$created->request_number.'.',
+                'channel' => 'app',
+                'sent_at' => now(),
+            ]);
 
             return $created;
         });
 
-        // Notifikasi internal ke staff
-        try {
-            app(StaffNotifier::class)->notify(
-                'mail.manage',
-                "Permohonan surat baru: {$letterType->name} ({$letterRequest->request_number}) dari {$letterRequest->applicant_name}",
-                route('staff.pelayanan.show', $letterRequest->id)
-            );
-        } catch (\Throwable $e) {
-            Log::warning('staff_notify_failed', ['error' => $e->getMessage()]);
+        AuditLogger::log('create', 'pelayanan', $letterRequest, 'Permohonan publik '.$letterRequest->request_number.' ('.$letterType->code.')');
+        StaffNotifier::toPermission(['service.manage'], 'Permohonan surat baru', $letterRequest->request_number.' — '.$letterType->name, route('staff.pelayanan.show', $letterRequest->id), 'service');
+
+        $redirect = redirect()->back()
+            ->with('success', 'Permohonan berhasil dikirim. Simpan nomor permohonan dan nomor HP Anda untuk mengecek status.')
+            ->with('letter_number', $letterRequest->request_number);
+
+        // Pemilik akun dengan email terverifikasi: kirim konfirmasi, dan balasan desa selanjutnya
+        // (setiap perubahan status) juga masuk ke email yang sama.
+        $user = auth()->user();
+        if ($user && $user->canReceiveEmail()) {
+            try {
+                $user->notify(new ServiceStatusUpdated($letterRequest, 'submitted'));
+                $redirect->with('reply_email', Mask::email($user->email));
+            } catch (\Throwable $e) {
+                // Gagal kirim email TIDAK boleh menggagalkan permohonan yang sudah tersimpan.
+                Log::warning('Gagal kirim email konfirmasi permohonan: '.$e->getMessage(), ['letter_request_id' => $letterRequest->id]);
+            }
         }
 
-        // Simpan nomor pengajuan di session flash (untuk tracking instan)
-        session()->flash('submitted_request_number', $letterRequest->request_number);
-
-        return redirect()->route('public.layanan.sukses', $letterRequest->request_number);
+        return $redirect;
     }
 
-    public function suksesSurat(string $nomor)
+    /** Cek status: wajib nomor permohonan DAN nomor HP pemohon (mencegah pengintaian lewat NIK/nomor berurutan). */
+    public function letterStatus(Request $request)
     {
-        $letterRequest = LetterRequest::with('letterType')->where('request_number', $nomor)->firstOrFail();
+        $number = strtoupper(trim((string) $request->query('nomor')));
+        $phone = Phone::normalize((string) $request->query('hp'));
 
-        return view('warga.layanan.sukses', compact('letterRequest'));
-    }
-
-    public function trackSurat(Request $request)
-    {
-        $nomor = trim((string) $request->input('nomor', ''));
-        $nik = trim((string) $request->input('nik', ''));
         $letterRequest = null;
-        $error = null;
+        $searched = $number !== '' || $phone !== '';
 
-        if ($nomor !== '' || $nik !== '') {
-            $query = LetterRequest::with(['letterType', 'logs' => fn ($q) => $q->orderBy('created_at')]);
-            if ($nomor !== '') {
-                $query->where('request_number', $nomor);
-            }
-            if ($nik !== '') {
-                $query->where('nik', $nik);
-            }
-            $letterRequest = $query->latest('submitted_at')->first();
-
-            if (! $letterRequest) {
-                $error = 'Permohonan surat tidak ditemukan. Pastikan nomor permohonan atau NIK sesuai.';
-            }
+        if ($number !== '' && $phone !== '') {
+            $letterRequest = LetterRequest::where('request_number', $number)
+                ->where('phone_number', $phone)
+                ->with(['letterType', 'logs', 'notifications'])
+                ->first();
         }
 
-        return view('warga.layanan.lacak', compact('letterRequest', 'error', 'nomor', 'nik'));
+        return view('warga.layanan.status', [
+            'letterRequest' => $letterRequest,
+            'searched' => $searched,
+        ]);
     }
 
     /**

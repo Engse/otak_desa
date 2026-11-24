@@ -1,0 +1,344 @@
+diff --git a/.gitignore b/.gitignore
+index b71b1ea..81a0f2a 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -22,3 +22,7 @@
+ Homestead.json
+ Homestead.yaml
+ Thumbs.db
++
++# Python bytecode (jangan di-commit)
++__pycache__/
++*.pyc
+diff --git a/app/Http/Controllers/Staff/ProfileController.php b/app/Http/Controllers/Staff/ProfileController.php
+index 26bff6a..216658d 100644
+--- a/app/Http/Controllers/Staff/ProfileController.php
++++ b/app/Http/Controllers/Staff/ProfileController.php
+@@ -17,21 +17,15 @@
+  */
+ class ProfileController extends Controller
+ {
+-    /** Tampilkan form edit profil. */
++    /**
++     * Form profil kini satu halaman: "Profil Saya" (AccountController::profile)
++     * yang juga menyinkronkan data ke Struktur Pemerintahan Desa. URL lama
++     * tetap hidup dan mengarahkan ke sana, karena view staff.akun.profil
++     * membutuhkan variabel $user yang hanya disiapkan AccountController.
++     */
+     public function edit()
+     {
+-        $user    = Auth::user();
+-        $official = VillageOfficial::firstOrCreate(
+-            ['user_id' => $user->id],
+-            [
+-                'name'         => $user->name,
+-                'position'     => $user->staffRole?->name ?? 'Perangkat Desa',
+-                'order_number' => 99,
+-                'is_active'    => true,
+-            ]
+-        );
+-
+-        return view('staff.akun.profil', compact('official'));
++        return redirect()->route('staff.akun.profil');
+     }
+ 
+     /** Simpan perubahan profil. */
+diff --git a/app/Models/VillageOfficial.php b/app/Models/VillageOfficial.php
+index dc52b1e..2443861 100644
+--- a/app/Models/VillageOfficial.php
++++ b/app/Models/VillageOfficial.php
+@@ -37,7 +37,10 @@ protected function casts(): array
+         return [
+             'is_active' => 'boolean',
+             'scraped_at' => 'datetime',
+-            'missions' => 'array',
++            // 'missions' sengaja TANPA cast array: kolomnya text dan accessor
++            // getMissionsAttribute() sudah menangani teks biasa maupun JSON lama.
++            // Cast array akan meng-json_encode string dari "Profil Saya" sehingga
++            // halaman publik menampilkan tanda kutip dan \n mentah.
+         ];
+     }
+ 
+diff --git a/app/Services/Ai/MockAiProvider.php b/app/Services/Ai/MockAiProvider.php
+index 900b40b..62e7050 100644
+--- a/app/Services/Ai/MockAiProvider.php
++++ b/app/Services/Ai/MockAiProvider.php
+@@ -161,63 +161,72 @@ public function answerQuestion(string $question, array $passages): ?string
+ 
+     public function answerQuestionWithHistory(string $question, array $passages, array $history = []): ?string
+     {
+-        if (empty($passages)) {
++        $enrichedQuestion = $this->enrichQuestionFromHistory($question, $history);
++        $keywords = Text::keywords($enrichedQuestion);
++
++        // Kontrak AiProviderInterface: null bila potongan tidak memuat jawabannya.
++        if (! $keywords || ! $passages) {
+             return null;
+         }
+ 
+-        $enrichedQuestion = $this->enrichQuestionFromHistory($question, $history);
+-        $qKeywords = Text::keywords($enrichedQuestion);
+-        $qTokens = Text::tokens($enrichedQuestion);
++        $picked = [];
++        foreach ($passages as $passage) {
++            $hits = [];
+ 
+-        $scored = [];
+-        foreach ($passages as $pIndex => $p) {
+-            $sentences = Text::sentences($p['text']);
+-            foreach ($sentences as $sIndex => $sentence) {
+-                $sTokens = Text::tokens($sentence);
+-                $overlap = count(array_intersect($qKeywords, $sTokens));
+-                if ($overlap === 0) {
+-                    $overlap = count(array_intersect($qTokens, $sTokens)) * 0.4;
+-                }
+-                if ($overlap > 0) {
+-                    $scored[] = [
+-                        'passage_index' => $pIndex,
+-                        'title' => $p['title'],
+-                        'sentence' => trim($sentence),
+-                        'score' => $overlap,
+-                        'order' => $sIndex,
+-                    ];
++            foreach (Text::sentences((string) $passage['text']) as $sentence) {
++                $matched = count(array_intersect($keywords, Text::tokens($sentence)));
++                if ($matched === 0) {
++                    continue;
+                 }
++
++                // Bobot lebih tinggi untuk kalimat yang cukup informatif (bukan terlalu pendek).
++                $weight = str_word_count($sentence) >= 5 ? $matched * 1.2 : $matched;
++                $hits[] = ['sentence' => $sentence, 'matched' => $weight];
+             }
+-        }
+ 
+-        if (empty($scored)) {
+-            $first = $passages[0];
+-            $firstSentences = Text::sentences($first['text']);
+-            if (empty($firstSentences)) {
+-                return null;
++            if (! $hits) {
++                continue;
+             }
+-            $snippet = trim($firstSentences[0]);
+-            $title = $first['title'];
+ 
+-            return sprintf('Berdasarkan dokumen %s: %s', $title, $snippet);
++            usort($hits, fn ($a, $b) => $b['matched'] <=> $a['matched']);
++            $picked[] = ['passage' => $passage, 'sentences' => array_slice($hits, 0, 3)];
++
++            if (count($picked) >= 3) {
++                break;
++            }
+         }
+ 
+-        usort($scored, fn ($a, $b) => $b['score'] <=> $a['score'] ?: $a['order'] <=> $b['order']);
++        // Tidak ada kalimat yang cocok => jangan mengarang / menjawab dari dokumen yang tidak relevan.
++        if (! $picked) {
++            return null;
++        }
+ 
+-        $top = array_slice($scored, 0, 3);
+-        $uniqueSentences = [];
+-        $primaryTitle = $top[0]['title'];
++        $paragraphs = [];
++        foreach ($picked as $idx => $item) {
++            $p = $item['passage'];
++            $meta = array_filter([
++                ! empty($p['year']) ? 'tahun '.$p['year'] : null,
++                ! empty($p['page']) ? 'hlm. '.$p['page'] : null,
++            ]);
++            $label = '"'.$p['title'].'"'.($meta ? ' ('.implode(', ', $meta).')' : '');
++            $sentences = implode(' ', array_map(fn ($h) => trim($h['sentence']), $item['sentences']));
++
++            $template = self::SOURCE_INTROS[$idx % count(self::SOURCE_INTROS)];
++            $paragraphs[] = sprintf($template, $label, $sentences);
++        }
+ 
+-        foreach ($top as $item) {
+-            if (! in_array($item['sentence'], $uniqueSentences, true)) {
+-                $uniqueSentences[] = $item['sentence'];
++        $answer = implode("\n\n", $paragraphs);
++
++        // Catatan konteks bila ini pertanyaan lanjutan dan sebelumnya sudah ada jawaban asisten.
++        if ($this->isFollowUpQuestion($question, $history)) {
++            foreach ($history as $message) {
++                if (($message['role'] ?? null) === 'assistant') {
++                    return "Melanjutkan penjelasan sebelumnya:\n\n".$answer;
++                }
+             }
+         }
+ 
+-        $combined = implode(' ', $uniqueSentences);
+-        $intro = self::SOURCE_INTROS[crc32($question) % count(self::SOURCE_INTROS)];
+-
+-        return sprintf($intro, $primaryTitle, $combined);
++        return $answer;
+     }
+ 
+     public function answerWithContext(string $question, string $dbAnswer, array $history = []): ?string
+diff --git a/app/Services/ChatService.php b/app/Services/ChatService.php
+index f60c46c..351e8ce 100644
+--- a/app/Services/ChatService.php
++++ b/app/Services/ChatService.php
+@@ -42,11 +42,16 @@ public function answer(string $question, AiConversation $conversation, string $r
+ 
+         // 1. Ambil riwayat percakapan (maksimal 10 pesan terakhir, sebelum pesan saat ini)
+         $historyLimit = (int) config('ai.conversation_history_limit', 10);
++        // reorder(): relasi messages() sudah punya oldest('created_at'); tanpa ini
++        // latest('id') hanya menambah ordering sehingga take() mengambil pesan
++        // TERLAMA dan urutan riwayat bisa terbalik bila created_at (presisi detik) sama.
+         $recentMessages = $conversation->messages()
++            ->reorder()
+             ->latest('id')
+             ->take($historyLimit)
+             ->get()
+-            ->reverse();
++            ->reverse()
++            ->values();
+ 
+         $conversationHistory = [];
+         foreach ($recentMessages as $msg) {
+diff --git a/app/Services/EmbeddingService.php b/app/Services/EmbeddingService.php
+index 88cdf80..935a96a 100644
+--- a/app/Services/EmbeddingService.php
++++ b/app/Services/EmbeddingService.php
+@@ -88,7 +88,9 @@ private function embedOllama(string $text): ?array
+      */
+     public function embedHash(string $text): array
+     {
+-        $dim = max(32, (int) config('ai.embedding_dimensions', 256));
++        // Lewat dimensions() (bukan config() langsung) agar konsisten dengan
++        // dimensi yang dilaporkan service dan bisa di-override pada tes unit murni.
++        $dim = max(32, $this->dimensions());
+         $vector = array_fill(0, $dim, 0.0);
+ 
+         foreach (Text::tokens($text) as $token) {
+diff --git a/routes/web.php b/routes/web.php
+index 9799f88..dfa0fff 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -367,9 +367,12 @@
+         Route::put('/password', [AccountController::class, 'updatePassword'])->name('update-password');
+         Route::put('/pin', [AccountController::class, 'updatePin'])->name('update-pin');
+ 
+-        // --- Profil publik perangkat desa ---
+-        Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
+-        Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
++        // --- Profil publik perangkat desa (route lama dipertahankan) ---
++        // URI sengaja berbeda dari /akun/profil ("Profil Saya"). Dua route dengan
++        // method + URI yang sama saling menimpa di RouteCollection sehingga nama
++        // 'staff.akun.profil' hilang dan seluruh halaman staff gagal dirender.
++        Route::get('/profil-publik', [ProfileController::class, 'edit'])->name('profil.edit');
++        Route::put('/profil-publik', [ProfileController::class, 'update'])->name('profil.update');
+     });
+ });
+ 
+diff --git a/tests/Feature/LlmChatbotTest.php b/tests/Feature/LlmChatbotTest.php
+index 6eeca69..3089f1b 100644
+--- a/tests/Feature/LlmChatbotTest.php
++++ b/tests/Feature/LlmChatbotTest.php
+@@ -17,6 +17,7 @@
+ use App\Services\DatabaseQueryService;
+ use App\Services\EmbeddingService;
+ use Illuminate\Foundation\Testing\RefreshDatabase;
++use Tests\Support\AiProviderTestDefaults;
+ use Tests\TestCase;
+ 
+ class LlmChatbotTest extends TestCase
+@@ -73,6 +74,8 @@ public function test_public_user_cannot_see_dusun_breakdown_without_permission()
+     public function test_fallback_ai_provider_does_not_silently_fallback_to_mock_for_chatbot(): void
+     {
+         $failingPrimary = new class implements AiProviderInterface {
++            use AiProviderTestDefaults;
++
+             public function name(): string { return 'failing-ollama'; }
+             public function model(): string { return 'qwen2.5:3b'; }
+             public function isMock(): bool { return false; }
+@@ -99,6 +102,8 @@ public function test_chat_service_handles_llm_failure_with_clear_error_message()
+         config(['ai.provider' => 'ollama']);
+ 
+         $failingAi = new class implements AiProviderInterface {
++            use AiProviderTestDefaults;
++
+             public function name(): string { return 'ollama'; }
+             public function model(): string { return 'qwen2.5:3b'; }
+             public function isMock(): bool { return false; }
+@@ -132,6 +137,8 @@ public function test_chat_service_passes_conversation_history_to_llm(): void
+         $receivedHistory = [];
+ 
+         $recordingAi = new class($receivedHistory) implements AiProviderInterface {
++            use AiProviderTestDefaults;
++
+             public function __construct(public array &$receivedHistory) {}
+             public function name(): string { return 'mock'; }
+             public function model(): string { return 'test'; }
+diff --git a/tests/Support/AiProviderTestDefaults.php b/tests/Support/AiProviderTestDefaults.php
+new file mode 100644
+index 0000000..2b7f0dd
+--- /dev/null
++++ b/tests/Support/AiProviderTestDefaults.php
+@@ -0,0 +1,27 @@
++<?php
++
++namespace Tests\Support;
++
++/**
++ * Implementasi default (kosong) untuk method AiProviderInterface yang tidak
++ * relevan bagi sebuah tes. Dipakai oleh anonymous class provider palsu agar
++ * tes tidak pecah (fatal error "abstract methods") setiap kali interface
++ * bertambah method baru: cukup perbarui trait ini.
++ */
++trait AiProviderTestDefaults
++{
++    public function answerQuestionWithHistory(string $question, array $passages, array $history = []): ?string
++    {
++        return null;
++    }
++
++    public function answerWithContext(string $question, string $dbAnswer, array $history = []): ?string
++    {
++        return null;
++    }
++
++    public function generateSuggestions(string $context, int $count = 5): array
++    {
++        return [];
++    }
++}
+diff --git a/tests/Unit/RagComponentsTest.php b/tests/Unit/RagComponentsTest.php
+index 23fa744..e6ff52e 100644
+--- a/tests/Unit/RagComponentsTest.php
++++ b/tests/Unit/RagComponentsTest.php
+@@ -91,7 +91,13 @@ public function test_mock_news_draft_contains_only_provided_facts(): void
+ 
+     private function embeddings(): EmbeddingService
+     {
++        // Tes unit murni (tanpa container Laravel): semua pembacaan config() di-stub.
+         return new class extends EmbeddingService {
++            public function driver(): string
++            {
++                return 'hash';
++            }
++
+             public function dimensions(): int
+             {
+                 return 256;
+diff --git a/tests/Unit/SharedFixturesTest.php b/tests/Unit/SharedFixturesTest.php
+index c73e1e5..e1be66c 100644
+--- a/tests/Unit/SharedFixturesTest.php
++++ b/tests/Unit/SharedFixturesTest.php
+@@ -45,7 +45,13 @@ public function test_sentence_splitting_matches_python_port(): void
+ 
+     public function test_hash_embeddings_match_python_port(): void
+     {
++        // Tes unit murni (tanpa container Laravel): semua pembacaan config() di-stub.
+         $service = new class extends EmbeddingService {
++            public function driver(): string
++            {
++                return 'hash';
++            }
++
+             public function dimensions(): int
+             {
+                 return 256;

@@ -91,7 +91,13 @@ class RagComponentsTest extends TestCase
 
     private function embeddings(): EmbeddingService
     {
+        // Tes unit murni (tanpa container Laravel): semua pembacaan config() di-stub.
         return new class extends EmbeddingService {
+            public function driver(): string
+            {
+                return 'hash';
+            }
+
             public function dimensions(): int
             {
                 return 256;

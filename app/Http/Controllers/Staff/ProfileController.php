@@ -17,21 +17,15 @@ use Illuminate\Support\Facades\Storage;
  */
 class ProfileController extends Controller
 {
-    /** Tampilkan form edit profil. */
+    /**
+     * Form profil kini satu halaman: "Profil Saya" (AccountController::profile)
+     * yang juga menyinkronkan data ke Struktur Pemerintahan Desa. URL lama
+     * tetap hidup dan mengarahkan ke sana, karena view staff.akun.profil
+     * membutuhkan variabel $user yang hanya disiapkan AccountController.
+     */
     public function edit()
     {
-        $user    = Auth::user();
-        $official = VillageOfficial::firstOrCreate(
-            ['user_id' => $user->id],
-            [
-                'name'         => $user->name,
-                'position'     => $user->staffRole?->name ?? 'Perangkat Desa',
-                'order_number' => 99,
-                'is_active'    => true,
-            ]
-        );
-
-        return view('staff.akun.profil', compact('official'));
+        return redirect()->route('staff.akun.profil');
     }
 
     /** Simpan perubahan profil. */

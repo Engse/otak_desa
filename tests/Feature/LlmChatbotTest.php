@@ -17,6 +17,7 @@ use App\Services\ChatService;
 use App\Services\DatabaseQueryService;
 use App\Services\EmbeddingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\AiProviderTestDefaults;
 use Tests\TestCase;
 
 class LlmChatbotTest extends TestCase
@@ -73,6 +74,8 @@ class LlmChatbotTest extends TestCase
     public function test_fallback_ai_provider_does_not_silently_fallback_to_mock_for_chatbot(): void
     {
         $failingPrimary = new class implements AiProviderInterface {
+            use AiProviderTestDefaults;
+
             public function name(): string { return 'failing-ollama'; }
             public function model(): string { return 'qwen2.5:3b'; }
             public function isMock(): bool { return false; }
@@ -99,6 +102,8 @@ class LlmChatbotTest extends TestCase
         config(['ai.provider' => 'ollama']);
 
         $failingAi = new class implements AiProviderInterface {
+            use AiProviderTestDefaults;
+
             public function name(): string { return 'ollama'; }
             public function model(): string { return 'qwen2.5:3b'; }
             public function isMock(): bool { return false; }
@@ -132,6 +137,8 @@ class LlmChatbotTest extends TestCase
         $receivedHistory = [];
 
         $recordingAi = new class($receivedHistory) implements AiProviderInterface {
+            use AiProviderTestDefaults;
+
             public function __construct(public array &$receivedHistory) {}
             public function name(): string { return 'mock'; }
             public function model(): string { return 'test'; }

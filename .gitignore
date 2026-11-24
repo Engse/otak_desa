@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Python bytecode (jangan di-commit)
+__pycache__/
+*.pyc

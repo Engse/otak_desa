@@ -37,7 +37,10 @@ class VillageOfficial extends Model
         return [
             'is_active' => 'boolean',
             'scraped_at' => 'datetime',
-            'missions' => 'array',
+            // 'missions' sengaja TANPA cast array: kolomnya text dan accessor
+            // getMissionsAttribute() sudah menangani teks biasa maupun JSON lama.
+            // Cast array akan meng-json_encode string dari "Profil Saya" sehingga
+            // halaman publik menampilkan tanda kutip dan \n mentah.
         ];
     }
 

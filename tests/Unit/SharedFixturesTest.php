@@ -45,7 +45,13 @@ class SharedFixturesTest extends TestCase
 
     public function test_hash_embeddings_match_python_port(): void
     {
+        // Tes unit murni (tanpa container Laravel): semua pembacaan config() di-stub.
         $service = new class extends EmbeddingService {
+            public function driver(): string
+            {
+                return 'hash';
+            }
+
             public function dimensions(): int
             {
                 return 256;

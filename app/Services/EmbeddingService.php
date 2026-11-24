@@ -88,7 +88,9 @@ class EmbeddingService
      */
     public function embedHash(string $text): array
     {
-        $dim = max(32, (int) config('ai.embedding_dimensions', 256));
+        // Lewat dimensions() (bukan config() langsung) agar konsisten dengan
+        // dimensi yang dilaporkan service dan bisa di-override pada tes unit murni.
+        $dim = max(32, $this->dimensions());
         $vector = array_fill(0, $dim, 0.0);
 
         foreach (Text::tokens($text) as $token) {

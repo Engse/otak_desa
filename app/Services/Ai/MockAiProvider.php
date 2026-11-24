@@ -161,63 +161,72 @@ class MockAiProvider implements AiProviderInterface
 
     public function answerQuestionWithHistory(string $question, array $passages, array $history = []): ?string
     {
-        if (empty($passages)) {
+        $enrichedQuestion = $this->enrichQuestionFromHistory($question, $history);
+        $keywords = Text::keywords($enrichedQuestion);
+
+        // Kontrak AiProviderInterface: null bila potongan tidak memuat jawabannya.
+        if (! $keywords || ! $passages) {
             return null;
         }
 
-        $enrichedQuestion = $this->enrichQuestionFromHistory($question, $history);
-        $qKeywords = Text::keywords($enrichedQuestion);
-        $qTokens = Text::tokens($enrichedQuestion);
+        $picked = [];
+        foreach ($passages as $passage) {
+            $hits = [];
 
-        $scored = [];
-        foreach ($passages as $pIndex => $p) {
-            $sentences = Text::sentences($p['text']);
-            foreach ($sentences as $sIndex => $sentence) {
-                $sTokens = Text::tokens($sentence);
-                $overlap = count(array_intersect($qKeywords, $sTokens));
-                if ($overlap === 0) {
-                    $overlap = count(array_intersect($qTokens, $sTokens)) * 0.4;
+            foreach (Text::sentences((string) $passage['text']) as $sentence) {
+                $matched = count(array_intersect($keywords, Text::tokens($sentence)));
+                if ($matched === 0) {
+                    continue;
                 }
-                if ($overlap > 0) {
-                    $scored[] = [
-                        'passage_index' => $pIndex,
-                        'title' => $p['title'],
-                        'sentence' => trim($sentence),
-                        'score' => $overlap,
-                        'order' => $sIndex,
-                    ];
+
+                // Bobot lebih tinggi untuk kalimat yang cukup informatif (bukan terlalu pendek).
+                $weight = str_word_count($sentence) >= 5 ? $matched * 1.2 : $matched;
+                $hits[] = ['sentence' => $sentence, 'matched' => $weight];
+            }
+
+            if (! $hits) {
+                continue;
+            }
+
+            usort($hits, fn ($a, $b) => $b['matched'] <=> $a['matched']);
+            $picked[] = ['passage' => $passage, 'sentences' => array_slice($hits, 0, 3)];
+
+            if (count($picked) >= 3) {
+                break;
+            }
+        }
+
+        // Tidak ada kalimat yang cocok => jangan mengarang / menjawab dari dokumen yang tidak relevan.
+        if (! $picked) {
+            return null;
+        }
+
+        $paragraphs = [];
+        foreach ($picked as $idx => $item) {
+            $p = $item['passage'];
+            $meta = array_filter([
+                ! empty($p['year']) ? 'tahun '.$p['year'] : null,
+                ! empty($p['page']) ? 'hlm. '.$p['page'] : null,
+            ]);
+            $label = '"'.$p['title'].'"'.($meta ? ' ('.implode(', ', $meta).')' : '');
+            $sentences = implode(' ', array_map(fn ($h) => trim($h['sentence']), $item['sentences']));
+
+            $template = self::SOURCE_INTROS[$idx % count(self::SOURCE_INTROS)];
+            $paragraphs[] = sprintf($template, $label, $sentences);
+        }
+
+        $answer = implode("\n\n", $paragraphs);
+
+        // Catatan konteks bila ini pertanyaan lanjutan dan sebelumnya sudah ada jawaban asisten.
+        if ($this->isFollowUpQuestion($question, $history)) {
+            foreach ($history as $message) {
+                if (($message['role'] ?? null) === 'assistant') {
+                    return "Melanjutkan penjelasan sebelumnya:\n\n".$answer;
                 }
             }
         }
 
-        if (empty($scored)) {
-            $first = $passages[0];
-            $firstSentences = Text::sentences($first['text']);
-            if (empty($firstSentences)) {
-                return null;
-            }
-            $snippet = trim($firstSentences[0]);
-            $title = $first['title'];
-
-            return sprintf('Berdasarkan dokumen %s: %s', $title, $snippet);
-        }
-
-        usort($scored, fn ($a, $b) => $b['score'] <=> $a['score'] ?: $a['order'] <=> $b['order']);
-
-        $top = array_slice($scored, 0, 3);
-        $uniqueSentences = [];
-        $primaryTitle = $top[0]['title'];
-
-        foreach ($top as $item) {
-            if (! in_array($item['sentence'], $uniqueSentences, true)) {
-                $uniqueSentences[] = $item['sentence'];
-            }
-        }
-
-        $combined = implode(' ', $uniqueSentences);
-        $intro = self::SOURCE_INTROS[crc32($question) % count(self::SOURCE_INTROS)];
-
-        return sprintf($intro, $primaryTitle, $combined);
+        return $answer;
     }
 
     public function answerWithContext(string $question, string $dbAnswer, array $history = []): ?string

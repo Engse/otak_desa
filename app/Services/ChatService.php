@@ -42,11 +42,16 @@ class ChatService
 
         // 1. Ambil riwayat percakapan (maksimal 10 pesan terakhir, sebelum pesan saat ini)
         $historyLimit = (int) config('ai.conversation_history_limit', 10);
+        // reorder(): relasi messages() sudah punya oldest('created_at'); tanpa ini
+        // latest('id') hanya menambah ordering sehingga take() mengambil pesan
+        // TERLAMA dan urutan riwayat bisa terbalik bila created_at (presisi detik) sama.
         $recentMessages = $conversation->messages()
+            ->reorder()
             ->latest('id')
             ->take($historyLimit)
             ->get()
-            ->reverse();
+            ->reverse()
+            ->values();
 
         $conversationHistory = [];
         foreach ($recentMessages as $msg) {

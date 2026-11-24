@@ -367,9 +367,12 @@ Route::prefix('staff')->name('staff.')->middleware('staff.auth')->group(function
         Route::put('/password', [AccountController::class, 'updatePassword'])->name('update-password');
         Route::put('/pin', [AccountController::class, 'updatePin'])->name('update-pin');
 
-        // --- Profil publik perangkat desa ---
-        Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
-        Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+        // --- Profil publik perangkat desa (route lama dipertahankan) ---
+        // URI sengaja berbeda dari /akun/profil ("Profil Saya"). Dua route dengan
+        // method + URI yang sama saling menimpa di RouteCollection sehingga nama
+        // 'staff.akun.profil' hilang dan seluruh halaman staff gagal dirender.
+        Route::get('/profil-publik', [ProfileController::class, 'edit'])->name('profil.edit');
+        Route::put('/profil-publik', [ProfileController::class, 'update'])->name('profil.update');
     });
 });
 
