@@ -104,20 +104,78 @@ class SeededSiteTest extends TestCase
 
     public function test_every_navigation_link_resolves(): void
     {
-        foreach (config('portal_nav') as $item) {
-            foreach ($item['children'] ?? [$item] as $child) {
-                $this->get(\App\Support\Nav::url($child))->assertOk();
+        $visit = function (array $items) use (&$visit): void {
+            foreach ($items as $item) {
+                if (! empty($item['children'])) {
+                    $visit($item['children']);
+
+                    continue;
+                }
+
+                $this->get(\App\Support\Nav::url($item))->assertOk();
             }
-        }
+        };
+
+        $visit(config('portal_nav'));
+        $visit(\App\Support\Nav::items());
     }
 
-    public function test_navbar_lists_all_twelve_menus(): void
+    public function test_navbar_lists_all_ten_single_row_menus_and_grouped_submenus(): void
     {
         $html = $this->get('/')->getContent();
 
-        foreach (['PROFIL', 'LAYANAN', 'PPID', 'INOVASI PUBLIK', 'PENGADUAN PUBLIK', 'DATA STATISTIK', 'DOKUMEN', 'ZONA INTEGRITAS', 'DATA PENDUDUK', 'SAKIP', 'BERITA'] as $menu) {
+        $topLabels = array_column(\App\Support\Nav::items(), 'label');
+        $this->assertSame([
+            'HOME', 'PROFIL', 'LAYANAN', 'PPID', 'INOVASI PUBLIK',
+            'PENGADUAN PUBLIK', 'DATA STATISTIK', 'DOKUMEN', 'ZONA INTEGRITAS', 'BERITA',
+        ], $topLabels);
+
+        foreach ($topLabels as $menu) {
             $this->assertStringContainsString($menu, $html);
         }
+
+        $this->assertStringNotContainsString('DATA PENDUDUK', $html);
+        $this->assertStringContainsString('flex-nowrap', $html);
+        $this->assertStringContainsString('whitespace-nowrap', $html);
+        $this->assertStringContainsString('SAKIP', $html);
+        $this->assertStringContainsString(route('public.sakip', ['year' => 2026]), $html);
+        $this->assertStringContainsString('Data Per Wilayah (Dusun)', $html);
+        $this->assertStringContainsString('Grafik Penduduk', $html);
+    }
+
+    public function test_sakip_years_fall_back_when_empty_and_read_dynamically_from_database(): void
+    {
+        \App\Models\SakipReport::query()->delete();
+        Document::query()->delete();
+
+        $this->assertSame([2026, 2025, 2024, 2023], \App\Support\Nav::sakipYears());
+
+        \App\Models\SakipReport::create([
+            'year' => 2028,
+            'title' => 'Laporan Kinerja 2028',
+            'doc_type' => 'laporan_kinerja',
+            'target_value' => 100,
+        ]);
+
+        $this->assertContains(2028, \App\Support\Nav::sakipYears());
+        $this->get('/')->assertOk()->assertSee(route('public.sakip', ['year' => 2028]), false);
+        $this->get(route('public.sakip', ['year' => 2028]))->assertOk()->assertSee('SAKIP 2028');
+    }
+
+    public function test_statistik_sidebar_and_active_states_work_for_all_kinds(): void
+    {
+        foreach (StatisticsService::KINDS as $kind => $label) {
+            $response = $this->get(route('public.statistik', ['kind' => $kind]))->assertOk();
+            $response->assertSee($label);
+            $response->assertSee('Data Per Wilayah (Dusun)');
+            $response->assertSee('Grafik Penduduk');
+            $response->assertSee('aria-current="page"', false);
+        }
+
+        $this->get(route('public.sakip', ['year' => 2026]))
+            ->assertOk()
+            ->assertSee('SAKIP 2026')
+            ->assertSee('is-active', false);
     }
 
     public function test_public_statistics_never_expose_personal_data(): void

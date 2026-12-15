@@ -42,7 +42,13 @@
             <h2 class="sidebar-widget-title text-lg">Data Statistik</h2>
             <ul class="mt-3 space-y-1">
                 @foreach($kinds as $key => $label)
-                    <li><a href="{{ route('public.statistik', ['kind' => $key]) }}" class="block rounded-lg px-3 py-2 text-sm {{ $kind === $key ? 'bg-gov-700 text-white font-semibold' : 'hover:bg-gov-50 text-slate-600' }}">{{ $label }}</a></li>
+                    <li>
+                        <a href="{{ route('public.statistik', ['kind' => $key]) }}"
+                           class="block rounded-lg px-3 py-2 text-sm transition {{ $kind === $key ? 'bg-gov-700 text-white font-semibold' : 'hover:bg-gov-50 text-slate-600' }}"
+                           @if($kind === $key) aria-current="page" @endif>
+                            {{ $label }}
+                        </a>
+                    </li>
                 @endforeach
             </ul>
         </nav>

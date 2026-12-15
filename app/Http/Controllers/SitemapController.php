@@ -22,7 +22,10 @@ class SitemapController extends Controller
             [route('public.statistik', ['kind' => 'penduduk']), null, '0.6'],
         ]);
 
-        foreach (range(2019, 2027) as $year) {
+        $sakipYears = array_values(array_unique(array_merge(range(2019, 2027), \App\Support\Nav::sakipYears())));
+        sort($sakipYears);
+
+        foreach ($sakipYears as $year) {
             $urls->push([route('public.sakip', ['year' => $year]), null, '0.4']);
         }
 

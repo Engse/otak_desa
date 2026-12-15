@@ -5,7 +5,8 @@
     Tombol akun: tamu = Daftar + Masuk (modal: tab Warga / Perangkat Desa);
     warga login = menu Akun Saya; staff/Kades login = tombol Dashboard.
 --}}
-@props(['nav' => []])
+@props(['nav' => null])
+@php $nav = $nav ?? \App\Support\Nav::items(); @endphp
 
 <header class="site-header sticky top-0 z-40 bg-white/95 backdrop-blur">
     <div class="header-top">
@@ -65,31 +66,58 @@
 
     {{-- Bilah navigasi desktop --}}
     <div class="nav-bar hidden lg:block">
-        <nav aria-label="Navigasi utama" class="max-w-7xl mx-auto px-2">
-            <ul class="flex items-center justify-center flex-wrap">
+        <nav aria-label="Navigasi utama" class="max-w-7xl mx-auto px-2 xl:px-4">
+            <ul class="flex items-center justify-center flex-nowrap whitespace-nowrap gap-0 xl:gap-0.5">
                 @foreach($nav as $index => $item)
                     @php
                         $active = \App\Support\Nav::isActive($item);
                         $children = $item['children'] ?? [];
                         $alignRight = $index >= count($nav) - 3;
                     @endphp
-                    <li class="nav-item relative {{ $active ? 'is-active' : '' }}">
+                    <li class="nav-item relative shrink-0 {{ $active ? 'is-active' : '' }}">
                         @if($children)
-                            <button type="button" aria-haspopup="true">
-                                {{ $item['label'] }} <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+                            <button type="button" aria-haspopup="true" class="whitespace-nowrap">
+                                {{ $item['label'] }} <i data-lucide="chevron-down" class="w-3 h-3 opacity-70 shrink-0"></i>
                             </button>
                             <div class="dropdown absolute top-full z-50 {{ $alignRight ? 'right-0' : 'left-0' }}">
                                 <div class="dropdown-panel mt-1">
                                     @foreach($children as $child)
-                                        <a href="{{ \App\Support\Nav::url($child) }}" class="{{ \App\Support\Nav::isActive($child) ? 'is-active' : '' }}">
-                                            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-gov-400"></i>{{ $child['label'] }}
-                                        </a>
+                                        @if(!empty($child['children']))
+                                            <div class="mt-1.5 pt-2 border-t border-gov-100" x-data="{ open: true }">
+                                                <button type="button"
+                                                        @click="open = !open"
+                                                        :aria-expanded="open"
+                                                        class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition {{ \App\Support\Nav::isActive($child) ? 'text-gov-700 bg-gov-50/80' : 'text-gov-600 hover:bg-gov-50' }}">
+                                                    <span class="inline-flex items-center gap-1.5">
+                                                        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-gov-500"></i>
+                                                        {{ $child['label'] }}
+                                                    </span>
+                                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium normal-case tracking-normal text-slate-400">
+                                                        Tahun
+                                                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform" :class="open ? 'rotate-180' : ''"></i>
+                                                    </span>
+                                                </button>
+                                                <div x-show="open" x-transition class="dropdown-year-grid grid {{ count($child['children']) <= 4 ? 'grid-cols-4' : 'grid-cols-3' }} gap-1.5 px-2 pt-2 pb-1">
+                                                    @foreach($child['children'] as $sub)
+                                                        <a href="{{ \App\Support\Nav::url($sub) }}"
+                                                           class="{{ \App\Support\Nav::isActive($sub) ? 'is-active' : '' }}"
+                                                           aria-label="{{ $child['label'] }} {{ $sub['label'] }}">
+                                                            {{ $sub['label'] }}
+                                                        </a>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @else
+                                            <a href="{{ \App\Support\Nav::url($child) }}" class="{{ \App\Support\Nav::isActive($child) ? 'is-active' : '' }}">
+                                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-gov-400 shrink-0"></i>{{ $child['label'] }}
+                                            </a>
+                                        @endif
                                     @endforeach
                                 </div>
                             </div>
                         @else
-                            <a href="{{ \App\Support\Nav::url($item) }}" @if($active) aria-current="page" @endif>
-                                @if(!empty($item['icon']))<i data-lucide="{{ $item['icon'] }}" class="w-4 h-4"></i>@endif{{ $item['label'] }}
+                            <a href="{{ \App\Support\Nav::url($item) }}" class="whitespace-nowrap" @if($active) aria-current="page" @endif>
+                                @if(!empty($item['icon']))<i data-lucide="{{ $item['icon'] }}" class="w-3.5 h-3.5 shrink-0"></i>@endif{{ $item['label'] }}
                             </a>
                         @endif
                     </li>
@@ -102,21 +130,43 @@
     <div x-show="mobileOpen" x-cloak x-transition class="lg:hidden bg-gov-900 text-white max-h-[75vh] overflow-y-auto">
         <div class="px-4 py-3 space-y-1">
             @foreach($nav as $item)
-                @php $children = $item['children'] ?? []; @endphp
+                @php
+                    $children = $item['children'] ?? [];
+                    $itemActive = \App\Support\Nav::isActive($item);
+                @endphp
                 @if($children)
-                    <div x-data="{ open: {{ \App\Support\Nav::isActive($item) ? 'true' : 'false' }} }" class="rounded-xl">
-                        <button type="button" @click="open = !open" class="w-full flex items-center justify-between px-3 py-3 text-sm font-semibold tracking-wide" :aria-expanded="open">
+                    <div x-data="{ open: {{ $itemActive ? 'true' : 'false' }} }" class="rounded-xl">
+                        <button type="button" @click="open = !open" class="w-full flex items-center justify-between px-3 py-3 text-sm font-semibold tracking-wide {{ $itemActive ? 'text-accent-400' : '' }}" :aria-expanded="open">
                             {{ $item['label'] }}
                             <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" :class="open ? 'rotate-180' : ''"></i>
                         </button>
-                        <div x-show="open" x-cloak class="pl-3 pb-2 border-l border-white/10 ml-3">
+                        <div x-show="open" x-cloak class="pl-3 pb-2 border-l border-white/10 ml-3 space-y-0.5">
                             @foreach($children as $child)
-                                <a href="{{ \App\Support\Nav::url($child) }}" class="block px-3 py-2 text-sm text-gov-200 hover:text-white">{{ $child['label'] }}</a>
+                                @if(!empty($child['children']))
+                                    @php $childActive = \App\Support\Nav::isActive($child); @endphp
+                                    <div x-data="{ subOpen: {{ $childActive ? 'true' : 'false' }} }" class="pt-1">
+                                        <button type="button" @click="subOpen = !subOpen" class="w-full flex items-center justify-between px-3 py-2 text-sm font-semibold {{ $childActive ? 'text-accent-400' : 'text-gov-100 hover:text-white' }}" :aria-expanded="subOpen">
+                                            <span>{{ $child['label'] }}</span>
+                                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform" :class="subOpen ? 'rotate-180' : ''"></i>
+                                        </button>
+                                        <div x-show="subOpen" x-cloak class="grid {{ count($child['children']) <= 4 ? 'grid-cols-4' : 'grid-cols-3' }} gap-1.5 px-3 py-2">
+                                            @foreach($child['children'] as $sub)
+                                                <a href="{{ \App\Support\Nav::url($sub) }}"
+                                                   class="text-center rounded-lg px-2 py-1.5 text-xs font-semibold transition {{ \App\Support\Nav::isActive($sub) ? 'bg-accent-500 text-gov-900' : 'bg-white/10 text-gov-100 hover:bg-white/20 hover:text-white' }}"
+                                                   aria-label="{{ $child['label'] }} {{ $sub['label'] }}">
+                                                    {{ $sub['label'] }}
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @else
+                                    <a href="{{ \App\Support\Nav::url($child) }}" class="block px-3 py-2 rounded-lg text-sm {{ \App\Support\Nav::isActive($child) ? 'bg-white/10 text-white font-semibold' : 'text-gov-200 hover:text-white' }}">{{ $child['label'] }}</a>
+                                @endif
                             @endforeach
                         </div>
                     </div>
                 @else
-                    <a href="{{ \App\Support\Nav::url($item) }}" class="block px-3 py-3 text-sm font-semibold tracking-wide">{{ $item['label'] }}</a>
+                    <a href="{{ \App\Support\Nav::url($item) }}" class="block px-3 py-3 rounded-lg text-sm font-semibold tracking-wide {{ $itemActive ? 'text-accent-400' : '' }}" @if($itemActive) aria-current="page" @endif>{{ $item['label'] }}</a>
                 @endif
             @endforeach
             <div class="grid grid-cols-2 gap-2 pt-3">

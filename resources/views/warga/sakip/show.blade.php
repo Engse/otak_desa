@@ -1,4 +1,4 @@
-@extends('layouts.warga', ['title' => 'SAKIP '.$year, 'breadcrumbs' => [['SAKIP / Monitoring', null]], 'seo' => ['title' => 'SAKIP '.$year.' — Kinerja & Anggaran Desa', 'description' => 'Program, target, realisasi, anggaran, progres pembangunan, dan laporan kinerja Desa Penambangan tahun '.$year.'.']])
+@extends('layouts.warga', ['title' => 'SAKIP '.$year, 'breadcrumbs' => [['Dokumen', route('public.knowledge.index')]], 'seo' => ['title' => 'SAKIP '.$year.' — Kinerja & Anggaran Desa', 'description' => 'Program, target, realisasi, anggaran, progres pembangunan, dan laporan kinerja Desa Penambangan tahun '.$year.'.']])
 
 @section('content')
 @php

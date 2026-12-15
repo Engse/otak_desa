@@ -6,13 +6,24 @@ use App\Models\ApbdesItem;
 use App\Models\Document;
 use App\Models\SakipReport;
 use App\Models\VillageProgram;
+use App\Support\Nav;
 
-/** SAKIP / Monitoring per tahun (2019-2027): program, target, realisasi, anggaran, progres, laporan kinerja. */
+/** SAKIP / Monitoring per tahun: program, target, realisasi, anggaran, progres, laporan kinerja. */
 class SakipController extends Controller
 {
+    public function latest()
+    {
+        $years = Nav::sakipYears();
+
+        return redirect()->route('public.sakip', ['year' => $years[0] ?? 2026]);
+    }
+
     public function show(int $year)
     {
-        abort_unless($year >= 2019 && $year <= 2027, 404);
+        $allowedYears = array_values(array_unique(array_merge(range(2019, 2027), Nav::sakipYears())));
+        sort($allowedYears);
+
+        abort_unless(in_array($year, $allowedYears, true), 404);
 
         $programs = VillageProgram::with('developmentProgresses')
             ->where('start_date', '<=', $year.'-12-31')
@@ -21,7 +32,7 @@ class SakipController extends Controller
 
         return view('warga.sakip.show', [
             'year' => $year,
-            'years' => range(2019, 2027),
+            'years' => $allowedYears,
             'reports' => SakipReport::where('year', $year)->with('document')->orderBy('doc_type')->get(),
             'programs' => $programs,
             'apbdes' => ApbdesItem::where('year', $year)->orderBy('component')->orderBy('category')->get()->groupBy('component'),

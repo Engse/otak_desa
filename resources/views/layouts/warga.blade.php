@@ -17,7 +17,7 @@
     $ogImage = $seo['image'] ?? null;
     $showBand = $band ?? true;
     $crumbs = $breadcrumbs ?? [];
-    $nav = config('portal_nav');
+    $nav = \App\Support\Nav::items();
 @endphp
 <!DOCTYPE html>
 <html lang="id">

@@ -66,12 +66,14 @@ return [
     ]],
 
     ['label' => 'DATA STATISTIK', 'children' => [
-        $stat('Data Penduduk', 'penduduk'),
+        $stat('Statistik Penduduk', 'penduduk'),
         $stat('Data Pendidikan', 'pendidikan'),
         $stat('Data Pekerjaan', 'pekerjaan'),
-        $stat('Data Umur', 'umur'),
-        $stat('Data Gender', 'gender'),
+        $stat('Data Kelompok Umur', 'umur'),
+        $stat('Data Jenis Kelamin', 'gender'),
+        $stat('Data Per Wilayah (Dusun)', 'wilayah'),
         $stat('Data Per RT/RW', 'rt-rw'),
+        $stat('Grafik Penduduk', 'grafik'),
         $stat('Statistik Pelayanan', 'pelayanan'),
         $stat('Statistik Pengaduan', 'pengaduan'),
         $stat('Statistik Pembangunan', 'pembangunan'),
@@ -86,6 +88,10 @@ return [
         $docs('SOP', 'sop'),
         $docs('Laporan', 'laporan'),
         $docs('Dokumen Publik'),
+        ['label' => 'SAKIP', 'sakip_years' => true, 'children' => array_map(
+            fn (int $year) => ['label' => (string) $year, 'route' => 'public.sakip', 'params' => ['year' => $year]],
+            [2026, 2025, 2024, 2023]
+        )],
     ]],
 
     ['label' => 'ZONA INTEGRITAS', 'children' => [
@@ -95,18 +101,6 @@ return [
         $page('Whistle Blowing System', 'zona-integritas', 'whistle-blowing-system'),
         $page('Penyalahgunaan Wewenang', 'zona-integritas', 'penyalahgunaan-wewenang'),
     ]],
-
-    ['label' => 'DATA PENDUDUK', 'children' => [
-        $stat('Statistik Penduduk', 'penduduk'),
-        $stat('Data Per Wilayah', 'wilayah'),
-        $stat('Data Per RT/RW', 'rt-rw'),
-        $stat('Grafik Penduduk', 'grafik'),
-    ]],
-
-    ['label' => 'SAKIP', 'children' => array_map(
-        fn ($year) => ['label' => (string) $year, 'route' => 'public.sakip', 'params' => ['year' => $year]],
-        range(2019, 2027)
-    )],
 
     ['label' => 'BERITA', 'children' => [
         $news('Semua Berita'),

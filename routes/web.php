@@ -122,6 +122,7 @@ Route::get('/statistik/{kind?}', [StatistikController::class, 'show'])->where('k
 Route::redirect('/data-penduduk', '/statistik/penduduk')->name('public.penduduk');
 Route::get('/agenda', [AgendaController::class, 'index'])->name('public.agenda');
 Route::get('/galeri', [GalleryController::class, 'index'])->name('public.galeri');
+Route::get('/sakip', [SakipController::class, 'latest'])->name('public.sakip.index');
 Route::get('/sakip/{year}', [SakipController::class, 'show'])->whereNumber('year')->name('public.sakip');
 Route::get('/cari', [SearchController::class, 'index'])->name('public.search');
 
