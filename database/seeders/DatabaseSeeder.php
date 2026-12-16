@@ -39,5 +39,7 @@ class DatabaseSeeder extends Seeder
             NewsSeeder::class,
             DemoDataSeeder::class,
         ]);
+
+        $this->call(SmartVillageSeeder::class);
     }
 }

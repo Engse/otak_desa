@@ -53,6 +53,11 @@ use App\Models\VillageHistory;
 use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SmartVillagePublicController;
+use App\Http\Controllers\Staff\AgricultureController;
+use App\Http\Controllers\Staff\CommodityPriceController;
+use App\Http\Controllers\Staff\HarvestPredictionController;
+use App\Http\Controllers\Staff\WasteEnvironmentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -68,15 +73,15 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicPortalController::class, 'index'])->name('public.home');
 
 Route::prefix('profil')->name('public.profil.')->group(function () {
-    Route::get('/sejarah', fn () => view('warga.profil.sejarah', [
+    Route::get('/sejarah', fn() => view('warga.profil.sejarah', [
         'histories' => VillageHistory::orderByDesc('year')->orderBy('order_number')->get(),
     ]))->name('sejarah');
 
-    Route::get('/visi-misi', fn () => view('warga.profil.visi-misi', [
+    Route::get('/visi-misi', fn() => view('warga.profil.visi-misi', [
         'profile' => VillageProfile::current(),
     ]))->name('visi-misi');
 
-    Route::get('/struktur', fn () => view('warga.profil.struktur', [
+    Route::get('/struktur', fn() => view('warga.profil.struktur', [
         'profile' => VillageProfile::current(),
         'officials' => VillageOfficial::active()->get(),
     ]))->name('struktur');
@@ -98,12 +103,12 @@ Route::prefix('dokumen')->name('public.knowledge.')->group(function () {
 });
 
 Route::prefix('layanan')->name('public.layanan.')->group(function () {
-    Route::get('/', fn () => view('warga.layanan.index', [
+    Route::get('/', fn() => view('warga.layanan.index', [
         'letterTypes' => LetterType::where('is_active', true)->orderBy('name')->get(),
     ]))->name('index');
 
     // 'warga.required' hanya berlaku bila WARGA_REQUIRE_LOGIN_FOR_LETTERS=true (default false: tanpa login tetap bisa).
-    Route::get('/ajukan', fn () => view('warga.layanan.ajukan', [
+    Route::get('/ajukan', fn() => view('warga.layanan.ajukan', [
         'letterTypes' => LetterType::where('is_active', true)->orderBy('name')->get(),
         'selectedType' => request('jenis') ? LetterType::where('code', request('jenis'))->first() : null,
     ]))->name('ajukan')->middleware('warga.required');
@@ -128,7 +133,7 @@ Route::get('/cari', [SearchController::class, 'index'])->name('public.search');
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
-Route::get('/ai-desa', fn () => view('warga.ai-desa.chat'))->name('public.ai-desa.chat');
+Route::get('/ai-desa', fn() => view('warga.ai-desa.chat'))->name('public.ai-desa.chat');
 Route::post('/api/ai-chat', [PublicPortalController::class, 'aiAssist'])->name('public.ai.chat')->middleware('throttle:20,1');
 Route::get('/api/ai-suggestions', [PublicPortalController::class, 'aiSuggestions'])->name('public.ai.suggestions')->middleware('throttle:30,1');
 Route::get('/api/ai-chat/history', [PublicPortalController::class, 'aiHistory'])->name('public.ai.history');
@@ -164,6 +169,12 @@ Route::prefix('akun')->name('warga.')->middleware('warga.auth')->group(function 
     Route::put('/password', [WargaAccountController::class, 'updatePassword'])->middleware('throttle:5,10')->name('password.update');
     Route::post('/verifikasi-ulang', [WargaVerificationController::class, 'resend'])->middleware('throttle:3,10')->name('verification.send');
 });
+
+// Portal Smart Village: Pertanian, Harga Komoditas & Lingkungan
+Route::get('/pertanian', [SmartVillagePublicController::class, 'agriculture'])->name('warga.pertanian');
+Route::get('/harga-komoditas', [SmartVillagePublicController::class, 'commodities'])->name('warga.komoditas');
+Route::get('/lingkungan-sampah', [SmartVillagePublicController::class, 'environment'])->name('warga.lingkungan');
+Route::post('/lingkungan-sampah/lapor', [SmartVillagePublicController::class, 'storeEnvironmentReport'])->name('warga.lingkungan.lapor');
 
 // ================= AUTENTIKASI STAFF & KADES =================
 
@@ -379,6 +390,41 @@ Route::prefix('staff')->name('staff.')->middleware('staff.auth')->group(function
         Route::get('/profil-publik', [ProfileController::class, 'edit'])->name('profil.edit');
         Route::put('/profil-publik', [ProfileController::class, 'update'])->name('profil.update');
     });
+
+    // 1. Pertanian & Prediksi Panen
+    Route::middleware('permission:agriculture.view')->prefix('pertanian')->name('pertanian.')->group(function () {
+        Route::get('/', [AgricultureController::class, 'index'])->name('index');
+        Route::get('/lahan/{land}', [AgricultureController::class, 'show'])->name('show');
+        Route::get('/prediksi-panen', [HarvestPredictionController::class, 'index'])->name('prediksi');
+
+        Route::middleware('permission:agriculture.manage')->group(function () {
+            Route::post('/lahan', [AgricultureController::class, 'storeLand'])->name('lahan.store');
+            Route::patch('/lahan/{land}/status', [AgricultureController::class, 'updateStatus'])->name('lahan.status');
+            Route::post('/lahan/{land}/log', [AgricultureController::class, 'storeLog'])->name('lahan.log.store');
+            Route::post('/poktan', [AgricultureController::class, 'storeFarmerGroup'])->name('poktan.store');
+            Route::post('/realisasi-panen', [HarvestPredictionController::class, 'storeRecord'])->name('panen.store');
+        });
+    });
+
+    // 2. Harga Komoditas Pasar Desa
+    Route::middleware('permission:commodity.manage')->prefix('komoditas')->name('komoditas.')->group(function () {
+        Route::get('/', [CommodityPriceController::class, 'index'])->name('index');
+        Route::post('/', [CommodityPriceController::class, 'store'])->name('store');
+        Route::patch('/{commodity}/harga', [CommodityPriceController::class, 'updatePrice'])->name('harga.update');
+    });
+
+    // 3. Pengelolaan Sampah & Lingkungan
+    Route::middleware('permission:environment.view')->prefix('lingkungan')->name('lingkungan.')->group(function () {
+        Route::get('/', [WasteEnvironmentController::class, 'index'])->name('index');
+        Route::get('/nasabah/{account}', [WasteEnvironmentController::class, 'showAccount'])->name('nasabah.show');
+
+        Route::middleware('permission:environment.manage')->group(function () {
+            Route::post('/nasabah', [WasteEnvironmentController::class, 'storeAccount'])->name('nasabah.store');
+            Route::post('/setoran', [WasteEnvironmentController::class, 'storeDeposit'])->name('setoran.store');
+            Route::post('/jadwal', [WasteEnvironmentController::class, 'storeSchedule'])->name('jadwal.store');
+            Route::patch('/laporan/{report}/status', [WasteEnvironmentController::class, 'updateReportStatus'])->name('laporan.status');
+        });
+    });
 });
 
 // ================= AREA KADES (khusus Kepala Desa) =================
@@ -389,9 +435,9 @@ Route::prefix('kades')->name('kades.')->middleware(['staff.auth', 'role:kades'])
 
 // Fallback route untuk melayani file publik storage di Windows/OneDrive bila symlink tidak didukung OS
 Route::get('/storage/{path}', function (string $path) {
-    $filePath = public_path('storage/'.$path);
+    $filePath = public_path('storage/' . $path);
     if (! file_exists($filePath)) {
-        $filePath = storage_path('app/public/'.$path);
+        $filePath = storage_path('app/public/' . $path);
     }
     abort_unless(file_exists($filePath), 404);
 
