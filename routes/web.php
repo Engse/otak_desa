@@ -26,6 +26,10 @@ use App\Http\Controllers\Staff\DataQualityController;
 use App\Http\Controllers\Staff\DatabaseDesaController;
 use App\Http\Controllers\Staff\FamilyController;
 use App\Http\Controllers\Staff\GlobalSearchController;
+use App\Http\Controllers\Staff\Kesehatan\ChildGrowthRecordController;
+use App\Http\Controllers\Staff\Kesehatan\ElderlyHealthRecordController;
+use App\Http\Controllers\Staff\Kesehatan\MedicalRecordController;
+use App\Http\Controllers\Staff\Kesehatan\PosyanduServiceController;
 use App\Http\Controllers\Staff\ResidentClassificationController;
 use App\Http\Controllers\Staff\ResidentController;
 use App\Http\Controllers\Staff\ResidentImportController;
@@ -268,6 +272,37 @@ Route::prefix('staff')->name('staff.')->middleware('staff.auth')->group(function
             Route::get('/pratinjau', [ResidentImportController::class, 'preview'])->name('preview');
             Route::post('/simpan', [ResidentImportController::class, 'commit'])->middleware('throttle:10,1')->name('commit');
             Route::delete('/batal', [ResidentImportController::class, 'cancel'])->name('cancel');
+        });
+    });
+
+    // --- Kesehatan Desa (Posyandu, Tumbuh Kembang Anak/Stunting, Lansia, Rekam Medis) ---
+    Route::prefix('kesehatan')->name('kesehatan.')->group(function () {
+        Route::prefix('posyandu')->name('posyandu.')->group(function () {
+            Route::get('/', [PosyanduServiceController::class, 'index'])->middleware('permission:resident.view')->name('index');
+            Route::post('/', [PosyanduServiceController::class, 'store'])->middleware('permission:resident.create')->name('store');
+            Route::put('/{posyanduService}', [PosyanduServiceController::class, 'update'])->middleware('permission:resident.edit')->name('update');
+            Route::delete('/{posyanduService}', [PosyanduServiceController::class, 'destroy'])->middleware('permission:resident.delete')->name('destroy');
+        });
+
+        Route::prefix('tumbuh-kembang')->name('tumbuh-kembang.')->group(function () {
+            Route::get('/', [ChildGrowthRecordController::class, 'index'])->middleware('permission:resident.view')->name('index');
+            Route::post('/', [ChildGrowthRecordController::class, 'store'])->middleware('permission:resident.create')->name('store');
+            Route::put('/{childGrowthRecord}', [ChildGrowthRecordController::class, 'update'])->middleware('permission:resident.edit')->name('update');
+            Route::delete('/{childGrowthRecord}', [ChildGrowthRecordController::class, 'destroy'])->middleware('permission:resident.delete')->name('destroy');
+        });
+
+        Route::prefix('lansia')->name('lansia.')->group(function () {
+            Route::get('/', [ElderlyHealthRecordController::class, 'index'])->middleware('permission:resident.view')->name('index');
+            Route::post('/', [ElderlyHealthRecordController::class, 'store'])->middleware('permission:resident.create')->name('store');
+            Route::put('/{elderlyHealthRecord}', [ElderlyHealthRecordController::class, 'update'])->middleware('permission:resident.edit')->name('update');
+            Route::delete('/{elderlyHealthRecord}', [ElderlyHealthRecordController::class, 'destroy'])->middleware('permission:resident.delete')->name('destroy');
+        });
+
+        Route::prefix('rekam-medis')->name('rekam-medis.')->group(function () {
+            Route::get('/', [MedicalRecordController::class, 'index'])->middleware('permission:resident.view')->name('index');
+            Route::post('/', [MedicalRecordController::class, 'store'])->middleware('permission:resident.create')->name('store');
+            Route::put('/{medicalRecord}', [MedicalRecordController::class, 'update'])->middleware('permission:resident.edit')->name('update');
+            Route::delete('/{medicalRecord}', [MedicalRecordController::class, 'destroy'])->middleware('permission:resident.delete')->name('destroy');
         });
     });
 

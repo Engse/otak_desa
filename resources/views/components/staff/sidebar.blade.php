@@ -72,6 +72,13 @@
                     <x-staff.nav-link :href="route('staff.database.import.form')" sub :active="request()->routeIs('staff.database.import.*')">Import Data</x-staff.nav-link>
                 @endif
             </x-staff.nav-group>
+
+            <x-staff.nav-group icon="heart-pulse" label="Kesehatan Desa" :active="request()->routeIs('staff.kesehatan.*')">
+                <x-staff.nav-link :href="route('staff.kesehatan.posyandu.index')" sub :active="request()->routeIs('staff.kesehatan.posyandu.*')">Pelayanan Posyandu</x-staff.nav-link>
+                <x-staff.nav-link :href="route('staff.kesehatan.tumbuh-kembang.index')" sub :active="request()->routeIs('staff.kesehatan.tumbuh-kembang.*')">Tumbuh Kembang Anak</x-staff.nav-link>
+                <x-staff.nav-link :href="route('staff.kesehatan.lansia.index')" sub :active="request()->routeIs('staff.kesehatan.lansia.*')">Kesehatan Lansia</x-staff.nav-link>
+                <x-staff.nav-link :href="route('staff.kesehatan.rekam-medis.index')" sub :active="request()->routeIs('staff.kesehatan.rekam-medis.*')">Rekam Medis Dasar</x-staff.nav-link>
+            </x-staff.nav-group>
         @endif
 
         @if($can('news.create', 'news.edit', 'news.publish', 'news.review'))

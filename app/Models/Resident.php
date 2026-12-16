@@ -7,6 +7,7 @@ use App\Support\ResidentOptions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Resident extends Model
 {
@@ -34,6 +35,21 @@ class Resident extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function childGrowthRecords(): HasMany
+    {
+        return $this->hasMany(ChildGrowthRecord::class);
+    }
+
+    public function elderlyHealthRecords(): HasMany
+    {
+        return $this->hasMany(ElderlyHealthRecord::class);
+    }
+
+    public function medicalRecords(): HasMany
+    {
+        return $this->hasMany(MedicalRecord::class);
     }
 
     public function scopeActive($query)
