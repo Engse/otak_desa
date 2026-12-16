@@ -71,7 +71,7 @@ interface AiProviderInterface
      * Method ini digunakan oleh ChatService untuk chatbot AI Desa.
      *
      * @param  string  $question  Pertanyaan user saat ini
-     * @param  array{role:string,ragContext:string,dbContext:string,conversationHistory:array<int,array{role:string,content:string}>}  $context
+     * @param  array{role?:string,ragContext?:string,dbContext?:string,conversationHistory?:array<int,array{role:string,content:string}>,hasContext?:bool,sourceType?:string,systemPrompt?:string}  $context
      * @return string  Jawaban LLM
      */
     public function chatWithContext(string $question, array $context): string;

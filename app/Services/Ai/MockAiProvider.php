@@ -318,6 +318,14 @@ class MockAiProvider implements AiProviderInterface
      */
     public function chatWithContext(string $question, array $context): string
     {
+        if (config('ai.domain_guardrail.enabled', true) && DomainGuardrail::isOutOfDomain($question)) {
+            return DomainGuardrail::refusalMessage();
+        }
+
+        if (DomainGuardrail::isGreeting($question)) {
+            return DomainGuardrail::greetingReply($question);
+        }
+
         $ragContext = $context['ragContext'] ?? '';
         $dbContext = $context['dbContext'] ?? '';
 

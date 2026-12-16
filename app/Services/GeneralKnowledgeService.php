@@ -10,6 +10,7 @@ use App\Models\VillageEvent;
 use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
 use App\Models\VillageProgram;
+use App\Services\Ai\DomainGuardrail;
 use App\Services\StatisticsService;
 use App\Support\QuestionFocus;
 use Illuminate\Support\Carbon;
@@ -58,8 +59,12 @@ class GeneralKnowledgeService
         ],
         'agenda'          => ['agenda', 'kegiatan', 'acara', 'jadwal', 'event', 'program kegiatan'],
 
-        // Dokumen
+        // Dokumen, PPID, SAKIP, Zona Integritas & Wilayah
         'dokumen'         => ['dokumen', 'file', 'berkas', 'unduh', 'download', 'arsip desa', 'publikasi'],
+        'ppid'            => ['ppid', 'informasi publik', 'pejabat pengelola informasi', 'permohonan informasi', 'keberatan informasi', 'informasi berkala', 'informasi serta merta', 'informasi setiap saat', 'informasi dikecualikan'],
+        'sakip'           => ['sakip', 'laporan kinerja', 'perjanjian kinerja', 'akuntabilitas kinerja'],
+        'zona_integritas' => ['zona integritas', 'anti korupsi', 'anti gratifikasi', 'benturan kepentingan', 'whistle blowing', 'whistleblowing', 'wbs', 'penyalahgunaan wewenang'],
+        'wilayah'         => ['dusun', 'wilayah desa', 'pembagian wilayah', 'per wilayah', 'rt rw'],
 
         // Program & Pembangunan
         'program'         => ['program', 'pembangunan', 'proyek', 'infrastruktur', 'kegiatan desa', 'rencana desa'],
@@ -97,6 +102,18 @@ class GeneralKnowledgeService
      */
     public function answer(string $question, array $history = []): ?array
     {
+        if (config('ai.domain_guardrail.enabled', true) && DomainGuardrail::isOutOfDomain($question)) {
+            return null;
+        }
+
+        if (DomainGuardrail::isGreeting($question)) {
+            return [
+                'reply'   => DomainGuardrail::greetingReply($question),
+                'sources' => [],
+                'found'   => true,
+            ];
+        }
+
         $q = mb_strtolower(trim($question));
 
         // Deteksi topik dengan bobot
@@ -130,6 +147,10 @@ class GeneralKnowledgeService
             'agenda_spesifik'=> $this->answerAgendaSpesifik($q),
             'agenda'         => $this->answerAgenda($q),
             'dokumen'        => $this->answerDokumen(),
+            'ppid'           => $this->answerPpid(),
+            'sakip'          => $this->answerSakip(),
+            'zona_integritas'=> $this->answerZonaIntegritas(),
+            'wilayah'        => $this->answerWilayah(),
             'program'        => $this->answerProgram(),
             'statistik'      => $this->answerStatistik(),
             'website'        => $this->answerWebsite(),
@@ -203,8 +224,12 @@ class GeneralKnowledgeService
             'agenda_spesifik'=> ['senam', 'posyandu', 'gotong royong', 'kerja bakti', 'musyawarah', 'rapat desa', 'penyuluhan', 'pelatihan', 'pengajian', 'vaksin', 'imunisasi'],
             // Agenda
             'agenda'         => ['kegiatan', 'acara', 'agenda', 'jadwal', 'event'],
-            // Dokumen
+            // Dokumen, PPID, SAKIP, Zona Integritas & Wilayah
             'dokumen'        => ['dokumen', 'unduh', 'download', 'berkas', 'file', 'apbdes', 'rkpdes'],
+            'ppid'           => ['ppid', 'informasi publik', 'permohonan informasi', 'keberatan informasi'],
+            'sakip'          => ['sakip', 'laporan kinerja', 'perjanjian kinerja', 'akuntabilitas kinerja'],
+            'zona_integritas'=> ['zona integritas', 'anti korupsi', 'anti gratifikasi', 'whistle blowing', 'whistleblowing', 'wbs'],
+            'wilayah'        => ['dusun', 'wilayah desa', 'pembagian wilayah'],
             // Program
             'program'        => ['program', 'pembangunan', 'proyek', 'infrastruktur', 'progres'],
             // Website
@@ -627,6 +652,47 @@ class GeneralKnowledgeService
         ];
     }
 
+    private function answerPpid(): array
+    {
+        return [
+            'reply'   => "**PPID (Pejabat Pengelola Informasi dan Dokumentasi) Desa Penambangan:**\n\n"
+                ."PPID menyediakan akses informasi publik desa meliputi Informasi Berkala, Informasi Serta Merta, Informasi Setiap Saat, serta layanan Permohonan Informasi dan Keberatan Informasi.\n\n"
+                ."Kunjungi menu **PPID** di navigasi atas atau ajukan permohonan informasi melalui kanal resmi portal ini.",
+            'sources' => [['title' => 'Profil PPID Desa', 'url' => route('public.page', ['section' => 'ppid', 'slug' => 'profil-ppid'])]],
+            'found'   => true,
+        ];
+    }
+
+    private function answerSakip(): array
+    {
+        return [
+            'reply'   => "**SAKIP (Sistem Akuntabilitas Kinerja Instansi Pemerintah) Desa Penambangan:**\n\n"
+                ."Laporan kinerja, perjanjian kinerja, realisasi APBDes, dan progres program pembangunan per tahun dapat diakses melalui menu **Dokumen → SAKIP** di portal ini.",
+            'sources' => [['title' => 'SAKIP Desa Penambangan', 'url' => route('public.sakip.index')]],
+            'found'   => true,
+        ];
+    }
+
+    private function answerZonaIntegritas(): array
+    {
+        return [
+            'reply'   => "**Zona Integritas Desa Penambangan:**\n\n"
+                ."Pemerintah Desa Penambangan berkomitmen mewujudkan tata kelola bersih melalui kebijakan Anti Korupsi, Anti Gratifikasi, Pengendalian Benturan Kepentingan, Pencegahan Penyalahgunaan Wewenang, serta layanan **Whistle Blowing System (WBS)**.",
+            'sources' => [['title' => 'Zona Integritas Desa', 'url' => route('public.page.section', ['section' => 'zona-integritas'])]],
+            'found'   => true,
+        ];
+    }
+
+    private function answerWilayah(): array
+    {
+        return [
+            'reply'   => "**Data Wilayah & Dusun Desa Penambangan:**\n\n"
+                ."Data agregat kependudukan per dusun serta sebaran per RT/RW dapat dilihat secara lengkap pada menu **Data Statistik → Data Per Wilayah (Dusun)** dan **Data Per RT/RW**.",
+            'sources' => [['title' => 'Data Per Wilayah (Dusun)', 'url' => route('public.statistik', ['kind' => 'wilayah'])]],
+            'found'   => true,
+        ];
+    }
+
     private function answerProgram(): array
     {
         $programs = VillageProgram::with('developmentProgresses')
@@ -738,7 +804,7 @@ class GeneralKnowledgeService
                 "• \"Bagaimana cara mengajukan pengaduan?\"\n".
                 "• \"Berapa anggaran APBDes tahun ini?\"\n\n".
                 "💡 **Tips:** Pertanyaan yang spesifik menghasilkan jawaban yang lebih akurat!\n\n".
-                "⚠️ AI ini hanya menjawab berdasarkan data dan dokumen resmi desa — tidak pernah mengarang informasi.",
+                "⚠️ AI ini dikhususkan untuk layanan & informasi **Desa Penambangan** serta hanya menjawab berdasarkan data dan dokumen resmi desa.",
             'sources' => [['title' => 'AI Desa Penambangan', 'url' => route('public.ai-desa.chat')]],
             'found'   => true,
         ];

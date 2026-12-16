@@ -6,25 +6,33 @@ use App\Contracts\AiProviderInterface;
 use App\Models\AiConversation;
 use App\Models\User;
 use App\Services\Ai\AiProviderException;
+use App\Services\Ai\DomainGuardrail;
 use Illuminate\Support\Facades\Log;
 
 /**
  * ChatService: Orkestrator AI Assistant Desa berbasis LLM.
  * Menggabungkan:
- * 1. RAG retrieval (dokumen desa berbasis hak akses pengguna)
- * 2. DatabaseQueryService (data aktual terstruktur: penduduk, APBDes, program, profil)
- * 3. ServiceAssistant (katalog permohonan surat & syarat layanan)
- * 4. Riwayat percakapan multi-turn (hingga 10 pesan terakhir)
- * 5. LLM API Provider (Ollama / Anthropic / OpenAI)
+ * 1. Domain Guardrail (menolak pertanyaan di luar konteks Desa Penambangan & prompt injection)
+ * 2. RAG retrieval (dokumen desa berbasis hak akses pengguna)
+ * 3. DatabaseQueryService (data aktual terstruktur: penduduk, APBDes, program, profil)
+ * 4. ServiceAssistant & GeneralKnowledgeService (layanan surat & informasi portal desa)
+ * 5. Riwayat percakapan multi-turn (hingga 10 pesan terakhir)
+ * 6. LLM API Provider (Ollama / Anthropic / OpenAI) dengan system prompt ketat
  */
 class ChatService
 {
+    public const REFUSAL_MESSAGE = DomainGuardrail::REFUSAL_MESSAGE;
+
+    private GeneralKnowledgeService $generalKnowledge;
+
     public function __construct(
         private AiProviderInterface $ai,
         private RagService $rag,
         private DatabaseQueryService $dbQuery,
         private ServiceAssistant $assistant,
+        ?GeneralKnowledgeService $generalKnowledge = null,
     ) {
+        $this->generalKnowledge = $generalKnowledge ?? app(GeneralKnowledgeService::class);
     }
 
     /**
@@ -39,6 +47,24 @@ class ChatService
     public function answer(string $question, AiConversation $conversation, string $role, ?User $user = null): array
     {
         $question = trim($question);
+
+        // 0. Pre-filter Domain Guardrail: langsung tolak permintaan di luar konteks desa
+        // atau manipulasi instruksi sebelum memanggil RAG/LLM agar hemat kuota token.
+        if (config('ai.domain_guardrail.enabled', true) && DomainGuardrail::isOutOfDomain($question)) {
+            Log::channel('ai')->info('domain_guardrail_blocked', [
+                'role' => $role,
+                'question' => mb_substr($question, 0, 200),
+            ]);
+
+            return [
+                'reply' => DomainGuardrail::refusalMessage(),
+                'sources' => [],
+                'found' => false,
+                'source_type' => 'guardrail',
+                'error' => false,
+                'error_message' => null,
+            ];
+        }
 
         // 1. Ambil riwayat percakapan (maksimal 10 pesan terakhir, sebelum pesan saat ini)
         $historyLimit = (int) config('ai.conversation_history_limit', 10);
@@ -108,6 +134,18 @@ class ChatService
             }
         }
 
+        // 4b. Jika belum ada kecocokan RAG/DB/layanan, cek informasi portal & profil desa
+        $generalInfo = null;
+        if ($hits->isEmpty() && empty($dbData['topics']) && ! $serviceInfo) {
+            $generalInfo = $this->generalKnowledge->answer($question, $conversationHistory);
+            if ($generalInfo && ! empty($generalInfo['reply'])) {
+                $dbContext .= ($dbContext ? "\n\n" : '')."INFORMASI PORTAL & PROFIL DESA:\n".$generalInfo['reply'];
+                if (! empty($generalInfo['sources'])) {
+                    $sources = array_merge($sources, $generalInfo['sources']);
+                }
+            }
+        }
+
         // 5. Tentukan tipe sumber dominan
         $sourceType = 'llm_general';
         $hasContext = false;
@@ -120,6 +158,9 @@ class ChatService
             $hasContext = true;
         } elseif ($serviceInfo) {
             $sourceType = 'service';
+            $hasContext = true;
+        } elseif ($generalInfo && ! empty($generalInfo['reply'])) {
+            $sourceType = 'database';
             $hasContext = true;
         }
 
@@ -162,6 +203,28 @@ class ChatService
                 ];
             }
 
+            if ($generalInfo && ! empty($generalInfo['reply'])) {
+                return [
+                    'reply' => $generalInfo['reply'],
+                    'sources' => $generalInfo['sources'] ?? [],
+                    'found' => true,
+                    'source_type' => 'database',
+                    'error' => false,
+                    'error_message' => null,
+                ];
+            }
+
+            if (DomainGuardrail::isGreeting($question)) {
+                return [
+                    'reply' => DomainGuardrail::greetingReply($question),
+                    'sources' => [],
+                    'found' => true,
+                    'source_type' => 'llm_general',
+                    'error' => false,
+                    'error_message' => null,
+                ];
+            }
+
             return [
                 'reply' => RagService::NOT_FOUND_MESSAGE,
                 'sources' => [],
@@ -172,20 +235,27 @@ class ChatService
             ];
         }
 
-        // 6. Mode Real LLM (Ollama / Anthropic / OpenAI): Panggil dengan konteks lengkap
+        // 6. Mode Real LLM (Ollama / Anthropic / OpenAI): Panggil dengan konteks & guardrail ketat
         try {
+            $systemPrompt = DomainGuardrail::buildSystemPrompt($role, $ragContext, $dbContext, $hasContext);
+
             $reply = $this->ai->chatWithContext($question, [
                 'role' => $role,
                 'ragContext' => $ragContext,
                 'dbContext' => $dbContext,
                 'conversationHistory' => $conversationHistory,
+                'hasContext' => $hasContext,
+                'sourceType' => $sourceType,
+                'systemPrompt' => $systemPrompt,
             ]);
 
+            $isRefusal = str_contains($reply, 'Asisten AI khusus untuk layanan informasi dan administrasi');
+
             return [
-                'reply' => $reply,
-                'sources' => $sources,
-                'found' => true,
-                'source_type' => $sourceType,
+                'reply' => $isRefusal ? DomainGuardrail::refusalMessage() : $reply,
+                'sources' => $isRefusal ? [] : $sources,
+                'found' => ! $isRefusal,
+                'source_type' => $isRefusal ? 'guardrail' : $sourceType,
                 'error' => false,
                 'error_message' => null,
             ];

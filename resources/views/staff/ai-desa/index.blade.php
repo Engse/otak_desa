@@ -34,7 +34,7 @@
                     </div>
                     <div class="rounded-2xl px-4 py-3 text-sm max-w-[85%]"
                          :class="msg.role === 'user' ? 'bg-blue-600 text-white rounded-tr-sm' : (msg.error ? 'bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-tl-sm' : 'bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-tl-sm')">
-                        <template x-if="msg.source_type && msg.role === 'assistant' && !msg.error">
+                        <template x-if="['rag', 'database', 'service', 'llm_general'].includes(msg.source_type) && msg.role === 'assistant' && !msg.error">
                             <div class="mb-1.5">
                                 <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
                                       :class="{
@@ -46,7 +46,7 @@
                                     <template x-if="msg.source_type === 'rag'"><span>📄 Dokumen Desa</span></template>
                                     <template x-if="msg.source_type === 'database'"><span>📊 Data Aktual Database</span></template>
                                     <template x-if="msg.source_type === 'service'"><span>🏛️ Layanan Surat</span></template>
-                                    <template x-if="msg.source_type === 'llm_general'"><span>🤖 Pengetahuan LLM</span></template>
+                                    <template x-if="msg.source_type === 'llm_general'"><span>🤖 AI Desa</span></template>
                                 </span>
                             </div>
                         </template>

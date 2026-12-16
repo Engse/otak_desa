@@ -40,6 +40,14 @@ return [
     // Chatbot: database query untuk data aktual
     'database_query_enabled' => (bool) env('AI_DATABASE_QUERY_ENABLED', true),
 
+    // Guardrail domain: kunci asisten AI hanya pada konteks Desa Penambangan
+    'domain_guardrail' => [
+        'enabled' => (bool) env('AI_DOMAIN_GUARDRAIL_ENABLED', true),
+        'refusal_message' => 'Maaf, saya adalah Asisten AI khusus untuk layanan informasi dan administrasi **Desa Penambangan**. '
+            .'Saya tidak dapat membantu permintaan di luar konteks desa (seperti mengerjakan tugas, pemrograman, atau topik umum lainnya). '
+            .'Silakan ajukan pertanyaan seputar profil desa, persyaratan surat, data kependudukan, atau dokumen publik Desa Penambangan.',
+    ],
+
     'rag' => [
         'top_k' => 5,
         'min_score' => 0.12,

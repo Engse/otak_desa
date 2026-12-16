@@ -24,7 +24,7 @@
             'Bagaimana tren pelayanan surat desa beberapa bulan terakhir?',
         ];
     } else {
-        $greeting = "Halo! Saya Asisten AI Desa Penambangan berbasis LLM. Tanyakan persyaratan surat, informasi profil desa, jumlah penduduk, program pembangunan, isi dokumen publik, maupun pertanyaan umum lainnya. Saya siap membantu!";
+        $greeting = "Halo! Saya Asisten AI Desa Penambangan berbasis LLM. Tanyakan persyaratan surat, informasi profil desa, jumlah penduduk, program pembangunan, PPID, SAKIP, Zona Integritas, maupun isi dokumen publik Desa Penambangan. Saya siap membantu!";
         $suggested = [
             'Apa syarat surat keterangan domisili?',
             'Berapa jumlah penduduk Desa Penambangan saat ini?',
@@ -171,7 +171,7 @@
                          :class="msg.role === 'user' ? 'bg-gradient-to-r from-gov-600 to-[#1d6fd6] text-white rounded-tr-sm font-medium' : (msg.error ? 'bg-red-950/70 border border-red-500/50 text-red-200 rounded-tl-sm' : 'bg-white/10 border border-white/10 text-slate-100 rounded-tl-sm')">
 
                         {{-- Badge tipe sumber --}}
-                        <template x-if="msg.source_type && msg.role === 'assistant' && !msg.error">
+                        <template x-if="['rag', 'database', 'service', 'llm_general'].includes(msg.source_type) && msg.role === 'assistant' && !msg.error">
                             <div class="mb-1.5">
                                 <span class="inline-flex items-center gap-1 text-[9px] font-semibold px-2 py-0.5 rounded-full border"
                                       :class="{

@@ -24,7 +24,7 @@
             'Bagaimana tren pelayanan surat desa beberapa bulan terakhir?',
         ];
     } else {
-        $greeting = "Halo! Saya Asisten AI Desa Penambangan berbasis LLM. Tanyakan persyaratan surat, informasi profil desa, jumlah penduduk, program pembangunan, isi dokumen publik, maupun pertanyaan umum lainnya. Saya siap membantu!";
+        $greeting = "Halo! Saya Asisten AI Desa Penambangan berbasis LLM. Tanyakan persyaratan surat, informasi profil desa, jumlah penduduk, program pembangunan, PPID, SAKIP, Zona Integritas, maupun isi dokumen publik Desa Penambangan. Saya siap membantu!";
         $suggested = [
             'Apa syarat surat keterangan domisili?',
             'Berapa jumlah penduduk Desa Penambangan saat ini?',
@@ -36,7 +36,7 @@
     }
 @endphp
 
-@extends('layouts.warga', ['title' => 'AI Desa', 'breadcrumbs' => [['Layanan', null]], 'seo' => ['title' => 'AI Desa — Asisten Cerdas Desa Penambangan', 'description' => 'Asisten AI Desa Penambangan berbasis LLM lokal, menjawab informasi pelayanan, dokumen publik, data aktual, dan pengetahuan umum.']])
+@extends('layouts.warga', ['title' => 'AI Desa', 'breadcrumbs' => [['Layanan', null]], 'seo' => ['title' => 'AI Desa — Asisten Cerdas Desa Penambangan', 'description' => 'Asisten AI resmi Desa Penambangan berbasis LLM, menjawab informasi profil desa, layanan surat, dokumen publik, statistik, PPID, SAKIP, dan Zona Integritas.']])
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12" x-data="publicAiChat()">
@@ -103,7 +103,7 @@
                              :class="msg.role === 'user' ? 'bg-gov-700 text-white rounded-tr-sm' : (msg.error ? 'bg-red-50 border border-red-200 text-red-800 rounded-tl-sm' : 'bg-white border border-gov-100 text-slate-700 rounded-tl-sm')">
                             
                             {{-- Badge Tipe Sumber --}}
-                            <template x-if="msg.source_type && msg.role === 'assistant' && !msg.error">
+                            <template x-if="['rag', 'database', 'service', 'llm_general'].includes(msg.source_type) && msg.role === 'assistant' && !msg.error">
                                 <div class="mb-2">
                                     <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
                                           :class="{
@@ -115,7 +115,7 @@
                                         <template x-if="msg.source_type === 'rag'"><span>📄 Dokumen Desa</span></template>
                                         <template x-if="msg.source_type === 'database'"><span>📊 Data Aktual Database</span></template>
                                         <template x-if="msg.source_type === 'service'"><span>🏛️ Katalog Layanan</span></template>
-                                        <template x-if="msg.source_type === 'llm_general'"><span>🤖 Pengetahuan Umum AI</span></template>
+                                        <template x-if="msg.source_type === 'llm_general'"><span>🤖 AI Desa</span></template>
                                     </span>
                                 </div>
                             </template>
@@ -184,7 +184,7 @@
             <div class="card p-5 text-xs text-slate-500 leading-relaxed space-y-2">
                 <p class="font-semibold text-gov-800 text-sm">Kemampuan AI Assistant</p>
                 <ul class="space-y-1.5 list-disc list-inside">
-                    <li><strong>Pengetahuan LLM:</strong> Menjawab pertanyaan umum secara cerdas.</li>
+                    <li><strong>Konteks Khusus Desa:</strong> Fokus pada layanan, profil, dan informasi resmi Desa Penambangan.</li>
                     <li><strong>RAG Dokumen:</strong> Merujuk pada dokumen publik desa disertai sumber resmi.</li>
                     <li><strong>Data Aktual:</strong> Mengambil angka kependudukan &amp; program langsung dari database.</li>
                     <li><strong>Multi-turn:</strong> Memahami riwayat percakapan lanjutan.</li>
