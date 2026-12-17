@@ -101,8 +101,7 @@
 
         @if ($can('news.create', 'news.edit', 'news.publish', 'news.review'))
             <x-staff.nav-group icon="newspaper" label="Berita & Media" :active="request()->routeIs('staff.berita.*') || request()->routeIs('staff.media.*')">
-                <x-staff.nav-link :href="route('staff.berita.index')" sub :active="request()->routeIs('staff.berita.index')" :badge="$reviewCount ?: null">Semua
-                    Berita</x-staff.nav-link>
+                <x-staff.nav-link :href="route('staff.berita.index')" sub :active="request()->routeIs('staff.berita.index')" :badge="$reviewCount ?: null">Semua Berita</x-staff.nav-link>
                 @if ($can('news.create'))
                     <x-staff.nav-link :href="route('staff.berita.create')" sub :active="request()->routeIs('staff.berita.create')">+ Buat Berita</x-staff.nav-link>
                 @endif

@@ -128,6 +128,7 @@ class SeededSiteTest extends TestCase
         $this->assertSame([
             'HOME', 'PROFIL', 'LAYANAN', 'PPID', 'INOVASI PUBLIK',
             'PENGADUAN PUBLIK', 'DATA STATISTIK', 'DOKUMEN', 'ZONA INTEGRITAS', 'BERITA',
+            'SMART VILLAGE',
         ], $topLabels);
 
         foreach ($topLabels as $menu) {

@@ -64,7 +64,7 @@
                     @if(session('success'))<x-ui.alert type="success">{{ session('success') }}</x-ui.alert>@endif
                     @if(session('error'))<x-ui.alert type="error">{{ session('error') }}</x-ui.alert>@endif
                     @if(session('info'))<x-ui.alert type="info">{{ session('info') }}</x-ui.alert>@endif
-                    @if($errors->any() && ! isset($hideErrorSummary))
+                    @if(isset($errors) && $errors->any() && ! isset($hideErrorSummary))
                         <x-ui.alert type="error">
                             <p class="font-semibold mb-1">Mohon periksa isian berikut:</p>
                             <ul class="list-disc pl-5 text-sm space-y-0.5">
