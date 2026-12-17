@@ -28,7 +28,7 @@
 
     @if(count($profile['quick']))
         <section class="panel p-5 mb-6" aria-labelledby="quick-title">
-            <h3 id="quick-title" class="font-display font-bold text-lg mb-3">Aksi cepat</h3>
+            <h3 id="quick-title" class="font-display font-semibold text-base mb-3">Aksi cepat</h3>
             <div class="flex flex-wrap gap-3">
                 @foreach($profile['quick'] as $action)
                     <a href="{{ $action['href'] }}" class="btn-s {{ $action['primary'] ? 'btn-s-primary' : 'btn-s-outline' }}">
@@ -42,7 +42,7 @@
     <div class="grid lg:grid-cols-3 gap-6">
         <section class="panel p-5 lg:col-span-2" aria-labelledby="tasks-title">
             <div class="flex items-center justify-between mb-3">
-                <h3 id="tasks-title" class="font-display font-bold text-lg flex items-center gap-2"><i data-lucide="list-checks" class="w-5 h-5 text-sky-600" aria-hidden="true"></i> Tugas saya</h3>
+                <h3 id="tasks-title" class="font-display font-semibold text-base flex items-center gap-2"><i data-lucide="list-checks" class="w-5 h-5 text-sky-600" aria-hidden="true"></i> Tugas saya</h3>
                 <a href="{{ route('staff.kantor.disposisi.index') }}" class="text-sm font-semibold text-sky-700 hover:underline">Semua disposisi</a>
             </div>
             @forelse($profile['tasks'] as $task)
@@ -65,7 +65,7 @@
         <div class="space-y-6">
             @if($u->hasPermission('document.view'))
                 <section class="panel p-5" aria-labelledby="alerts-title">
-                    <h3 id="alerts-title" class="font-display font-bold text-lg flex items-center gap-2 mb-3"><i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500" aria-hidden="true"></i> Peringatan dokumen</h3>
+                    <h3 id="alerts-title" class="font-display font-semibold text-base flex items-center gap-2 mb-3"><i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500" aria-hidden="true"></i> Peringatan dokumen</h3>
                     @forelse($activeAlerts as $alert)
                         <div class="py-2.5 border-b border-slate-100 dark:border-white/10 last:border-0">
                             <div class="flex items-center justify-between gap-2">
@@ -83,7 +83,7 @@
             @if($u->hasPermission('ai.use'))
                 <section class="panel p-5" aria-labelledby="ai-title">
                     <div class="flex items-center justify-between mb-3">
-                        <h3 id="ai-title" class="font-display font-bold text-lg flex items-center gap-2"><i data-lucide="activity" class="w-5 h-5 text-sky-600" aria-hidden="true"></i> Aktivitas AI Desa</h3>
+                        <h3 id="ai-title" class="font-display font-semibold text-base flex items-center gap-2"><i data-lucide="activity" class="w-5 h-5 text-sky-600" aria-hidden="true"></i> Aktivitas AI Desa</h3>
                         <a href="{{ route('staff.ai-desa.index') }}" class="text-sm font-semibold text-sky-700 hover:underline">Buka</a>
                     </div>
                     @forelse($recentAiMessages as $message)

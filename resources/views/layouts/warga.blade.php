@@ -47,7 +47,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -56,8 +56,9 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'sans-serif'],
-                        body: ['Inter', 'ui-sans-serif', 'sans-serif'],
+                        display: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        body: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                     },
                     colors: {
                         gov: {
@@ -68,7 +69,7 @@
                             800: 'rgb(var(--c-gov-800) / <alpha-value>)', 900: 'rgb(var(--c-gov-900) / <alpha-value>)',
                         },
                         gold: { 400: '#f6c85f', 500: '#f0b429', 600: '#c98f0a' },
-                        accent: { 400: '#4be0f5', 500: '#22d3ee', 600: '#0fb4cf' },
+                        accent: { 400: '#38bdf8', 500: '#0284c7', 600: '#0369a1' },
                     },
                 },
             },
@@ -104,18 +105,18 @@
 
     {{-- Widget aksesibilitas (kiri bawah) --}}
     <div class="a11y-fab" x-data="{ open: false }">
-        <div x-show="open" x-cloak x-transition class="glass rounded-2xl shadow-2xl p-3 mb-3 w-56" role="dialog" aria-label="Pengaturan aksesibilitas">
-            <p class="text-xs font-bold text-gov-800 mb-2 px-1">Aksesibilitas</p>
-            <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
-                <button type="button" onclick="desaA11y('bigger')" class="btn-outline rounded-xl px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">A+ Perbesar</button>
-                <button type="button" onclick="desaA11y('smaller')" class="btn-outline rounded-xl px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">A- Perkecil</button>
-                <button type="button" onclick="desaA11y('contrast')" class="col-span-2 rounded-xl px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">Kontras tinggi</button>
-                <button type="button" onclick="desaA11y('reset')" class="col-span-2 rounded-xl px-3 py-2 text-gov-600 hover:bg-gov-50">Atur ulang</button>
+        <div x-show="open" x-cloak x-transition class="glass rounded-xl shadow-lg p-3 mb-3 w-56" role="dialog" aria-label="Pengaturan aksesibilitas">
+            <p class="text-xs font-semibold text-gov-800 mb-2 px-1">Aksesibilitas</p>
+            <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+                <button type="button" onclick="desaA11y('bigger')" class="btn-outline rounded-lg px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">A+ Perbesar</button>
+                <button type="button" onclick="desaA11y('smaller')" class="btn-outline rounded-lg px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">A- Perkecil</button>
+                <button type="button" onclick="desaA11y('contrast')" class="col-span-2 rounded-lg px-3 py-2 border border-gov-100 bg-white hover:border-gov-500">Kontras tinggi</button>
+                <button type="button" onclick="desaA11y('reset')" class="col-span-2 rounded-lg px-3 py-2 text-gov-600 hover:bg-gov-50">Atur ulang</button>
             </div>
         </div>
         <button type="button" @click="open = !open" :aria-expanded="open" aria-label="Buka pengaturan aksesibilitas"
-                class="w-12 h-12 rounded-full bg-gov-800 text-white shadow-xl flex items-center justify-center hover:scale-105 transition ring-4 ring-white/70">
-            <i data-lucide="accessibility" class="w-6 h-6"></i>
+                class="w-11 h-11 rounded-full bg-gov-800 text-white shadow-md flex items-center justify-center hover:bg-gov-700 transition border border-white/20">
+            <i data-lucide="accessibility" class="w-5 h-5"></i>
         </button>
     </div>
 
@@ -126,11 +127,11 @@
 
     {{-- Modal masuk: tab "Warga" (akun warga) dan tab "Perangkat Desa" (staff/Kades, jalur terpisah) --}}
     <x-ui.modal show="loginOpen" title="Masuk" maxWidth="sm">
-        <div class="grid grid-cols-2 gap-1 rounded-2xl bg-gov-50 p-1 mb-5 text-sm font-semibold" role="tablist">
+        <div class="grid grid-cols-2 gap-1 rounded-lg bg-gov-50 p-1 mb-5 text-sm font-semibold" role="tablist">
             <button type="button" role="tab" @click="loginTab = 'warga'" :aria-selected="loginTab === 'warga'"
-                    :class="loginTab === 'warga' ? 'bg-white shadow text-gov-800' : 'text-slate-500'" class="rounded-xl py-2 transition">Warga</button>
+                    :class="loginTab === 'warga' ? 'bg-white shadow-sm text-gov-800' : 'text-slate-500'" class="rounded-lg py-2 transition">Warga</button>
             <button type="button" role="tab" @click="loginTab = 'staff'" :aria-selected="loginTab === 'staff'"
-                    :class="loginTab === 'staff' ? 'bg-white shadow text-gov-800' : 'text-slate-500'" class="rounded-xl py-2 transition">Perangkat Desa</button>
+                    :class="loginTab === 'staff' ? 'bg-white shadow-sm text-gov-800' : 'text-slate-500'" class="rounded-lg py-2 transition">Perangkat Desa</button>
         </div>
 
         {{-- Warga --}}

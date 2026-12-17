@@ -8,7 +8,7 @@
         'download' => 'bg-indigo-100 text-indigo-700', 'view' => 'bg-slate-100 text-slate-600', 'view_sensitive' => 'bg-orange-100 text-orange-700', 'ai_query' => 'bg-violet-100 text-violet-700', 'denied' => 'bg-rose-100 text-rose-700',
     ];
 @endphp
-<div class="mb-6"><h2 class="font-display text-2xl font-extrabold">Audit Log</h2><p class="text-sm text-slate-500">Jejak aktivitas penting: siapa, apa, di modul mana, dari IP mana, kapan. Tidak dapat diubah dari aplikasi.</p></div>
+<div class="mb-6"><h2 class="font-display text-2xl font-bold">Audit Log</h2><p class="text-sm text-slate-500">Jejak aktivitas penting: siapa, apa, di modul mana, dari IP mana, kapan. Tidak dapat diubah dari aplikasi.</p></div>
 
 <form method="GET" class="panel p-4 grid sm:grid-cols-4 gap-3 mb-5">
     <input name="q" value="{{ request('q') }}" placeholder="Cari pengguna / deskripsi / IP…" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-white/10 dark:bg-slate-900/50 px-4 py-2.5 text-sm outline-none focus:border-sky-500">

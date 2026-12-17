@@ -24,36 +24,33 @@
     class="sidebar-futur flex-shrink-0 transition-all duration-300 flex flex-col z-30 h-screen fixed inset-y-0 left-0 lg:sticky lg:top-0 shadow-2xl">
 
     <div class="sidebar-brand h-16 flex items-center gap-3 px-4 flex-shrink-0">
-        <span class="w-10 h-10 rounded-xl flex items-center justify-center text-white flex-shrink-0 shadow-lg"
-            style="background: linear-gradient(135deg, #1d6fd6, #22d3ee)">
+        <span class="w-10 h-10 rounded-lg flex items-center justify-center text-white flex-shrink-0 bg-sky-700">
             <i data-lucide="brain-circuit" class="w-5 h-5"></i>
         </span>
         <div x-show="sidebarOpen" x-cloak class="min-w-0">
-            <p class="font-display font-extrabold text-white tracking-wide leading-tight">OTAK DESA</p>
-            <p class="text-[10px] text-sky-200/80 -mt-0.5 truncate">Penambangan · Balongbendo · Sidoarjo</p>
+            <p class="font-display font-bold text-white tracking-wide leading-tight">OTAK DESA</p>
+            <p class="text-xs font-medium text-sky-200/80 -mt-0.5 truncate">Penambangan · Balongbendo · Sidoarjo</p>
         </div>
     </div>
 
-    <div class="mx-3 mt-4 mb-2 p-3 rounded-2xl glass-dark flex items-center gap-3 flex-shrink-0"
-        style="background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1)">
+    <div class="mx-3 mt-4 mb-2 p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-3 flex-shrink-0">
         @if ($u && $u->photo_url)
             <img src="{{ $u->photo_url }}" alt="{{ $u->name }}"
-                class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-white/20 shadow-md"
+                class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-white/20"
                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-            <div class="w-10 h-10 rounded-full items-center justify-center text-white font-bold flex-shrink-0 hidden"
-                style="background: linear-gradient(135deg, #7c5cff, #22d3ee); display: none">
+            <div class="w-10 h-10 rounded-full items-center justify-center text-white font-bold flex-shrink-0 hidden bg-sky-700"
+                style="display: none">
                 {{ strtoupper(substr($u->name, 0, 2)) }}
             </div>
         @else
-            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0"
-                style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 bg-sky-700">
                 {{ strtoupper(substr($u->name, 0, 2)) }}
             </div>
         @endif
         <div class="text-white text-sm min-w-0" x-show="sidebarOpen" x-cloak>
             <p class="font-semibold truncate">{{ $u->name }}</p>
-            <p class="text-xs text-emerald-300 flex items-center mt-0.5 truncate">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse flex-shrink-0"></span>
+            <p class="text-xs font-medium text-emerald-300 flex items-center mt-0.5 truncate">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 flex-shrink-0"></span>
                 {{ $u->staffRole?->name ?? ($u->isKades() ? 'Kepala Desa' : 'Perangkat Desa') }}
             </p>
         </div>

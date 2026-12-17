@@ -13,27 +13,27 @@
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Sampah Disetor</span>
-            <p class="text-2xl font-bold text-slate-900 mt-2">{{ number_format($account->total_weight_kg, 1, ',', '.') }} Kg</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Sampah Disetor</span>
+            <p class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">{{ number_format($account->total_weight_kg, 1, ',', '.') }} Kg</p>
         </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Akumulasi Poin</span>
-            <p class="text-2xl font-bold text-amber-600 mt-2">{{ number_format($account->points_balance) }} Poin</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Akumulasi Poin</span>
+            <p class="text-2xl font-bold text-amber-600 mt-2 tabular-nums">{{ number_format($account->points_balance) }} Poin</p>
         </div>
-        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-2xl shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Saldo Tabungan</span>
-            <p class="text-2xl font-extrabold mt-2">Rp {{ number_format($account->cash_balance, 0, ',', '.') }}</p>
+        <div class="bg-emerald-800 text-white p-5 rounded-xl shadow-sm border border-emerald-700">
+            <span class="text-xs font-medium uppercase tracking-wider text-emerald-100">Saldo Tabungan</span>
+            <p class="text-2xl font-bold mt-2 tabular-nums">Rp {{ number_format($account->cash_balance, 0, ',', '.') }}</p>
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100">
-            <h2 class="font-bold text-slate-800">Mutasi Setoran Bank Sampah</h2>
+            <h2 class="text-base font-semibold text-slate-800">Mutasi Setoran Bank Sampah</h2>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+            <table class="w-full text-sm font-normal text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs font-medium uppercase">
                     <tr>
                         <th class="px-5 py-3">Tanggal</th>
                         <th class="px-5 py-3">Kategori Sampah</th>
@@ -46,17 +46,17 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($account->deposits as $dep)
                         <tr>
-                            <td class="px-5 py-3">{{ $dep->deposit_date->translatedFormat('d M Y') }}</td>
+                            <td class="px-5 py-3 tabular-nums">{{ $dep->deposit_date->translatedFormat('d M Y') }}</td>
                             <td class="px-5 py-3">
                                 <div class="font-semibold text-slate-800">{{ $dep->category_label }}</div>
                                 @if($dep->notes)
                                     <div class="text-xs text-slate-400">{{ $dep->notes }}</div>
                                 @endif
                             </td>
-                            <td class="px-5 py-3 font-medium">{{ number_format($dep->weight_kg, 1, ',', '.') }} kg</td>
-                            <td class="px-5 py-3 text-slate-500">Rp {{ number_format($dep->price_per_kg, 0, ',', '.') }}</td>
-                            <td class="px-5 py-3 text-amber-700 font-semibold">+{{ $dep->points_earned }} pts</td>
-                            <td class="px-5 py-3 text-right font-bold text-emerald-700">+Rp {{ number_format($dep->total_value, 0, ',', '.') }}</td>
+                            <td class="px-5 py-3 font-medium tabular-nums">{{ number_format($dep->weight_kg, 1, ',', '.') }} kg</td>
+                            <td class="px-5 py-3 text-slate-500 tabular-nums">Rp {{ number_format($dep->price_per_kg, 0, ',', '.') }}</td>
+                            <td class="px-5 py-3 text-amber-700 font-semibold tabular-nums">+{{ $dep->points_earned }} pts</td>
+                            <td class="px-5 py-3 text-right font-semibold text-emerald-700 tabular-nums">+Rp {{ number_format($dep->total_value, 0, ',', '.') }}</td>
                         </tr>
                     @empty
                         <tr>

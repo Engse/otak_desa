@@ -24,20 +24,20 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <p class="kicker">{{ $letterRequest->request_number }}</p>
-                    <h2 class="font-display text-2xl font-extrabold text-gov-800 mt-1">{{ $letterRequest->letterType->name }}</h2>
+                    <h2 class="font-display text-2xl font-bold text-gov-800 mt-1">{{ $letterRequest->letterType->name }}</h2>
                     <p class="text-sm text-slate-500 mt-1">Diajukan {{ $letterRequest->submitted_at->translatedFormat('d F Y, H:i') }}</p>
                 </div>
                 <span class="px-4 py-1.5 rounded-full text-sm font-bold {{ $colors[$letterRequest->status] ?? '' }}">{{ $labels[$letterRequest->status] ?? $letterRequest->status }}</span>
             </div>
 
             @if($letterRequest->rejection_reason)
-                <div class="mt-5 rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700"><strong>Alasan penolakan:</strong> {{ $letterRequest->rejection_reason }}</div>
+                <div class="mt-5 rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700"><strong>Alasan penolakan:</strong> {{ $letterRequest->rejection_reason }}</div>
             @endif
 
             <ol class="mt-8 relative border-l-2 border-gov-100 ml-3 space-y-6">
                 @foreach($letterRequest->logs->sortBy('created_at') as $log)
                     <li class="ml-6">
-                        <span class="absolute -left-[9px] w-4 h-4 rounded-full bg-gradient-to-br from-gov-600 to-accent-500 ring-4 ring-white"></span>
+                        <span class="absolute -left-[9px] w-4 h-4 rounded-full bg-gov-600 ring-4 ring-white"></span>
                         <p class="font-semibold text-gov-800 text-sm">{{ $labels[$log->status] ?? $log->status }}</p>
                         <p class="text-xs text-slate-400">{{ $log->created_at->translatedFormat('d F Y, H:i') }}</p>
                         @if($log->note)<p class="text-sm text-slate-600 mt-1">{{ $log->note }}</p>@endif

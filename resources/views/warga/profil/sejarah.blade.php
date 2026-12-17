@@ -20,8 +20,8 @@
 @section('content')
 <section class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
     <div class="text-center mb-10">
-        <h1 class="font-display text-3xl font-bold text-gov-900">Sejarah & Riwayat Pembangunan Desa</h1>
-        <p class="text-gov-500 mt-2">Linimasa perjalanan dan pencapaian pembangunan desa dari masa ke masa.</p>
+        <h1 class="font-display text-2xl font-bold text-gov-900">Sejarah &amp; Riwayat Pembangunan Desa</h1>
+        <p class="text-sm text-gov-500 mt-2">Linimasa perjalanan dan pencapaian pembangunan desa dari masa ke masa.</p>
     </div>
 
     <div class="bg-gov-50 border border-gov-100 rounded-xl p-6 mb-14 text-gov-700 leading-relaxed">
@@ -42,7 +42,7 @@
                 <span class="inline-block bg-gold-500/20 text-gold-600 text-xs font-bold px-2.5 py-1 rounded mb-2">
                     {{ $history->period ?: $history->year }}
                 </span>
-                <h3 class="font-display font-bold text-lg text-gov-900">{{ $history->title }}</h3>
+                <h3 class="font-display font-semibold text-base text-gov-900">{{ $history->title }}</h3>
                 <p class="text-gov-600 mt-2 leading-relaxed">{{ $history->description }}</p>
                 @if($history->cover_image)
                     <img src="{{ asset('storage/' . $history->cover_image) }}" alt="{{ $history->title }}"

@@ -26,9 +26,9 @@
     <div class="panel divide-y divide-slate-100 dark:divide-white/10">
         @forelse($events as $event)
             <article class="flex flex-wrap sm:flex-nowrap items-center gap-4 px-5 py-4 {{ $event->has_passed ? 'opacity-70' : '' }}">
-                <div class="w-14 h-14 rounded-xl bg-slate-50 dark:bg-white/5 flex flex-col items-center justify-center flex-shrink-0" aria-hidden="true">
+                <div class="w-14 h-14 rounded-lg bg-slate-50 dark:bg-white/5 flex flex-col items-center justify-center flex-shrink-0 tabular-nums" aria-hidden="true">
                     <span class="text-lg font-bold text-slate-700 dark:text-slate-200 leading-none">{{ $event->start_at->format('d') }}</span>
-                    <span class="text-[10px] uppercase text-slate-400">{{ $event->start_at->translatedFormat('M') }}</span>
+                    <span class="text-xs font-medium uppercase text-slate-400">{{ $event->start_at->translatedFormat('M') }}</span>
                 </div>
 
                 <div class="min-w-0 flex-1">
@@ -38,7 +38,7 @@
                         &middot; {{ $event->location ?: 'Lokasi belum ditentukan' }}
                     </p>
                     @if($event->updater)
-                        <p class="text-[11px] text-slate-400 mt-0.5">Diubah oleh {{ $event->updater->name }} · {{ $event->updated_at->diffForHumans() }}</p>
+                        <p class="text-xs font-medium text-slate-400 mt-0.5">Diubah oleh {{ $event->updater->name }} · {{ $event->updated_at->diffForHumans() }}</p>
                     @endif
                 </div>
 

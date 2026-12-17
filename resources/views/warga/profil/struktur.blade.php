@@ -13,13 +13,11 @@
 
 @section('content')
 <section class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-    <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gov-600 bg-gov-50 border border-gov-200/60 px-3 py-1 rounded-full mb-3">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-500"></i> Pemerintah Desa Penambangan
-        </span>
-        <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-gov-900 leading-tight">Struktur Pemerintahan Desa</h1>
-        <p class="text-gov-600 text-sm sm:text-base mt-2.5">
-            Aparatur dan jajaran perangkat desa yang siap melayani masyarakat dengan integritas, transparansi, dan dedikasi penuh.
+    <div class="text-center max-w-2xl mx-auto mb-10">
+        <p class="kicker mb-2">Pemerintah Desa Penambangan</p>
+        <h1 class="font-display text-2xl font-bold text-gov-900 leading-tight">Struktur Pemerintahan Desa</h1>
+        <p class="text-gov-600 text-sm mt-2">
+            Aparatur dan jajaran perangkat desa yang bertugas melayani masyarakat Desa Penambangan.
         </p>
     </div>
 
@@ -30,10 +28,10 @@
                 $isKades = str_contains(strtolower($official->position), 'kepala desa');
                 $photo = $official->photo_url;
             @endphp
-            <div class="bg-white border rounded-3xl p-6 text-center shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative overflow-hidden {{ $isKades ? 'border-amber-300 sm:col-span-2 lg:col-span-3 bg-gradient-to-b from-amber-50/30 via-white to-white' : 'border-gov-100 hover:border-gov-300' }}">
+            <div class="bg-white border rounded-xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between group relative overflow-hidden {{ $isKades ? 'border-amber-300 sm:col-span-2 lg:col-span-3 bg-amber-50/20' : 'border-gov-100 hover:border-gov-300' }}">
 
                 @if($isKades)
-                    <div class="absolute top-0 right-0 bg-gradient-to-l from-amber-500 to-amber-400 text-white text-[11px] font-extrabold px-4 py-1 rounded-bl-2xl shadow-xs uppercase tracking-wider flex items-center gap-1.5">
+                    <div class="absolute top-0 right-0 bg-amber-500 text-white text-xs font-semibold px-3.5 py-1 rounded-bl-xl uppercase tracking-wider flex items-center gap-1.5">
                         <i data-lucide="award" class="w-3.5 h-3.5"></i> Kepala Desa
                     </div>
                 @endif
@@ -44,21 +42,19 @@
                         @if($photo)
                             <img src="{{ $photo }}" alt="{{ $official->name }}"
                                  onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
-                                 class="{{ $isKades ? 'w-28 h-28 sm:w-32 sm:h-32' : 'w-24 h-24' }} rounded-full object-cover mx-auto shadow-md border-4 border-white group-hover:scale-105 transition-transform duration-300">
-                            <div class="hidden {{ $isKades ? 'w-28 h-28 sm:w-32 sm:h-32 text-3xl' : 'w-24 h-24 text-xl' }} rounded-full mx-auto items-center justify-center text-white font-extrabold shadow-md border-4 border-white"
-                                 style="background: linear-gradient(135deg, #1d6fd6, #22d3ee)">
+                                 class="{{ $isKades ? 'w-28 h-28 sm:w-32 sm:h-32' : 'w-24 h-24' }} rounded-full object-cover mx-auto shadow-sm border-4 border-white">
+                            <div class="hidden {{ $isKades ? 'w-28 h-28 sm:w-32 sm:h-32 text-2xl' : 'w-24 h-24 text-xl' }} rounded-full mx-auto items-center justify-center text-white font-bold shadow-sm border-4 border-white bg-gov-600">
                                 {{ strtoupper(substr($official->name ?? 'PD', 0, 2)) }}
                             </div>
                         @else
-                            <div class="{{ $isKades ? 'w-28 h-28 sm:w-32 sm:h-32 text-3xl' : 'w-24 h-24 text-xl' }} rounded-full mx-auto flex items-center justify-center text-white font-extrabold shadow-md border-4 border-white group-hover:scale-105 transition-transform duration-300"
-                                 style="background: linear-gradient(135deg, #1d6fd6, #22d3ee)">
+                            <div class="{{ $isKades ? 'w-28 h-28 sm:w-32 sm:h-32 text-2xl' : 'w-24 h-24 text-xl' }} rounded-full mx-auto flex items-center justify-center text-white font-bold shadow-sm border-4 border-white bg-gov-600">
                                 {{ strtoupper(substr($official->name ?? 'PD', 0, 2)) }}
                             </div>
                         @endif
                     </div>
 
                     {{-- Nama & Jabatan --}}
-                    <h3 class="font-display font-bold text-gov-900 mt-4 leading-snug {{ $isKades ? 'text-xl sm:text-2xl' : 'text-lg' }}">
+                    <h3 class="font-display font-semibold text-gov-900 mt-4 leading-snug {{ $isKades ? 'text-xl' : 'text-base' }}">
                         {{ $official->name }}
                     </h3>
                     <p class="text-sm font-semibold text-gold-600 mt-1">{{ $official->position }}</p>
@@ -75,7 +71,7 @@
 
                     {{-- Info Kontak & Alamat --}}
                     @if($official->office_address || $official->email || $official->phone_number)
-                        <div class="mt-4 pt-4 border-t border-gov-100 text-xs text-gov-600 space-y-2 text-left bg-gov-50/50 p-3.5 rounded-2xl">
+                        <div class="mt-4 pt-4 border-t border-gov-100 text-xs text-gov-600 space-y-2 text-left bg-gov-50/50 p-3.5 rounded-xl">
                             @if($official->office_address)
                                 <p class="flex items-start gap-2">
                                     <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gov-400 mt-0.5 flex-shrink-0"></i>
@@ -113,7 +109,7 @@
                              class="mt-2.5 p-3.5 bg-gov-50/80 border border-gov-100 rounded-xl text-left space-y-3 text-xs leading-relaxed">
                             @if($official->vision)
                                 <div>
-                                    <p class="font-bold text-[11px] text-gov-800 uppercase tracking-wider flex items-center gap-1">
+                                    <p class="font-semibold text-xs text-gov-800 uppercase tracking-wider flex items-center gap-1">
                                         <i data-lucide="compass" class="w-3 h-3 text-sky-500"></i> Visi:
                                     </p>
                                     <p class="text-gov-700 italic mt-1 pl-4 border-l-2 border-sky-400 whitespace-pre-line">{{ $official->vision }}</p>
@@ -121,7 +117,7 @@
                             @endif
                             @if($official->missions)
                                 <div>
-                                    <p class="font-bold text-[11px] text-gov-800 uppercase tracking-wider flex items-center gap-1">
+                                    <p class="font-semibold text-xs text-gov-800 uppercase tracking-wider flex items-center gap-1">
                                         <i data-lucide="list-checks" class="w-3 h-3 text-emerald-500"></i> Misi:
                                     </p>
                                     <div class="text-gov-700 mt-1 whitespace-pre-line pl-4 border-l-2 border-emerald-400">

@@ -10,7 +10,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <p class="kicker">{{ $complaint->complaint_number }} · {{ $categories[$complaint->category] ?? $complaint->category }}</p>
-                <h2 class="font-display text-2xl font-extrabold text-gov-800 mt-1">{{ $complaint->subject }}</h2>
+                <h2 class="font-display text-2xl font-bold text-gov-800 mt-1">{{ $complaint->subject }}</h2>
                 <p class="text-sm text-slate-500 mt-1">Diterima {{ $complaint->submitted_at->translatedFormat('d F Y, H:i') }}
                     @if($complaint->is_anonymous) · <span class="font-semibold">dikirim sebagai anonim</span> @endif
                 </p>
@@ -24,9 +24,9 @@
 
         <p class="mt-5 text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $complaint->description }}</p>
 
-        <h3 class="font-display font-bold text-gov-800 mt-8 mb-4">Tanggapan Petugas</h3>
+        <h3 class="font-display text-base font-semibold text-gov-800 mt-8 mb-4">Tanggapan Petugas</h3>
         @forelse($complaint->responses as $response)
-            <div class="rounded-2xl bg-gov-50 p-4 mb-3">
+            <div class="rounded-xl bg-gov-50 p-4 mb-3">
                 <p class="text-sm text-slate-700 whitespace-pre-line">{{ $response->response }}</p>
                 <p class="text-xs text-slate-400 mt-2">Petugas Desa · {{ $response->created_at->translatedFormat('d F Y, H:i') }}</p>
             </div>

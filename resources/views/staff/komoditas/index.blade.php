@@ -24,36 +24,36 @@
     @endif
 
     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Komoditas</span>
-            <p class="text-2xl font-bold text-slate-900 mt-2">{{ $commodities->count() }} <span class="text-sm font-normal text-slate-500">Item</span></p>
-            <p class="text-xs text-slate-500 mt-1">Terpantau aktif di pasar desa</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Komoditas</span>
+            <p class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">{{ $commodities->count() }} <span class="text-sm font-normal text-slate-500">Item</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1">Terpantau aktif di pasar desa</p>
         </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-rose-500">Harga Naik</span>
-            <p class="text-2xl font-bold text-rose-600 mt-2">{{ $upCount }} <span class="text-sm font-normal text-slate-500">Komoditas</span></p>
-            <p class="text-xs text-slate-500 mt-1">Dibanding pembaruan sebelumnya</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-rose-600">Harga Naik</span>
+            <p class="text-2xl font-bold text-rose-600 mt-2 tabular-nums">{{ $upCount }} <span class="text-sm font-normal text-slate-500">Komoditas</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1">Dibanding pembaruan sebelumnya</p>
         </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Harga Turun</span>
-            <p class="text-2xl font-bold text-emerald-600 mt-2">{{ $downCount }} <span class="text-sm font-normal text-slate-500">Komoditas</span></p>
-            <p class="text-xs text-slate-500 mt-1">Lebih terjangkau bagi warga</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-emerald-700">Harga Turun</span>
+            <p class="text-2xl font-bold text-emerald-600 mt-2 tabular-nums">{{ $downCount }} <span class="text-sm font-normal text-slate-500">Komoditas</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1">Lebih terjangkau bagi warga</p>
         </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Harga Stabil</span>
-            <p class="text-2xl font-bold text-slate-800 mt-2">{{ $stableCount }} <span class="text-sm font-normal text-slate-500">Komoditas</span></p>
-            <p class="text-xs text-slate-500 mt-1">Tidak mengalami perubahan harga</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Harga Stabil</span>
+            <p class="text-2xl font-bold text-slate-800 mt-2 tabular-nums">{{ $stableCount }} <span class="text-sm font-normal text-slate-500">Komoditas</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1">Tidak mengalami perubahan harga</p>
         </div>
     </div>
 
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div>
-                <h2 class="font-bold text-slate-800">Grafik Pergerakan Harga (14 Hari Terakhir)</h2>
-                <p class="text-xs text-slate-500">Pilih komoditas untuk melihat riwayat fluktuasi harga pasar desa</p>
+                <h2 class="text-base font-semibold text-slate-800">Grafik Pergerakan Harga (14 Hari Terakhir)</h2>
+                <p class="text-xs font-medium text-slate-500">Pilih komoditas untuk melihat riwayat fluktuasi harga pasar desa</p>
             </div>
             <select id="commodityChartSelector"
-                    class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    class="px-3.5 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 @foreach($commodities as $c)
                     <option value="{{ $c->id }}">{{ $c->name }} (per {{ $c->unit }})</option>
                 @endforeach
@@ -64,13 +64,13 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100">
-            <h2 class="font-bold text-slate-800">Daftar Harga & Pembaruan Harian</h2>
+            <h2 class="text-base font-semibold text-slate-800">Daftar Harga &amp; Pembaruan Harian</h2>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+            <table class="w-full text-sm font-normal text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs font-medium uppercase">
                     <tr>
                         <th class="px-5 py-3.5">Komoditas</th>
                         <th class="px-5 py-3.5">Harga Saat Ini</th>
@@ -95,26 +95,26 @@
                         @endphp
                         <tr class="hover:bg-slate-50/60">
                             <td class="px-5 py-4">
-                                <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold mb-1">{{ $commodity->category }}</span>
-                                <div class="font-bold text-slate-800">{{ $commodity->name }}</div>
-                                <div class="text-xs text-slate-400">Sumber: {{ $commodity->market_source }}</div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-medium mb-1">{{ $commodity->category }}</span>
+                                <div class="font-semibold text-slate-800">{{ $commodity->name }}</div>
+                                <div class="text-xs font-medium text-slate-400">Sumber: {{ $commodity->market_source }}</div>
                             </td>
-                            <td class="px-5 py-4">
-                                <div class="text-base font-extrabold text-slate-900">
+                            <td class="px-5 py-4 tabular-nums">
+                                <div class="text-base font-bold text-slate-900">
                                     Rp {{ number_format($commodity->current_price, 0, ',', '.') }}
                                     <span class="text-xs font-normal text-slate-500">/ {{ $commodity->unit }}</span>
                                 </div>
                                 @if($commodity->previous_price)
-                                    <div class="text-xs text-slate-400">Sebelumnya: Rp {{ number_format($commodity->previous_price, 0, ',', '.') }}</div>
+                                    <div class="text-xs font-medium text-slate-400">Sebelumnya: Rp {{ number_format($commodity->previous_price, 0, ',', '.') }}</div>
                                 @endif
                             </td>
                             <td class="px-5 py-4">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border {{ $trendBadge }}">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border tabular-nums {{ $trendBadge }}">
                                     <i data-lucide="{{ $trendIcon }}" class="w-3.5 h-3.5"></i>
                                     <span>{{ $commodity->trend_label }} ({{ $commodity->change_percent > 0 ? '+' : '' }}{{ $commodity->change_percent }}%)</span>
                                 </span>
                             </td>
-                            <td class="px-5 py-4 text-xs text-slate-500">
+                            <td class="px-5 py-4 text-xs font-medium text-slate-500 tabular-nums">
                                 {{ $commodity->last_updated_at?->translatedFormat('d M Y, H:i') ?? '-' }}
                             </td>
                             <td class="px-5 py-4">
@@ -144,9 +144,9 @@
     </div>
 
     <div x-show="openAddModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.away="openAddModal = false" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div @click.away="openAddModal = false" class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-lg font-bold text-slate-800">Tambah Komoditas Baru</h3>
+                <h3 class="text-base font-semibold text-slate-800">Tambah Komoditas Baru</h3>
                 <button type="button" @click="openAddModal = false" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form method="POST" action="{{ route('staff.komoditas.store') }}" class="space-y-4 mt-4">

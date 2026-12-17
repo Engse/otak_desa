@@ -40,47 +40,47 @@
 
     {{-- Kartu Statistik --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Luas Lahan Aktif</span>
+                <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Luas Lahan Aktif</span>
                 <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="map" class="w-4 h-4"></i></span>
             </div>
-            <p class="text-2xl font-bold text-slate-900 mt-3">{{ number_format($stats['total_area_hectares'], 2, ',', '.') }} <span class="text-sm font-normal text-slate-500">Ha</span></p>
-            <p class="text-xs text-slate-500 mt-1">Tersebar di {{ $stats['total_lands'] }} petak lahan aktif</p>
+            <p class="text-2xl font-bold text-slate-900 mt-3 tabular-nums">{{ number_format($stats['total_area_hectares'], 2, ',', '.') }} <span class="text-sm font-normal text-slate-500">Ha</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1 tabular-nums">Tersebar di {{ $stats['total_lands'] }} petak lahan aktif</p>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Siap Panen</span>
+                <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Siap Panen</span>
                 <span class="p-2 rounded-lg bg-amber-50 text-amber-600"><i data-lucide="wheat" class="w-4 h-4"></i></span>
             </div>
-            <p class="text-2xl font-bold text-slate-900 mt-3">{{ $stats['ready_to_harvest_count'] }} <span class="text-sm font-normal text-slate-500">Lahan</span></p>
-            <p class="text-xs text-slate-500 mt-1">Memasuki masa panen minggu ini</p>
+            <p class="text-2xl font-bold text-slate-900 mt-3 tabular-nums">{{ $stats['ready_to_harvest_count'] }} <span class="text-sm font-normal text-slate-500">Lahan</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1">Memasuki masa panen minggu ini</p>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Perlu Perhatian / Hama</span>
+                <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Perlu Perhatian / Hama</span>
                 <span class="p-2 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
             </div>
-            <p class="text-2xl font-bold text-rose-600 mt-3">{{ $stats['alert_count'] }} <span class="text-sm font-normal text-slate-500">Lahan</span></p>
-            <p class="text-xs text-slate-500 mt-1">Butuh pendampingan penyuluh</p>
+            <p class="text-2xl font-bold text-rose-600 mt-3 tabular-nums">{{ $stats['alert_count'] }} <span class="text-sm font-normal text-slate-500">Lahan</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1">Butuh pendampingan penyuluh</p>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kelompok Tani</span>
+                <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Kelompok Tani</span>
                 <span class="p-2 rounded-lg bg-sky-50 text-sky-600"><i data-lucide="users" class="w-4 h-4"></i></span>
             </div>
-            <p class="text-2xl font-bold text-slate-900 mt-3">{{ $stats['farmer_groups_count'] }} <span class="text-sm font-normal text-slate-500">Poktan</span></p>
-            <p class="text-xs text-slate-500 mt-1">Total {{ $stats['total_farmers'] }} anggota petani</p>
+            <p class="text-2xl font-bold text-slate-900 mt-3 tabular-nums">{{ $stats['farmer_groups_count'] }} <span class="text-sm font-normal text-slate-500">Poktan</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1 tabular-nums">Total {{ $stats['total_farmers'] }} anggota petani</p>
         </div>
     </div>
 
     {{-- Filter & Daftar Lahan Pertanian --}}
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-            <h2 class="font-bold text-slate-800">Daftar Lahan & Komoditas Aktif</h2>
+            <h2 class="text-base font-semibold text-slate-800">Daftar Lahan & Komoditas Aktif</h2>
             <form method="GET" action="{{ route('staff.pertanian.index') }}" class="flex flex-wrap items-center gap-2">
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode, pemilik, komoditas..."
                        class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -134,8 +134,8 @@
                                 <div class="font-semibold text-slate-800">{{ $land->commodity_name }}</div>
                                 <div class="text-xs text-slate-500">Varietas: {{ $land->seed_variety ?: '-' }}</div>
                             </td>
-                            <td class="px-5 py-3.5 font-medium text-slate-700">{{ number_format($land->area_hectares, 2, ',', '.') }} Ha</td>
-                            <td class="px-5 py-3.5 text-slate-600">{{ $land->estimated_harvest_date->translatedFormat('d M Y') }}</td>
+                            <td class="px-5 py-3.5 font-medium text-slate-700 tabular-nums">{{ number_format($land->area_hectares, 2, ',', '.') }} Ha</td>
+                            <td class="px-5 py-3.5 text-slate-600 tabular-nums">{{ $land->estimated_harvest_date->translatedFormat('d M Y') }}</td>
                             <td class="px-5 py-3.5">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border {{ $badgeClass }}">
                                     {{ $land->status_label }}
@@ -164,26 +164,26 @@
 
     {{-- Grid Bawah: Kelompok Tani & Log Aktivitas Terbaru --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-            <h3 class="font-bold text-slate-800 mb-4">Kelompok Tani (Poktan) Desa</h3>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">Kelompok Tani (Poktan) Desa</h3>
             <div class="space-y-3">
                 @foreach($farmerGroups as $fg)
-                    <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 flex items-center justify-between">
+                    <div class="p-3.5 rounded-lg border border-slate-100 bg-slate-50/60 flex items-center justify-between">
                         <div>
                             <div class="font-semibold text-slate-800">{{ $fg->name }}</div>
-                            <div class="text-xs text-slate-500">Ketua: {{ $fg->leader_name }} &bull; {{ $fg->dusun }}</div>
+                            <div class="text-xs font-medium text-slate-500">Ketua: {{ $fg->leader_name }} &bull; {{ $fg->dusun }}</div>
                         </div>
-                        <div class="text-right">
+                        <div class="text-right tabular-nums">
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold">{{ $fg->member_count }} Anggota</span>
-                            <div class="text-[11px] text-slate-400 mt-0.5">{{ $fg->lands_count }} lahan terdata</div>
+                            <div class="text-xs font-medium text-slate-400 mt-0.5">{{ $fg->lands_count }} lahan terdata</div>
                         </div>
                     </div>
                 @endforeach
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-            <h3 class="font-bold text-slate-800 mb-4">Log Aktivitas Lapangan Terbaru</h3>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">Log Aktivitas Lapangan Terbaru</h3>
             <div class="space-y-3">
                 @forelse($stats['recent_logs'] as $log)
                     <div class="p-3.5 rounded-xl border border-slate-100 flex items-start justify-between gap-3">
@@ -203,9 +203,9 @@
 
     {{-- Modal Tambah Lahan --}}
     <div x-show="openLandModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.away="openLandModal = false" class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div @click.away="openLandModal = false" class="bg-white rounded-xl max-w-xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-lg font-bold text-slate-800">Tambah Data Lahan ({{ $nextLandCode }})</h3>
+                <h3 class="text-base font-semibold text-slate-800">Tambah Data Lahan ({{ $nextLandCode }})</h3>
                 <button type="button" @click="openLandModal = false" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form method="POST" action="{{ route('staff.pertanian.lahan.store') }}" class="space-y-4 mt-4">
@@ -279,9 +279,9 @@
 
     {{-- Modal Tambah Poktan --}}
     <div x-show="openPoktanModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.away="openPoktanModal = false" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div @click.away="openPoktanModal = false" class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-lg font-bold text-slate-800">Tambah Kelompok Tani</h3>
+                <h3 class="text-base font-semibold text-slate-800">Tambah Kelompok Tani</h3>
                 <button type="button" @click="openPoktanModal = false" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form method="POST" action="{{ route('staff.pertanian.poktan.store') }}" class="space-y-4 mt-4">

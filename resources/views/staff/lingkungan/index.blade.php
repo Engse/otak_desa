@@ -35,28 +35,28 @@
 
     {{-- Kartu Dampak Lingkungan & Bank Sampah --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Sampah Terpilah</span>
-            <p class="text-2xl font-bold text-slate-900 mt-2">{{ number_format($stats['total_weight_kg'], 1, ',', '.') }} <span class="text-sm font-normal text-slate-500">Kg</span></p>
-            <p class="text-xs text-emerald-600 mt-1">Setara {{ number_format($stats['total_weight_ton'], 2, ',', '.') }} Ton terkelola</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Sampah Terpilah</span>
+            <p class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">{{ number_format($stats['total_weight_kg'], 1, ',', '.') }} <span class="text-sm font-normal text-slate-500">Kg</span></p>
+            <p class="text-xs font-medium text-emerald-600 mt-1 tabular-nums">Setara {{ number_format($stats['total_weight_ton'], 2, ',', '.') }} Ton terkelola</p>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Tabungan Warga</span>
-            <p class="text-2xl font-bold text-emerald-700 mt-2">Rp {{ number_format($stats['total_cash_paid'], 0, ',', '.') }}</p>
-            <p class="text-xs text-slate-500 mt-1">Dari {{ $stats['active_members'] }} nasabah aktif</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Saldo Tabungan Warga</span>
+            <p class="text-2xl font-bold text-emerald-700 mt-2 tabular-nums">Rp {{ number_format($stats['total_cash_paid'], 0, ',', '.') }}</p>
+            <p class="text-xs font-medium text-slate-500 mt-1 tabular-nums">Dari {{ $stats['active_members'] }} nasabah aktif</p>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Reduksi Emisi Karbon</span>
-            <p class="text-2xl font-bold text-teal-700 mt-2">{{ number_format($stats['estimated_co2_saved_kg'], 1, ',', '.') }} <span class="text-sm font-normal text-slate-500">Kg CO₂e</span></p>
-            <p class="text-xs text-slate-500 mt-1">Estimasi dampak daur ulang</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Reduksi Emisi Karbon</span>
+            <p class="text-2xl font-bold text-teal-700 mt-2 tabular-nums">{{ number_format($stats['estimated_co2_saved_kg'], 1, ',', '.') }} <span class="text-sm font-normal text-slate-500">Kg CO₂e</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1">Estimasi dampak daur ulang</p>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Laporan Titik Sampah</span>
-            <p class="text-2xl font-bold text-amber-600 mt-2">{{ $stats['open_reports_count'] }} <span class="text-sm font-normal text-slate-500">Aktif</span></p>
-            <p class="text-xs text-slate-500 mt-1">{{ $stats['resolved_reports_count'] }} laporan sudah dituntaskan</p>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Laporan Titik Sampah</span>
+            <p class="text-2xl font-bold text-amber-600 mt-2 tabular-nums">{{ $stats['open_reports_count'] }} <span class="text-sm font-normal text-slate-500">Aktif</span></p>
+            <p class="text-xs font-medium text-slate-500 mt-1 tabular-nums">{{ $stats['resolved_reports_count'] }} laporan sudah dituntaskan</p>
         </div>
     </div>
 
@@ -82,9 +82,9 @@
     {{-- TAB 1: BANK SAMPAH & SETORAN --}}
     <div x-show="tab === 'banksampah'" class="space-y-6">
         @if(auth()->user()?->hasPermission('environment.manage'))
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-                <h2 class="font-bold text-slate-800 mb-1">Catat Setoran Sampah Terpilah</h2>
-                <p class="text-xs text-slate-500 mb-4">Saldo rupiah & poin nasabah akan bertambah otomatis sesuai tarif kategori sampah.</p>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <h2 class="text-base font-semibold text-slate-800 mb-1">Catat Setoran Sampah Terpilah</h2>
+                <p class="text-xs font-medium text-slate-500 mb-4">Saldo rupiah &amp; poin nasabah akan bertambah otomatis sesuai tarif kategori sampah.</p>
                 <form method="POST" action="{{ route('staff.lingkungan.setoran.store') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     @csrf
                     <div class="lg:col-span-2">
@@ -123,13 +123,13 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {{-- Daftar Nasabah --}}
-            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-800">Rekening Nasabah Bank Sampah</h3>
+                    <h3 class="text-base font-semibold text-slate-800">Rekening Nasabah Bank Sampah</h3>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                    <table class="w-full text-sm font-normal text-left">
+                        <thead class="bg-slate-50 text-slate-500 text-xs font-medium uppercase">
                             <tr>
                                 <th class="px-5 py-3">No. Rekening & Nama</th>
                                 <th class="px-5 py-3">Total Berat</th>
@@ -144,11 +144,11 @@
                                     <td class="px-5 py-3.5">
                                         <span class="font-mono text-xs font-semibold text-emerald-700">{{ $acc->account_number }}</span>
                                         <div class="font-semibold text-slate-800">{{ $acc->holder_name }}</div>
-                                        <div class="text-xs text-slate-400">{{ $acc->dusun }} RT {{ $acc->rt ?? '-' }}/RW {{ $acc->rw ?? '-' }}</div>
+                                        <div class="text-xs font-medium text-slate-400">{{ $acc->dusun }} RT {{ $acc->rt ?? '-' }}/RW {{ $acc->rw ?? '-' }}</div>
                                     </td>
-                                    <td class="px-5 py-3.5 font-medium">{{ number_format($acc->total_weight_kg, 1, ',', '.') }} kg</td>
-                                    <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-semibold">{{ number_format($acc->points_balance) }} pts</span></td>
-                                    <td class="px-5 py-3.5 font-bold text-emerald-700">Rp {{ number_format($acc->cash_balance, 0, ',', '.') }}</td>
+                                    <td class="px-5 py-3.5 font-medium tabular-nums">{{ number_format($acc->total_weight_kg, 1, ',', '.') }} kg</td>
+                                    <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-semibold tabular-nums">{{ number_format($acc->points_balance) }} pts</span></td>
+                                    <td class="px-5 py-3.5 font-semibold text-emerald-700 tabular-nums">Rp {{ number_format($acc->cash_balance, 0, ',', '.') }}</td>
                                     <td class="px-5 py-3.5 text-right">
                                         <a href="{{ route('staff.lingkungan.nasabah.show', $acc) }}" class="text-xs font-semibold text-emerald-700 hover:underline">Detail &rarr;</a>
                                     </td>
@@ -163,17 +163,17 @@
             </div>
 
             {{-- Setoran Terbaru --}}
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-                <h3 class="font-bold text-slate-800 mb-4">Setoran Terbaru</h3>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                <h3 class="text-base font-semibold text-slate-800 mb-4">Setoran Terbaru</h3>
                 <div class="space-y-3">
                     @foreach($recentDeposits as $dep)
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                            <div class="flex justify-between font-semibold text-slate-800">
+                        <div class="p-3 rounded-lg bg-slate-50 border border-slate-100 text-xs">
+                            <div class="flex justify-between font-semibold text-slate-800 tabular-nums">
                                 <span>{{ $dep->account?->holder_name }}</span>
                                 <span class="text-emerald-700">+Rp {{ number_format($dep->total_value, 0, ',', '.') }}</span>
                             </div>
-                            <div class="text-slate-500 mt-0.5">{{ $dep->category_label }} &bull; <strong>{{ $dep->weight_kg }} kg</strong> (+{{ $dep->points_earned }} poin)</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">{{ $dep->deposit_date->translatedFormat('d M Y') }}</div>
+                            <div class="text-slate-500 mt-0.5 tabular-nums">{{ $dep->category_label }} &bull; <strong>{{ $dep->weight_kg }} kg</strong> (+{{ $dep->points_earned }} poin)</div>
+                            <div class="text-xs font-medium text-slate-400 mt-0.5 tabular-nums">{{ $dep->deposit_date->translatedFormat('d M Y') }}</div>
                         </div>
                     @endforeach
                 </div>
@@ -184,14 +184,14 @@
     {{-- TAB 2: JADWAL PENGANGKUTAN SAMPAH --}}
     <div x-show="tab === 'jadwal'" x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-4">
         @foreach($schedules as $sch)
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between gap-4">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between gap-4">
                 <div>
-                    <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">{{ $sch->day_of_week }} &bull; {{ $sch->time_slot }}</span>
-                    <h3 class="font-bold text-slate-900">{{ $sch->area_name }}</h3>
-                    <p class="text-sm text-slate-600 mt-1">Jenis: {{ $sch->waste_type }}</p>
-                    <p class="text-xs text-slate-400 mt-2">Petugas: {{ $sch->officer_name }} ({{ $sch->vehicle_info ?: 'Armada Desa' }})</p>
+                    <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold mb-2 tabular-nums">{{ $sch->day_of_week }} &bull; {{ $sch->time_slot }}</span>
+                    <h3 class="text-base font-semibold text-slate-900">{{ $sch->area_name }}</h3>
+                    <p class="text-sm font-normal text-slate-600 mt-1">Jenis: {{ $sch->waste_type }}</p>
+                    <p class="text-xs font-medium text-slate-400 mt-2">Petugas: {{ $sch->officer_name }} ({{ $sch->vehicle_info ?: 'Armada Desa' }})</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Aktif</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-medium">Aktif</span>
             </div>
         @endforeach
     </div>
@@ -206,14 +206,14 @@
                     default => 'bg-rose-50 text-rose-700 border-rose-200',
                 };
             @endphp
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-mono text-xs font-bold text-slate-700">{{ $rep->report_number }}</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $repBadge }}">{{ $rep->status_label }}</span>
-                        <span class="text-xs text-slate-500">{{ $rep->issue_label }} &bull; {{ $rep->dusun }}</span>
+                        <span class="font-mono text-xs font-semibold text-slate-700 tabular-nums">{{ $rep->report_number }}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-medium border {{ $repBadge }}">{{ $rep->status_label }}</span>
+                        <span class="text-xs font-medium text-slate-500">{{ $rep->issue_label }} &bull; {{ $rep->dusun }}</span>
                     </div>
-                    <h3 class="font-bold text-slate-900">{{ $rep->location_detail }}</h3>
+                    <h3 class="text-base font-semibold text-slate-900">{{ $rep->location_detail }}</h3>
                     <p class="text-sm text-slate-600">{{ $rep->description }}</p>
                     <p class="text-xs text-slate-400">Pelapor: {{ $rep->reporter_name }} ({{ $rep->reporter_phone ?: '-' }}) &bull; {{ $rep->created_at->translatedFormat('d M Y, H:i') }}</p>
                     @if($rep->staff_notes)
@@ -237,15 +237,15 @@
                 @endif
             </div>
         @empty
-            <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-400">Belum ada laporan lingkungan dari warga.</div>
+            <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-400">Belum ada laporan lingkungan dari warga.</div>
         @endforelse
     </div>
 
     {{-- Modal Nasabah Baru --}}
     <div x-show="openAccountModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.away="openAccountModal = false" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div @click.away="openAccountModal = false" class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-lg font-bold text-slate-800">Buka Rekening Bank Sampah</h3>
+                <h3 class="text-base font-semibold text-slate-800">Buka Rekening Bank Sampah</h3>
                 <button type="button" @click="openAccountModal = false" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form method="POST" action="{{ route('staff.lingkungan.nasabah.store') }}" class="space-y-4 mt-4">
@@ -286,9 +286,9 @@
 
     {{-- Modal Jadwal Angkut Baru --}}
     <div x-show="openScheduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.away="openScheduleModal = false" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div @click.away="openScheduleModal = false" class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-lg font-bold text-slate-800">Tambah Jadwal Pengangkutan</h3>
+                <h3 class="text-base font-semibold text-slate-800">Tambah Jadwal Pengangkutan</h3>
                 <button type="button" @click="openScheduleModal = false" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form method="POST" action="{{ route('staff.lingkungan.jadwal.store') }}" class="space-y-4 mt-4">

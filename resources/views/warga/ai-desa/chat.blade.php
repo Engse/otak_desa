@@ -42,23 +42,23 @@
 <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12" x-data="publicAiChat()">
     <div class="grid lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 card flex flex-col h-[74vh] overflow-hidden">
-            <div class="aurora px-6 py-5 flex items-center justify-between">
+            <div class="aurora px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <span class="w-11 h-11 rounded-2xl glass-dark flex items-center justify-center">
-                        <i data-lucide="sparkles" class="w-5 h-5 text-accent-400"></i>
+                    <span class="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-sky-300"></i>
                     </span>
                     <div>
                         <div class="flex items-center gap-2">
-                            <p class="font-display font-bold">AI Asisten Desa</p>
+                            <p class="font-display text-base font-semibold">AI Asisten Desa</p>
                             @if($isKades)
-                                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Kepala Desa</span>
+                                <span class="text-xs font-medium px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/30">Kepala Desa</span>
                             @elseif($isStaff)
-                                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">Perangkat Desa</span>
+                                <span class="text-xs font-medium px-2 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-500/30">Perangkat Desa</span>
                             @else
-                                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Masyarakat</span>
+                                <span class="text-xs font-medium px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/30">Masyarakat</span>
                             @endif
                         </div>
-                        <p class="text-xs text-gov-200">Asisten cerdas berbasis LLM &bull; RAG Dokumen &bull; Data Aktual Desa</p>
+                        <p class="text-xs font-medium text-gov-200">Layanan Informasi &amp; Dokumen Desa</p>
                     </div>
                 </div>
 
@@ -84,10 +84,10 @@
             <div class="flex-1 overflow-y-auto p-5 space-y-4 bg-gov-50/40" x-ref="scroll" aria-live="polite">
                 {{-- Sambutan awal --}}
                 <div class="flex gap-3">
-                    <span class="w-9 h-9 rounded-full bg-gradient-to-br from-gov-600 to-accent-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <span class="w-9 h-9 rounded-full bg-gov-700 text-white flex items-center justify-center flex-shrink-0">
                         <i data-lucide="bot" class="w-4 h-4"></i>
                     </span>
-                    <div class="bg-white border border-gov-100 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-700 max-w-[88%] shadow-xs leading-relaxed">
+                    <div class="bg-white border border-gov-100 rounded-xl rounded-tl-sm px-4 py-3 text-sm font-normal text-slate-700 max-w-[88%] shadow-sm leading-relaxed">
                         {{ $greeting }}
                     </div>
                 </div>
@@ -95,22 +95,22 @@
                 {{-- Loop pesan --}}
                 <template x-for="(msg, index) in messages" :key="index">
                     <div class="flex gap-3" :class="msg.role === 'user' ? 'flex-row-reverse' : ''">
-                        <span class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-sm"
-                              :class="msg.role === 'user' ? 'bg-slate-700' : (msg.error ? 'bg-red-600' : 'bg-gradient-to-br from-gov-600 to-accent-500')">
+                        <span class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-white"
+                              :class="msg.role === 'user' ? 'bg-slate-700' : (msg.error ? 'bg-red-600' : 'bg-gov-700')">
                             <i :data-lucide="msg.role === 'user' ? 'user' : (msg.error ? 'alert-triangle' : 'bot')" class="w-4 h-4"></i>
                         </span>
-                        <div class="rounded-2xl px-4 py-3 text-sm max-w-[88%] shadow-xs leading-relaxed"
+                        <div class="rounded-xl px-4 py-3 text-sm font-normal max-w-[88%] shadow-sm leading-relaxed"
                              :class="msg.role === 'user' ? 'bg-gov-700 text-white rounded-tr-sm' : (msg.error ? 'bg-red-50 border border-red-200 text-red-800 rounded-tl-sm' : 'bg-white border border-gov-100 text-slate-700 rounded-tl-sm')">
                             
                             {{-- Badge Tipe Sumber --}}
                             <template x-if="['rag', 'database', 'service', 'llm_general'].includes(msg.source_type) && msg.role === 'assistant' && !msg.error">
                                 <div class="mb-2">
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                                    <span class="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md"
                                           :class="{
                                               'bg-blue-50 text-blue-700 border border-blue-200': msg.source_type === 'rag',
                                               'bg-emerald-50 text-emerald-700 border border-emerald-200': msg.source_type === 'database',
                                               'bg-amber-50 text-amber-700 border border-amber-200': msg.source_type === 'service',
-                                              'bg-purple-50 text-purple-700 border border-purple-200': msg.source_type === 'llm_general'
+                                              'bg-slate-100 text-slate-700 border border-slate-200': msg.source_type === 'llm_general'
                                           }">
                                         <template x-if="msg.source_type === 'rag'"><span>📄 Dokumen Desa</span></template>
                                         <template x-if="msg.source_type === 'database'"><span>📊 Data Aktual Database</span></template>
@@ -125,15 +125,15 @@
                             {{-- Sumber Dokumen RAG --}}
                             <template x-if="msg.sources && msg.sources.length">
                                 <div class="mt-3 pt-3 border-t border-gov-100 space-y-2">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rujukan Dokumen</p>
+                                    <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Rujukan Dokumen</p>
                                     <template x-for="source in msg.sources" :key="source.title">
-                                        <a :href="source.url || '#'" class="block rounded-xl bg-gov-50 hover:bg-gov-100 p-2.5 transition">
+                                        <a :href="source.url || '#'" class="block rounded-lg bg-gov-50 hover:bg-gov-100 p-2.5 transition">
                                             <span class="flex items-center gap-1.5 text-xs font-semibold text-gov-700">
                                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                                 <span x-text="source.title"></span>
                                             </span>
-                                            <span class="block text-[11px] text-slate-500 mt-0.5" x-text="[source.category, source.year ? 'tahun ' + source.year : null, source.page ? 'halaman ' + source.page : null].filter(Boolean).join(' · ')"></span>
-                                            <span class="block text-[11px] text-slate-400 mt-1 italic line-clamp-2" x-show="source.excerpt" x-text="source.excerpt"></span>
+                                            <span class="block text-xs text-slate-500 mt-0.5" x-text="[source.category, source.year ? 'tahun ' + source.year : null, source.page ? 'halaman ' + source.page : null].filter(Boolean).join(' · ')"></span>
+                                            <span class="block text-xs text-slate-400 mt-1 italic line-clamp-2" x-show="source.excerpt" x-text="source.excerpt"></span>
                                         </a>
                                     </template>
                                 </div>
@@ -144,10 +144,10 @@
 
                 {{-- Loading state --}}
                 <div class="flex gap-3" x-show="loading" x-cloak>
-                    <span class="w-9 h-9 rounded-full bg-gradient-to-br from-gov-600 to-accent-500 text-white flex items-center justify-center shadow-sm">
+                    <span class="w-9 h-9 rounded-full bg-gov-700 text-white flex items-center justify-center">
                         <i data-lucide="bot" class="w-4 h-4"></i>
                     </span>
-                    <div class="bg-white border border-gov-100 rounded-2xl rounded-tl-sm px-4 py-3 shadow-xs">
+                    <div class="bg-white border border-gov-100 rounded-xl rounded-tl-sm px-4 py-3 shadow-sm">
                         <span class="flex gap-1">
                             <span class="w-2 h-2 bg-gov-300 rounded-full animate-bounce"></span>
                             <span class="w-2 h-2 bg-gov-300 rounded-full animate-bounce" style="animation-delay:150ms"></span>
@@ -169,12 +169,12 @@
 
         <aside class="space-y-5">
             <div class="card p-5">
-                <p class="font-display font-bold text-gov-800">Contoh Pertanyaan</p>
-                <p class="text-xs text-slate-500 mt-0.5">Disarankan sesuai peran Anda:</p>
+                <p class="font-display text-base font-semibold text-gov-800">Contoh Pertanyaan</p>
+                <p class="text-xs font-medium text-slate-500 mt-0.5">Disarankan sesuai peran Anda:</p>
                 <div class="mt-3 space-y-2">
                     @foreach($suggested as $example)
                         <button type="button" @click="input = {{ \Illuminate\Support\Js::from($example) }}; send()"
-                                class="w-full text-left text-xs rounded-xl border border-gov-100 px-3 py-2.5 hover:border-gov-500 hover:bg-gov-50 transition leading-snug text-slate-700">
+                                class="w-full text-left text-xs font-medium rounded-lg border border-gov-100 px-3 py-2.5 hover:border-gov-500 hover:bg-gov-50 transition leading-snug text-slate-700">
                             {{ $example }}
                         </button>
                     @endforeach
@@ -189,7 +189,7 @@
                     <li><strong>Data Aktual:</strong> Mengambil angka kependudukan &amp; program langsung dari database.</li>
                     <li><strong>Multi-turn:</strong> Memahami riwayat percakapan lanjutan.</li>
                 </ul>
-                <div class="pt-2 border-t border-gov-100 text-[11px] text-slate-400">
+                <div class="pt-2 border-t border-gov-100 text-xs font-medium text-slate-400">
                     Hak akses dibatasi otomatis di server demi menjaga privasi data desa.
                 </div>
             </div>

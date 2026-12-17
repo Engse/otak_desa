@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-    <div><h2 class="font-display text-2xl font-extrabold">Media Library</h2><p class="text-sm text-slate-500">Semua gambar yang diunggah. Pakai ulang di berita tanpa mengunggah lagi.</p></div>
+    <div><h2 class="font-display text-2xl font-bold">Media Library</h2><p class="text-sm text-slate-500">Semua gambar yang diunggah. Pakai ulang di berita tanpa mengunggah lagi.</p></div>
     <form method="POST" action="{{ route('staff.media.store') }}" enctype="multipart/form-data" class="flex items-center gap-2" x-data>
         @csrf
         <label class="btn-s btn-s-primary cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Unggah Gambar
@@ -31,9 +31,9 @@
                         <button class="px-2 rounded-lg bg-sky-600 text-white" aria-label="Simpan teks alternatif">✓</button>
                     </form>
                     <div class="flex gap-1 mt-auto">
-                        <button type="button" @click="navigator.clipboard.writeText('{{ $file->url }}'); copied = true; setTimeout(() => copied = false, 1500)" class="btn-s btn-s-outline !py-1 !px-2 text-[11px] flex-1 justify-center"><span x-show="!copied">Salin URL</span><span x-show="copied" x-cloak>Tersalin ✓</span></button>
+                        <button type="button" @click="navigator.clipboard.writeText('{{ $file->url }}'); copied = true; setTimeout(() => copied = false, 1500)" class="btn-s btn-s-outline !py-1 !px-2 text-xs font-medium flex-1 justify-center"><span x-show="!copied">Salin URL</span><span x-show="copied" x-cloak>Tersalin ✓</span></button>
                         @if(auth()->user()->hasAnyPermission(['news.delete', 'news.publish']))
-                            <form method="POST" action="{{ route('staff.media.destroy', $file->id) }}" onsubmit="return confirm('Hapus gambar ini?')">@csrf @method('DELETE')<button class="btn-s btn-s-danger !py-1 !px-2 text-[11px]">Hapus</button></form>
+                            <form method="POST" action="{{ route('staff.media.destroy', $file->id) }}" onsubmit="return confirm('Hapus gambar ini?')">@csrf @method('DELETE')<button class="btn-s btn-s-danger !py-1 !px-2 text-xs font-medium">Hapus</button></form>
                         @endif
                     </div>
                 </div>

@@ -12,13 +12,12 @@
     <div class="header-top">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
             <a href="{{ route('public.home') }}" class="flex items-center gap-3 min-w-0" aria-label="Beranda {{ config('portal.name') }}">
-                <span class="relative w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center text-white shadow-lg" style="background: linear-gradient(135deg, var(--secondary), var(--primary) 60%, var(--accent));">
-                    <i data-lucide="landmark" class="w-6 h-6"></i>
-                    <span class="absolute -right-1 -top-1 w-3 h-3 rounded-full bg-accent-500 pulse-dot text-accent-500"></span>
+                <span class="relative w-11 h-11 rounded-xl flex-shrink-0 flex items-center justify-center text-white bg-gov-800">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
                 </span>
                 <span class="min-w-0">
-                    <span class="block font-display font-extrabold tracking-wide text-gov-800 leading-tight text-[13px] sm:text-base">{{ config('portal.name') }}</span>
-                    <span class="block text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-gov-600 truncate">Kec. Balongbendo · Kab. Sidoarjo · Jawa Timur</span>
+                    <span class="block font-display font-bold tracking-wide text-gov-800 leading-tight text-sm sm:text-base">{{ config('portal.name') }}</span>
+                    <span class="block text-xs font-medium tracking-wider uppercase text-gov-600 truncate">Kec. Balongbendo · Kab. Sidoarjo · Jawa Timur</span>
                 </span>
             </a>
 
@@ -39,12 +38,12 @@
                             <button type="button" @click="menu = !menu" :aria-expanded="menu" class="btn btn-outline">
                                 <i data-lucide="user-round" class="w-4 h-4"></i> {{ \Illuminate\Support\Str::limit(auth()->user()->name, 14) }}
                             </button>
-                            <div x-show="menu" x-cloak x-transition class="absolute right-0 mt-2 w-52 glass rounded-2xl shadow-2xl p-2 z-50 text-sm">
-                                <a href="{{ route('warga.dashboard') }}" class="block rounded-xl px-3 py-2 hover:bg-gov-50 font-semibold text-gov-800">Akun Saya</a>
-                                <a href="{{ route('warga.profil') }}" class="block rounded-xl px-3 py-2 hover:bg-gov-50 text-slate-700">Profil &amp; Email</a>
+                            <div x-show="menu" x-cloak x-transition class="absolute right-0 mt-2 w-52 bg-white border border-gov-100 rounded-xl shadow-lg p-2 z-50 text-sm">
+                                <a href="{{ route('warga.dashboard') }}" class="block rounded-lg px-3 py-2 hover:bg-gov-50 font-semibold text-gov-800">Akun Saya</a>
+                                <a href="{{ route('warga.profil') }}" class="block rounded-lg px-3 py-2 hover:bg-gov-50 text-slate-700">Profil &amp; Email</a>
                                 <form action="{{ route('warga.logout') }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="w-full text-left rounded-xl px-3 py-2 hover:bg-rose-50 text-rose-600">Keluar</button>
+                                    <button type="submit" class="w-full text-left rounded-lg px-3 py-2 hover:bg-rose-50 text-rose-600">Keluar</button>
                                 </form>
                             </div>
                         </div>
@@ -92,7 +91,7 @@
                                                         <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-gov-500"></i>
                                                         {{ $child['label'] }}
                                                     </span>
-                                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium normal-case tracking-normal text-slate-400">
+                                                    <span class="inline-flex items-center gap-1 text-xs font-medium normal-case tracking-normal text-slate-400">
                                                         Tahun
                                                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform" :class="open ? 'rotate-180' : ''"></i>
                                                     </span>
@@ -192,9 +191,9 @@
     {{-- Overlay pencarian --}}
     <div x-show="searchOpen" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4" role="dialog" aria-label="Pencarian">
         <div class="absolute inset-0 bg-gov-900/70 backdrop-blur-sm" @click="searchOpen = false"></div>
-        <form action="{{ route('public.search') }}" method="GET" class="relative w-full max-w-2xl glass rounded-3xl p-5 shadow-2xl">
+        <form action="{{ route('public.search') }}" method="GET" class="relative w-full max-w-2xl bg-white border border-gov-100 rounded-xl p-5 shadow-xl">
             <label for="q-global" class="kicker">Cari di portal desa</label>
-            <div class="mt-2 flex items-center gap-3 rounded-2xl bg-white border border-gov-100 px-4 py-3 focus-within:border-gov-500">
+            <div class="mt-2 flex items-center gap-3 rounded-lg bg-white border border-gov-100 px-4 py-3 focus-within:border-gov-500">
                 <i data-lucide="search" class="w-5 h-5 text-gov-500"></i>
                 <input id="q-global" name="q" type="search" placeholder="Berita, dokumen, layanan, program…" class="w-full outline-none text-base bg-transparent" x-init="$watch('searchOpen', v => v && $nextTick(() => $el.focus()))" required minlength="2">
             </div>

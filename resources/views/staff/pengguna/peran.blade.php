@@ -19,7 +19,7 @@
     </x-ui.alert>
 
     <section class="panel p-5 mb-6" aria-labelledby="ringkas">
-        <h3 id="ringkas" class="font-display font-bold text-lg mb-3">Ringkasan jabatan</h3>
+        <h3 id="ringkas" class="font-display font-semibold text-base mb-3">Ringkasan jabatan</h3>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <caption class="sr-only">Jumlah izin dan pengguna per jabatan</caption>
@@ -39,7 +39,7 @@
 
     @foreach($modules as $module => $items)
         <section class="panel p-5 mb-6" aria-labelledby="mod-{{ $module }}">
-            <h3 id="mod-{{ $module }}" class="font-display font-bold text-lg mb-3">Modul: {{ $module }}</h3>
+            <h3 id="mod-{{ $module }}" class="font-display font-semibold text-base mb-3">Modul: {{ $module }}</h3>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <caption class="sr-only">Izin modul {{ $module }} per jabatan</caption>
@@ -47,7 +47,7 @@
                         <tr>
                             <th scope="col" class="py-2 pr-4">Jabatan</th>
                             @foreach($items as $permission)
-                                <th scope="col" class="py-2 px-2 text-center font-semibold" title="{{ $permission->name }}"><code class="text-[11px]">{{ $permission->slug }}</code></th>
+                                <th scope="col" class="py-2 px-2 text-center font-semibold" title="{{ $permission->name }}"><code class="text-xs font-medium">{{ $permission->slug }}</code></th>
                             @endforeach
                         </tr>
                     </thead>

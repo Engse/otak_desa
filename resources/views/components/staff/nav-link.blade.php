@@ -8,6 +8,6 @@
     @endif
     <span x-show="sidebarOpen" x-cloak class="flex-1 truncate">{{ $slot }}</span>
     @if($badge)
-        <span x-show="sidebarOpen" x-cloak class="ml-2 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-accent-500 text-[#04213a] text-[10px] font-bold flex items-center justify-center">{{ $badge }}</span>
+        <span x-show="sidebarOpen" x-cloak class="ml-2 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-sky-200 text-slate-900 text-xs font-semibold tabular-nums flex items-center justify-center">{{ $badge }}</span>
     @endif
 </a>

@@ -21,12 +21,12 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Kolom Kiri: Profil Lahan & Update Status --}}
         <div class="space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3 text-sm">
-                <h2 class="font-bold text-slate-800 border-b border-slate-100 pb-2.5">Informasi Petak Lahan</h2>
-                <div class="flex justify-between"><span class="text-slate-500">Luas Lahan</span><span class="font-semibold">{{ number_format($land->area_hectares, 2, ',', '.') }} Ha</span></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 text-sm font-normal">
+                <h2 class="text-base font-semibold text-slate-800 border-b border-slate-100 pb-2.5">Informasi Petak Lahan</h2>
+                <div class="flex justify-between"><span class="text-slate-500">Luas Lahan</span><span class="font-semibold tabular-nums">{{ number_format($land->area_hectares, 2, ',', '.') }} Ha</span></div>
                 <div class="flex justify-between"><span class="text-slate-500">Varietas Bibit</span><span class="font-semibold">{{ $land->seed_variety ?: '-' }}</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">Tanggal Tanam</span><span class="font-semibold">{{ $land->planting_date->translatedFormat('d M Y') }}</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">Estimasi Panen</span><span class="font-semibold text-emerald-700">{{ $land->estimated_harvest_date->translatedFormat('d M Y') }}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Tanggal Tanam</span><span class="font-semibold tabular-nums">{{ $land->planting_date->translatedFormat('d M Y') }}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Estimasi Panen</span><span class="font-semibold text-emerald-700 tabular-nums">{{ $land->estimated_harvest_date->translatedFormat('d M Y') }}</span></div>
                 <div class="flex justify-between"><span class="text-slate-500">Irigasi</span><span class="font-semibold">{{ $land->irrigation_type }}</span></div>
                 @if($land->notes)
                     <div class="pt-2 border-t border-slate-100 text-xs text-slate-600">{{ $land->notes }}</div>
@@ -34,8 +34,8 @@
             </div>
 
             @if(auth()->user()?->hasPermission('agriculture.manage'))
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-                    <h2 class="font-bold text-slate-800 mb-3">Perbarui Status Tanaman</h2>
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                    <h2 class="text-base font-semibold text-slate-800 mb-3">Perbarui Status Tanaman</h2>
                     <form method="POST" action="{{ route('staff.pertanian.lahan.status', $land) }}" class="space-y-3">
                         @csrf
                         @method('PATCH')
@@ -64,8 +64,8 @@
         {{-- Kolom Kanan: Form & Riwayat Log Pemupukan / Irigasi / Hama --}}
         <div class="lg:col-span-2 space-y-6">
             @if(auth()->user()?->hasPermission('agriculture.manage'))
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-                    <h2 class="font-bold text-slate-800 mb-3">Catat Log Aktivitas Pertanian</h2>
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                    <h2 class="text-base font-semibold text-slate-800 mb-3">Catat Log Aktivitas Pertanian</h2>
                     <form method="POST" action="{{ route('staff.pertanian.lahan.log.store', $land) }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @csrf
                         <div>
@@ -99,15 +99,15 @@
                 </div>
             @endif
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-                <h2 class="font-bold text-slate-800 mb-4">Riwayat Perawatan & Aktivitas Lahan</h2>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="text-base font-semibold text-slate-800 mb-4">Riwayat Perawatan &amp; Aktivitas Lahan</h2>
                 <div class="space-y-3">
                     @forelse($land->logs as $log)
-                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div class="p-4 rounded-lg border border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-semibold">{{ $log->activity_label }}</span>
-                                    <span class="text-xs text-slate-500">{{ $log->activity_date->translatedFormat('d M Y') }}</span>
+                                    <span class="text-xs font-medium text-slate-500 tabular-nums">{{ $log->activity_date->translatedFormat('d M Y') }}</span>
                                 </div>
                                 <p class="text-sm font-medium text-slate-800 mt-1">{{ $log->material_used ?: 'Tanpa sarana khusus' }}</p>
                                 @if($log->notes)
@@ -116,9 +116,9 @@
                             </div>
                             <div class="text-left sm:text-right shrink-0">
                                 @if($log->cost > 0)
-                                    <div class="text-xs font-semibold text-slate-700">Rp {{ number_format($log->cost, 0, ',', '.') }}</div>
+                                    <div class="text-xs font-semibold text-slate-700 tabular-nums">Rp {{ number_format($log->cost, 0, ',', '.') }}</div>
                                 @endif
-                                <div class="text-[11px] text-slate-400">Dicatat: {{ $log->recorder?->name ?? 'Sistem' }}</div>
+                                <div class="text-xs font-medium text-slate-400">Dicatat: {{ $log->recorder?->name ?? 'Sistem' }}</div>
                             </div>
                         </div>
                     @empty

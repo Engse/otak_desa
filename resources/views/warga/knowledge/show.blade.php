@@ -8,7 +8,7 @@
             <div class="flex flex-wrap gap-2"><span class="chip">{{ $document->category->name ?? 'Dokumen' }}</span>@foreach((array) $document->tags as $tag)<span class="chip !bg-slate-100 !text-slate-600">#{{ $tag }}</span>@endforeach</div>
             <p class="mt-4 text-slate-600 leading-relaxed">{{ $document->description }}</p>
             @if($document->summary)
-                <div class="mt-6 rounded-2xl bg-gov-50 border border-gov-100 p-4 text-sm"><p class="font-semibold text-gov-800 flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> Ringkasan otomatis</p><p class="mt-1 text-slate-600">{{ $document->summary->summary }}</p><p class="text-[11px] text-slate-400 mt-2">Dibuat oleh {{ $document->summary->model_used }}; periksa kembali pada dokumen asli.</p></div>
+                <div class="mt-6 rounded-xl bg-gov-50 border border-gov-100 p-4 text-sm"><p class="font-semibold text-gov-800 flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> Ringkasan otomatis</p><p class="mt-1 text-slate-600">{{ $document->summary->summary }}</p><p class="text-xs font-medium text-slate-400 mt-2">Dibuat oleh {{ $document->summary->model_used }}; periksa kembali pada dokumen asli.</p></div>
             @endif
             <div class="flex flex-wrap gap-3 mt-6">
                 <a href="{{ route('public.knowledge.file', $document->slug) }}" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i> Unduh ({{ strtoupper($document->file_type) }})</a>

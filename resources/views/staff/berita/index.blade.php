@@ -8,7 +8,7 @@
 
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
     <div>
-        <h2 class="font-display text-2xl font-extrabold">Berita Desa</h2>
+        <h2 class="font-display text-2xl font-bold">Berita Desa</h2>
         <p class="text-sm text-slate-500">Alur: Draft → Review → Terbit → Arsip. Hanya yang berstatus <strong>Terbit</strong> tampil di website warga.</p>
     </div>
     @if($user->hasPermission('news.create'))
@@ -48,7 +48,7 @@
                             </div>
                         </td>
                         <td class="px-5 py-3.5 whitespace-nowrap">{{ $item->category_label }}</td>
-                        <td class="px-5 py-3.5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $statusStyle[$item->status] ?? '' }}">{{ $item->status_label }}</span>@if($item->status === 'published' && $item->published_at?->isFuture())<span class="block text-[11px] text-amber-600 mt-1">Terjadwal {{ $item->published_at->translatedFormat('d M H:i') }}</span>@endif</td>
+                        <td class="px-5 py-3.5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusStyle[$item->status] ?? '' }}">{{ $item->status_label }}</span>@if($item->status === 'published' && $item->published_at?->isFuture())<span class="block text-xs font-medium text-amber-600 mt-1">Terjadwal {{ $item->published_at->translatedFormat('d M H:i') }}</span>@endif</td>
                         <td class="px-5 py-3.5 whitespace-nowrap">{{ $item->author_label }}</td>
                         <td class="px-5 py-3.5 whitespace-nowrap text-slate-500">{{ $item->updated_at->diffForHumans() }}</td>
                         <td class="px-5 py-3.5">

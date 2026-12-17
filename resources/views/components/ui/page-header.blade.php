@@ -24,9 +24,9 @@
 
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
-            <h2 class="font-display text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight">{{ $title }}</h2>
+            <h2 class="font-display text-2xl font-bold text-slate-800 dark:text-white tracking-tight">{{ $title }}</h2>
             @if($description)
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">{{ $description }}</p>
+                <p class="text-sm font-normal text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">{{ $description }}</p>
             @endif
         </div>
         @isset($actions)

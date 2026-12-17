@@ -36,7 +36,7 @@
                         <span class="icon-chip"><i data-lucide="{{ $document->category->icon ?? 'file-text' }}" class="w-5 h-5"></i></span>
                         <span class="chip">{{ $document->category->name ?? 'Dokumen' }}</span>
                     </div>
-                    <h2 class="font-display font-bold text-gov-800 mt-4 line-clamp-2">{{ $document->title }}</h2>
+                    <h2 class="font-display text-base font-semibold text-gov-800 mt-4 line-clamp-2">{{ $document->title }}</h2>
                     <p class="text-sm text-slate-500 mt-1 line-clamp-2 flex-1">{{ $document->description }}</p>
                     <p class="text-xs text-slate-400 mt-4 flex items-center gap-3"><span>{{ $document->period }}</span><span class="uppercase">{{ $document->file_type }}</span><span>{{ number_format($document->file_size / 1024, 0) }} KB</span></p>
                 </a>

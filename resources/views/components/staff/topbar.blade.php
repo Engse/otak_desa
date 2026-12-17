@@ -23,7 +23,7 @@
         <div class="hidden sm:flex items-center gap-2 text-sm min-w-0">
             <span class="text-slate-400">Otak Desa</span>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
-            <h1 class="font-display font-bold text-slate-800 dark:text-white truncate">{{ $title }}</h1>
+            <h1 class="font-display font-semibold text-base text-slate-800 dark:text-white truncate">{{ $title }}</h1>
         </div>
     </div>
 
@@ -69,7 +69,7 @@
             </p>
             <template x-for="g in groups" :key="g.key">
                 <div class="py-1">
-                    <p class="px-4 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400" x-text="g.label"></p>
+                    <p class="px-4 pt-2 pb-1 text-xs font-medium uppercase tracking-wide text-slate-400" x-text="g.label"></p>
                     <template x-for="item in g.items" :key="item.url">
                         <a :href="item.url" role="option" class="block px-4 py-2 hover:bg-slate-50 dark:hover:bg-white/5 focus-visible:bg-slate-50 outline-none">
                             <span class="block text-sm font-semibold truncate" x-text="item.title"></span>
@@ -97,13 +97,13 @@
             <button @click="open = !open" class="relative w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-sky-500 hover:bg-slate-100 dark:hover:bg-white/10 transition" aria-label="Notifikasi">
                 <i data-lucide="bell" class="w-5 h-5"></i>
                 @if($bellCount)
-                    <span class="absolute top-1.5 right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">{{ $bellCount }}</span>
+                    <span class="absolute top-1.5 right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-600 text-white text-xs font-semibold tabular-nums flex items-center justify-center">{{ $bellCount }}</span>
                 @endif
             </button>
-            <div x-show="open" @click.outside="open = false" x-transition x-cloak class="absolute right-0 mt-2 w-80 panel overflow-hidden shadow-2xl">
+            <div x-show="open" @click.outside="open = false" x-transition x-cloak class="absolute right-0 mt-2 w-80 panel overflow-hidden shadow-lg">
                 <div class="px-4 py-3 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
-                    <span class="font-display font-bold text-sm">Notifikasi</span>
-                    <a href="{{ route('staff.notifikasi.index') }}" class="text-xs text-sky-600 hover:underline">Lihat semua</a>
+                    <span class="font-display font-semibold text-sm">Notifikasi</span>
+                    <a href="{{ route('staff.notifikasi.index') }}" class="text-xs font-medium text-sky-600 hover:underline">Lihat semua</a>
                 </div>
                 <div class="max-h-80 overflow-y-auto divide-y divide-slate-50 dark:divide-white/5">
                     @foreach($dbNotifications as $n)
@@ -112,7 +112,7 @@
                             <button type="submit" class="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/5">
                                 <p class="text-sm font-semibold">{{ $n->data['title'] ?? 'Notifikasi' }}</p>
                                 <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">{{ $n->data['message'] ?? '' }}</p>
-                                <p class="text-[10px] text-slate-400 mt-1">{{ $n->created_at->diffForHumans() }}</p>
+                                <p class="text-xs font-medium text-slate-400 mt-1">{{ $n->created_at->diffForHumans() }}</p>
                             </button>
                         </form>
                     @endforeach
@@ -132,14 +132,14 @@
         <div class="relative" x-data="{ open: false }">
             <button @click="open = !open" class="flex items-center gap-2 pl-1 pr-2 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition" aria-label="Menu akun">
                 @if($u->photo_url)
-                    <img src="{{ $u->photo_url }}" alt="{{ $u->name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shadow-xs" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-                    <span class="w-8 h-8 rounded-full items-center justify-center text-white text-xs font-bold hidden" style="background: linear-gradient(135deg, #7c5cff, #22d3ee); display: none">{{ strtoupper(substr($u->name, 0, 2)) }}</span>
+                    <img src="{{ $u->photo_url }}" alt="{{ $u->name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <span class="w-8 h-8 rounded-full items-center justify-center text-white text-xs font-bold hidden bg-[#0a2540]" style="display: none">{{ strtoupper(substr($u->name, 0, 2)) }}</span>
                 @else
-                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">{{ strtoupper(substr($u->name, 0, 2)) }}</span>
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold bg-[#0a2540]">{{ strtoupper(substr($u->name, 0, 2)) }}</span>
                 @endif
                 <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 hidden sm:block"></i>
             </button>
-            <div x-show="open" @click.outside="open = false" x-transition x-cloak class="absolute right-0 mt-2 w-56 panel overflow-hidden shadow-2xl">
+            <div x-show="open" @click.outside="open = false" x-transition x-cloak class="absolute right-0 mt-2 w-56 panel overflow-hidden shadow-lg">
                 <div class="px-4 py-3 border-b border-slate-100 dark:border-white/10">
                     <p class="text-sm font-semibold truncate">{{ $u->name }}</p>
                     <p class="text-xs text-slate-500 truncate">{{ $u->email }}</p>

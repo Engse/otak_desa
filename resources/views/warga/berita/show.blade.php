@@ -38,11 +38,11 @@
             <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-4 h-4"></i>{{ $news->read_time }} menit baca</span>
         </div>
 
-        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-gov-800 leading-tight mt-5" itemprop="headline">{{ $news->title }}</h2>
+        <h2 class="font-display text-2xl font-bold text-gov-800 leading-tight mt-5" itemprop="headline">{{ $news->title }}</h2>
 
         @if($news->image_url)
             <figure class="mt-8">
-                <img src="{{ $news->image_url }}" alt="{{ $news->image_alt ?: $news->title }}" class="w-full rounded-3xl shadow-2xl" itemprop="image">
+                <img src="{{ $news->image_url }}" alt="{{ $news->image_alt ?: $news->title }}" class="w-full rounded-xl shadow-md" itemprop="image">
                 @if($news->image_caption)<figcaption class="text-sm text-slate-500 mt-2 text-center">{{ $news->image_caption }}</figcaption>@endif
             </figure>
         @endif
@@ -50,10 +50,10 @@
         <div class="prose-desa mt-8" itemprop="articleBody">{!! $news->content !!}</div>
 
         @if(!empty($news->gallery))
-            <h3 class="font-display text-xl font-bold text-gov-800 mt-12 mb-4">Galeri</h3>
+            <h3 class="font-display text-base font-semibold text-gov-800 mt-12 mb-4">Galeri</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 @foreach($news->gallery as $photo)
-                    <img src="{{ asset('storage/'.ltrim($photo['path'], '/')) }}" alt="{{ $photo['alt'] ?? $news->title }}" loading="lazy" class="rounded-2xl aspect-[4/3] object-cover w-full">
+                    <img src="{{ asset('storage/'.ltrim($photo['path'], '/')) }}" alt="{{ $photo['alt'] ?? $news->title }}" loading="lazy" class="rounded-xl aspect-[4/3] object-cover w-full">
                 @endforeach
             </div>
         @endif
@@ -79,7 +79,7 @@
 
         @if($related->isNotEmpty())
             <section class="mt-14" aria-label="Berita terkait">
-                <h3 class="font-display text-2xl font-extrabold text-gov-800 mb-6">Berita terkait</h3>
+                <h3 class="font-display text-base font-semibold text-gov-800 mb-6">Berita terkait</h3>
                 <div class="grid sm:grid-cols-3 gap-5">
                     @foreach($related as $item)<x-warga.news-card :news="$item" />@endforeach
                 </div>

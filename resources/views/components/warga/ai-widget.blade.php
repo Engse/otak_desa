@@ -24,7 +24,7 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-95 translate-y-2"
-        class="w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gov-100 overflow-hidden flex flex-col"
+        class="w-80 sm:w-96 bg-white rounded-xl shadow-xl border border-gov-100 overflow-hidden flex flex-col"
         style="max-height: 480px;"
         role="dialog"
         aria-label="Chat dengan AI Desa"
@@ -32,14 +32,14 @@
         {{-- Widget Header --}}
         <div class="aurora px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl glass-dark flex items-center justify-center">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-accent-400"></i>
+                <div class="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
                 </div>
                 <div>
-                    <p class="text-sm font-bold text-white leading-tight">AI Desa</p>
+                    <p class="text-sm font-semibold text-white leading-tight">AI Desa</p>
                     <div class="flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
-                        <span class="text-[11px] text-gov-300">Online</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span class="text-xs font-medium text-gov-300">Online</span>
                     </div>
                 </div>
             </div>
@@ -63,10 +63,10 @@
             {{-- Welcome --}}
             <div x-show="widgetMessages.length === 0 && !widgetLoading">
                 <div class="flex gap-2">
-                    <div class="w-7 h-7 rounded-full bg-gradient-to-br from-gov-600 to-accent-500 text-white flex items-center justify-center flex-shrink-0">
+                    <div class="w-7 h-7 rounded-full bg-gov-700 text-white flex items-center justify-center flex-shrink-0">
                         <i data-lucide="bot" class="w-3.5 h-3.5"></i>
                     </div>
-                    <div class="bg-white border border-gov-100 rounded-2xl rounded-tl-sm px-3 py-2.5 text-xs text-slate-600 shadow-sm max-w-[85%]">
+                    <div class="bg-white border border-gov-100 rounded-xl rounded-tl-sm px-3 py-2.5 text-xs text-slate-600 shadow-sm max-w-[85%]">
                         <p class="font-medium text-gov-800 mb-1">Halo! Saya AI Desa 👋</p>
                         <p>Ada yang bisa saya bantu? Tanyakan tentang layanan, dokumen, atau program desa.</p>
                     </div>
@@ -74,7 +74,7 @@
                 {{-- Quick chips --}}
                 <div class="mt-3 flex flex-wrap gap-1.5 pl-9">
                     <template x-for="(s, i) in quickSuggestions" :key="i">
-                        <button @click="widgetSend(s)" class="text-[11px] border border-gov-200 rounded-full px-2.5 py-1 text-gov-600 bg-white hover:bg-gov-50 hover:border-gov-400 transition">
+                        <button @click="widgetSend(s)" class="text-xs font-medium border border-gov-200 rounded-lg px-2.5 py-1 text-gov-600 bg-white hover:bg-gov-50 hover:border-gov-400 transition">
                             <span x-text="s"></span>
                         </button>
                     </template>
@@ -85,17 +85,17 @@
             <template x-for="(msg, i) in widgetMessages" :key="i">
                 <div class="flex gap-2" :class="msg.role === 'user' ? 'flex-row-reverse' : ''">
                     <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-white"
-                         :class="msg.role === 'user' ? 'bg-gov-700' : 'bg-gradient-to-br from-gov-600 to-accent-500'">
+                         :class="msg.role === 'user' ? 'bg-gov-800' : 'bg-gov-700'">
                         <i :data-lucide="msg.role === 'user' ? 'user' : 'bot'" class="w-3.5 h-3.5"></i>
                     </div>
-                    <div class="text-xs max-w-[80%] rounded-2xl px-3 py-2.5 shadow-sm"
+                    <div class="text-xs max-w-[80%] rounded-xl px-3 py-2.5 shadow-sm"
                          :class="msg.role === 'user'
                              ? 'bg-gov-700 text-white rounded-tr-sm'
                              : 'bg-white border border-gov-100 text-slate-700 rounded-tl-sm'">
                         <p x-text="msg.text" class="leading-relaxed"></p>
                         {{-- Source link jika ada --}}
                         <template x-if="msg.sources && msg.sources.length && msg.sources[0].url">
-                            <a :href="msg.sources[0].url" class="flex items-center gap-1 mt-1.5 text-[10px] text-gov-400 hover:text-gov-600 transition" target="_blank">
+                            <a :href="msg.sources[0].url" class="flex items-center gap-1 mt-1.5 text-xs font-medium text-gov-500 hover:text-gov-700 transition" target="_blank">
                                 <i data-lucide="file-text" class="w-3 h-3"></i>
                                 <span x-text="msg.sources[0].title" class="line-clamp-1"></span>
                             </a>
@@ -106,10 +106,10 @@
 
             {{-- Typing --}}
             <div class="flex gap-2" x-show="widgetLoading" x-cloak>
-                <div class="w-7 h-7 rounded-full bg-gradient-to-br from-gov-600 to-accent-500 text-white flex items-center justify-center">
+                <div class="w-7 h-7 rounded-full bg-gov-700 text-white flex items-center justify-center">
                     <i data-lucide="bot" class="w-3.5 h-3.5"></i>
                 </div>
-                <div class="bg-white border border-gov-100 rounded-2xl rounded-tl-sm px-3 py-2.5 shadow-sm">
+                <div class="bg-white border border-gov-100 rounded-xl rounded-tl-sm px-3 py-2.5 shadow-sm">
                     <div class="flex gap-1 items-center h-3">
                         <span class="w-1.5 h-1.5 bg-gov-300 rounded-full animate-bounce"></span>
                         <span class="w-1.5 h-1.5 bg-gov-300 rounded-full animate-bounce" style="animation-delay:150ms"></span>
@@ -138,7 +138,7 @@
                     <i data-lucide="send" class="w-3.5 h-3.5"></i>
                 </button>
             </form>
-            <p class="text-[10px] text-gov-400 mt-1 px-1">
+            <p class="text-xs font-medium text-gov-400 mt-1 px-1">
                 <button type="button" @click="expandToFullChat()" class="hover:text-gov-600 underline underline-offset-2">Buka chat penuh</button>
                 untuk riwayat &amp; sumber lengkap
             </p>
@@ -150,8 +150,8 @@
         @click="toggleOpen()"
         :aria-expanded="open"
         aria-label="Tanya AI Desa"
-        class="btn btn-glow flex items-center gap-2 shadow-xl transition-all"
-        :class="open ? 'bg-gov-800' : ''"
+        class="btn btn-glow flex items-center gap-2 shadow-lg transition-all"
+        :class="open ? 'bg-gov-800 text-white' : ''"
     >
         <i :data-lucide="open ? 'x' : 'sparkles'" class="w-4 h-4 transition-transform" :class="open && 'rotate-90'"></i>
         <span x-show="!open" class="hidden sm:inline font-semibold">Tanya AI Desa</span>
@@ -159,7 +159,7 @@
 
         {{-- Unread badge (saat widget ditutup dan ada percakapan) --}}
         <span x-show="!open && unreadCount > 0"
-              class="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center"
+              class="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white text-xs font-bold rounded-full flex items-center justify-center tabular-nums"
               x-text="unreadCount > 9 ? '9+' : unreadCount"
               aria-label="Pesan belum dibaca">
         </span>

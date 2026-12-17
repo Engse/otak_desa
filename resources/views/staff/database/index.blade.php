@@ -34,9 +34,9 @@
 
     <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <x-ui.stat-card :value="number_format($stats['residents'], 0, ',', '.')" label="Penduduk aktif" icon="users" color="#1d6fd6" :href="$list()" />
-        <x-ui.stat-card :value="number_format($stats['families'], 0, ',', '.')" label="Kartu Keluarga" icon="home" color="#0fb4cf" :href="route('staff.database.keluarga.index')" />
-        <x-ui.stat-card :value="$stats['dusun']" label="Dusun" icon="map" color="#7c5cff" :href="route('staff.database.index').'#wilayah'" />
-        <x-ui.stat-card :value="$stats['rtrw']" label="Kombinasi RW/RT" icon="map-pin" color="#6366f1" :href="route('staff.database.index').'#wilayah'" />
+        <x-ui.stat-card :value="number_format($stats['families'], 0, ',', '.')" label="Kartu Keluarga" icon="home" color="#0284c7" :href="route('staff.database.keluarga.index')" />
+        <x-ui.stat-card :value="$stats['dusun']" label="Dusun" icon="map" color="#0f766e" :href="route('staff.database.index').'#wilayah'" />
+        <x-ui.stat-card :value="$stats['rtrw']" label="Kombinasi RW/RT" icon="map-pin" color="#334155" :href="route('staff.database.index').'#wilayah'" />
         <x-ui.stat-card :value="$stats['recent']" label="Diperbarui 7 hari terakhir" icon="clock" color="#0ea5e9" :href="$list(['updated_from' => now()->subDays(7)->toDateString()])" />
         <x-ui.stat-card :value="$stats['complete']" label="Data lengkap" icon="check-circle-2" color="#10b981" :href="$list(['quality' => 'complete'])" :hint="$pct.'% dari penduduk aktif'" />
         <x-ui.stat-card :value="$stats['needs_verification']" label="Perlu verifikasi" icon="shield-question" color="#f59e0b" :href="$list(['data_status' => 'needs_verification'])" />
@@ -48,7 +48,7 @@
     <div class="grid lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-6">
             <section id="wilayah" class="panel p-5" aria-labelledby="wilayah-title">
-                <h3 id="wilayah-title" class="font-display font-bold text-lg mb-1">Wilayah</h3>
+                <h3 id="wilayah-title" class="font-display font-semibold text-base mb-1">Wilayah</h3>
                 <p class="text-sm text-slate-500 mb-4">Sebaran penduduk aktif dan keluarga per dusun (dihitung dari database).</p>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
@@ -72,7 +72,7 @@
             </section>
 
             <section class="panel p-5" aria-labelledby="recent-title">
-                <h3 id="recent-title" class="font-display font-bold text-lg mb-4">Data terbaru diperbarui</h3>
+                <h3 id="recent-title" class="font-display font-semibold text-base mb-4">Data terbaru diperbarui</h3>
                 <ul class="divide-y divide-slate-100 dark:divide-white/10">
                     @forelse($recent as $resident)
                         <li class="py-2.5 flex items-center justify-between gap-3">
@@ -94,12 +94,12 @@
 
         <aside class="space-y-6">
             <section class="panel p-5" aria-labelledby="quality-title">
-                <h3 id="quality-title" class="font-display font-bold text-lg mb-3">Kelengkapan data</h3>
-                <div class="h-3 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden" role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Persentase data lengkap">
-                    <div class="h-full rounded-full" style="width: {{ $pct }}%; background: linear-gradient(90deg, #10b981, #22d3ee)"></div>
+                <h3 id="quality-title" class="font-display font-semibold text-base mb-3">Kelengkapan data</h3>
+                <div class="h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden" role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Persentase data lengkap">
+                    <div class="h-full rounded-full bg-emerald-600" style="width: {{ $pct }}%"></div>
                 </div>
-                <p class="text-sm mt-2"><strong>{{ $pct }}%</strong> penduduk aktif berdata lengkap ({{ $stats['complete'] }} dari {{ $stats['residents'] }}).</p>
-                <ul class="mt-4 text-sm space-y-1.5">
+                <p class="text-sm mt-2 tabular-nums"><strong>{{ $pct }}%</strong> penduduk aktif berdata lengkap ({{ $stats['complete'] }} dari {{ $stats['residents'] }}).</p>
+                <ul class="mt-4 text-sm space-y-1.5 tabular-nums">
                     <li class="flex justify-between"><span>KK tanpa kepala keluarga</span><strong>{{ $stats['families_without_head'] }}</strong></li>
                     <li class="flex justify-between"><span>KK tanpa anggota</span><strong>{{ $stats['families_without_members'] }}</strong></li>
                     <li class="flex justify-between"><span>RT/RW tidak sesuai KK</span><strong>{{ $stats['region_mismatch'] }}</strong></li>
@@ -108,7 +108,7 @@
             </section>
 
             <section class="panel p-5" aria-labelledby="activity-title">
-                <h3 id="activity-title" class="font-display font-bold text-lg mb-1">Aktivitas perubahan data</h3>
+                <h3 id="activity-title" class="font-display font-semibold text-base mb-1">Aktivitas perubahan data</h3>
                 <p class="text-xs text-slate-500 mb-3">Dari audit log. Hanya mencatat perubahan yang dilakukan melalui aplikasi ini.</p>
                 <ul class="space-y-3">
                     @forelse($activity as $log)

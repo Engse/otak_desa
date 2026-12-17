@@ -1,13 +1,12 @@
 {{-- Footer: identitas, tautan penting, kontak & jam pelayanan, media sosial. Data kontak dari config/portal.php. --}}
 <footer class="aurora mt-20" aria-label="Footer">
-    <div class="blob w-80 h-80 -top-24 left-1/4" style="background: rgba(29,111,214,.45)"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
         <div class="md:col-span-5">
             <div class="flex items-center gap-3 mb-4">
-                <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg" style="background: linear-gradient(135deg, var(--primary), var(--accent));"><i data-lucide="landmark" class="w-6 h-6"></i></span>
+                <span class="w-11 h-11 rounded-xl flex items-center justify-center text-white bg-gov-600"><i data-lucide="landmark" class="w-5 h-5"></i></span>
                 <div>
-                    <p class="font-display font-extrabold tracking-wide">{{ config('portal.name') }}</p>
-                    <p class="text-[11px] tracking-[0.16em] uppercase text-gov-300">{{ config('portal.district') }} · {{ config('portal.regency') }} · {{ config('portal.province') }}</p>
+                    <p class="font-display font-bold tracking-wide">{{ config('portal.name') }}</p>
+                    <p class="text-xs font-medium tracking-wider uppercase text-gov-300">{{ config('portal.district') }} · {{ config('portal.regency') }} · {{ config('portal.province') }}</p>
                 </div>
             </div>
             <p class="text-sm text-gov-200 leading-relaxed max-w-md">
@@ -40,10 +39,10 @@
         <div class="md:col-span-4">
             <h4 class="text-sm font-bold tracking-wide mb-4 text-white">Kontak &amp; Jam Pelayanan</h4>
             <ul class="space-y-3 text-sm text-gov-200">
-                <li class="flex gap-3"><i data-lucide="map-pin" class="w-4 h-4 mt-0.5 flex-shrink-0 text-accent-500"></i><span>{{ config('portal.address') }}</span></li>
-                <li class="flex gap-3"><i data-lucide="phone" class="w-4 h-4 mt-0.5 flex-shrink-0 text-accent-500"></i><span>{{ config('portal.phone') }}</span></li>
-                <li class="flex gap-3"><i data-lucide="mail" class="w-4 h-4 mt-0.5 flex-shrink-0 text-accent-500"></i><span>{{ config('portal.email') }}</span></li>
-                <li class="flex gap-3"><i data-lucide="clock" class="w-4 h-4 mt-0.5 flex-shrink-0 text-accent-500"></i><span>{{ config('portal.service_hours') }}</span></li>
+                <li class="flex gap-3"><i data-lucide="map-pin" class="w-4 h-4 mt-0.5 flex-shrink-0 text-sky-300"></i><span>{{ config('portal.address') }}</span></li>
+                <li class="flex gap-3"><i data-lucide="phone" class="w-4 h-4 mt-0.5 flex-shrink-0 text-sky-300"></i><span>{{ config('portal.phone') }}</span></li>
+                <li class="flex gap-3"><i data-lucide="mail" class="w-4 h-4 mt-0.5 flex-shrink-0 text-sky-300"></i><span>{{ config('portal.email') }}</span></li>
+                <li class="flex gap-3"><i data-lucide="clock" class="w-4 h-4 mt-0.5 flex-shrink-0 text-sky-300"></i><span>{{ config('portal.service_hours') }}</span></li>
             </ul>
         </div>
     </div>

@@ -49,14 +49,14 @@
          class="ai-fab z-40">
         <button type="button"
                 @click="openWidget()"
-                class="btn btn-glow flex items-center gap-2.5 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200 group"
+                class="btn btn-glow flex items-center gap-2.5 shadow-lg transition-all duration-200 group"
                 aria-label="Tanya AI Desa">
             <span class="relative flex items-center justify-center">
-                <i data-lucide="sparkles" class="w-4 h-4 text-[#061528] group-hover:rotate-12 transition-transform duration-300"></i>
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#0a2540]"></i>
                 <span x-show="messages.length > 0" x-cloak
-                      class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white ring-2 ring-emerald-300/50 animate-pulse"></span>
+                      class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
             </span>
-            <span class="font-bold text-sm text-[#04213a]">Tanya AI Desa</span>
+            <span class="font-semibold text-sm text-[#0a2540]">Tanya AI Desa</span>
         </button>
     </div>
 
@@ -69,7 +69,7 @@
          x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 translate-y-6 scale-95"
-         class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 w-[calc(100vw-1.5rem)] sm:w-[420px] md:w-[450px] h-[580px] max-h-[85vh] z-50 flex flex-col rounded-3xl shadow-2xl border border-white/20 bg-[#071326]/95 backdrop-blur-2xl overflow-hidden text-white"
+         class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 w-[calc(100vw-1.5rem)] sm:w-[420px] md:w-[450px] h-[580px] max-h-[85vh] z-50 flex flex-col rounded-xl shadow-xl border border-slate-700 bg-[#0a2540] overflow-hidden text-white"
          role="dialog"
          aria-modal="true"
          aria-labelledby="ai-popup-heading">
@@ -77,23 +77,23 @@
         {{-- Header Pop-up --}}
         <div class="aurora px-4 py-3.5 border-b border-white/10 flex items-center justify-between flex-shrink-0 select-none">
             <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl glass-dark flex items-center justify-center flex-shrink-0 border border-white/20 shadow-inner">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-accent-400"></i>
+                <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0 border border-white/15">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
                 </span>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h2 id="ai-popup-heading" class="font-display font-bold text-sm text-white truncate">Tanya AI Desa</h2>
+                        <h2 id="ai-popup-heading" class="font-display font-semibold text-sm text-white truncate">Tanya AI Desa</h2>
                         @if($isKades)
-                            <span class="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">Kades</span>
+                            <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/30">Kades</span>
                         @elseif($isStaff)
-                            <span class="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30">Perangkat</span>
+                            <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-500/30">Perangkat</span>
                         @else
-                            <span class="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Warga</span>
+                            <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/30">Warga</span>
                         @endif
                     </div>
-                    <p class="text-[11px] text-gov-200 flex items-center gap-1.5 truncate">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>Asisten Cerdas &bull; Data & Dokumen Desa</span>
+                    <p class="text-xs text-gov-200 flex items-center gap-1.5 truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span>Asisten Informasi &amp; Dokumen Desa</span>
                     </p>
                 </div>
             </div>
@@ -131,13 +131,13 @@
         </div>
 
         {{-- Body Chat (Scrollable) --}}
-        <div class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-900/60 scroll-smooth" x-ref="scrollContainer">
+        <div class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-900 scroll-smooth" x-ref="scrollContainer">
             {{-- Pesan sambutan awal bot --}}
             <div class="flex gap-2.5">
-                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-gov-600 to-accent-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                <span class="w-8 h-8 rounded-full bg-gov-600 text-white flex items-center justify-center flex-shrink-0">
                     <i data-lucide="bot" class="w-4 h-4"></i>
                 </span>
-                <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-slate-100 max-w-[88%] leading-relaxed shadow-sm">
+                <div class="bg-white/10 border border-white/10 rounded-xl rounded-tl-sm px-3.5 py-2.5 text-sm font-normal text-slate-100 max-w-[88%] leading-relaxed">
                     {{ $greeting }}
                 </div>
             </div>
@@ -145,14 +145,14 @@
             {{-- Saran pertanyaan jika belum ada chat --}}
             <template x-if="messages.length === 0">
                 <div class="pt-2">
-                    <p class="text-[11px] font-semibold text-accent-300 uppercase tracking-wider mb-2 px-1 flex items-center gap-1.5">
+                    <p class="text-xs font-medium text-sky-300 uppercase tracking-wider mb-2 px-1 flex items-center gap-1.5">
                         <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Pertanyaan Cepat:
                     </p>
                     <div class="flex flex-col gap-1.5">
                         @foreach(array_slice($suggested, 0, 4) as $example)
                             <button type="button"
                                     @click="input = {{ \Illuminate\Support\Js::from($example) }}; send()"
-                                    class="text-left text-xs rounded-xl bg-white/5 border border-white/10 hover:border-accent-400/50 hover:bg-white/10 px-3 py-2 text-gov-200 hover:text-white transition-all duration-150 leading-snug">
+                                    class="text-left text-xs font-medium rounded-lg bg-white/5 border border-white/10 hover:border-sky-400/50 hover:bg-white/10 px-3 py-2 text-gov-200 hover:text-white transition leading-snug">
                                 &bull; {{ $example }}
                             </button>
                         @endforeach
@@ -163,22 +163,22 @@
             {{-- Daftar Riwayat Pesan --}}
             <template x-for="(msg, index) in messages" :key="index">
                 <div class="flex gap-2.5" :class="msg.role === 'user' ? 'flex-row-reverse' : ''">
-                    <span class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-md text-xs font-bold"
-                          :class="msg.role === 'user' ? 'bg-gov-700 border border-white/20' : (msg.error ? 'bg-red-600' : 'bg-gradient-to-br from-gov-600 to-accent-500')">
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white text-xs font-bold"
+                          :class="msg.role === 'user' ? 'bg-gov-700 border border-white/20' : (msg.error ? 'bg-red-600' : 'bg-gov-600')">
                         <i :data-lucide="msg.role === 'user' ? 'user' : (msg.error ? 'alert-triangle' : 'bot')" class="w-4 h-4"></i>
                     </span>
-                    <div class="rounded-2xl px-3.5 py-2.5 text-xs max-w-[88%] leading-relaxed shadow-sm"
-                         :class="msg.role === 'user' ? 'bg-gradient-to-r from-gov-600 to-[#1d6fd6] text-white rounded-tr-sm font-medium' : (msg.error ? 'bg-red-950/70 border border-red-500/50 text-red-200 rounded-tl-sm' : 'bg-white/10 border border-white/10 text-slate-100 rounded-tl-sm')">
+                    <div class="rounded-xl px-3.5 py-2.5 text-sm font-normal max-w-[88%] leading-relaxed"
+                         :class="msg.role === 'user' ? 'bg-gov-600 text-white rounded-tr-sm' : (msg.error ? 'bg-red-950/70 border border-red-500/50 text-red-200 rounded-tl-sm' : 'bg-white/10 border border-white/10 text-slate-100 rounded-tl-sm')">
 
                         {{-- Badge tipe sumber --}}
                         <template x-if="['rag', 'database', 'service', 'llm_general'].includes(msg.source_type) && msg.role === 'assistant' && !msg.error">
                             <div class="mb-1.5">
-                                <span class="inline-flex items-center gap-1 text-[9px] font-semibold px-2 py-0.5 rounded-full border"
+                                <span class="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md border"
                                       :class="{
-                                          'bg-blue-500/20 text-blue-300 border-blue-400/30': msg.source_type === 'rag',
-                                          'bg-emerald-500/20 text-emerald-300 border-emerald-400/30': msg.source_type === 'database',
-                                          'bg-amber-500/20 text-amber-300 border-amber-400/30': msg.source_type === 'service',
-                                          'bg-purple-500/20 text-purple-300 border-purple-400/30': msg.source_type === 'llm_general'
+                                          'bg-blue-500/20 text-blue-200 border-blue-400/30': msg.source_type === 'rag',
+                                          'bg-emerald-500/20 text-emerald-200 border-emerald-400/30': msg.source_type === 'database',
+                                          'bg-amber-500/20 text-amber-200 border-amber-400/30': msg.source_type === 'service',
+                                          'bg-slate-500/20 text-slate-200 border-slate-400/30': msg.source_type === 'llm_general'
                                       }">
                                     <template x-if="msg.source_type === 'rag'"><span>📄 Dokumen Desa</span></template>
                                     <template x-if="msg.source_type === 'database'"><span>📊 Data Aktual Database</span></template>
@@ -193,16 +193,16 @@
                         {{-- Rujukan Dokumen RAG --}}
                         <template x-if="msg.sources && msg.sources.length">
                             <div class="mt-2.5 pt-2 border-t border-white/10 space-y-1.5">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-accent-300">Rujukan Dokumen</p>
+                                <p class="text-xs font-medium uppercase tracking-wider text-sky-300">Rujukan Dokumen</p>
                                 <template x-for="source in msg.sources" :key="source.title">
                                     <a :href="source.url || '#'" target="_blank"
                                        class="block rounded-lg bg-white/5 hover:bg-white/10 p-2 transition border border-white/5">
-                                        <span class="flex items-center gap-1 text-[11px] font-semibold text-accent-300 hover:underline">
+                                        <span class="flex items-center gap-1 text-xs font-semibold text-sky-300 hover:underline">
                                             <i data-lucide="file-text" class="w-3 h-3 flex-shrink-0"></i>
                                             <span x-text="source.title" class="truncate"></span>
                                         </span>
-                                        <span class="block text-[10px] text-gov-300 mt-0.5" x-text="[source.category, source.year ? 'tahun ' + source.year : null, source.page ? 'hal. ' + source.page : null].filter(Boolean).join(' · ')"></span>
-                                        <span class="block text-[10px] text-slate-300 mt-0.5 italic line-clamp-2" x-show="source.excerpt" x-text="source.excerpt"></span>
+                                        <span class="block text-xs text-gov-300 mt-0.5" x-text="[source.category, source.year ? 'tahun ' + source.year : null, source.page ? 'hal. ' + source.page : null].filter(Boolean).join(' · ')"></span>
+                                        <span class="block text-xs text-slate-300 mt-0.5 italic line-clamp-2" x-show="source.excerpt" x-text="source.excerpt"></span>
                                     </a>
                                 </template>
                             </div>
@@ -213,14 +213,14 @@
 
             {{-- Indikator Mengetik --}}
             <div class="flex gap-2.5" x-show="loading" x-cloak>
-                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-gov-600 to-accent-500 text-white flex items-center justify-center shadow-md">
+                <span class="w-8 h-8 rounded-full bg-gov-600 text-white flex items-center justify-center">
                     <i data-lucide="bot" class="w-4 h-4"></i>
                 </span>
-                <div class="bg-white/10 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-3 shadow-sm">
+                <div class="bg-white/10 border border-white/10 rounded-xl rounded-tl-sm px-3.5 py-3">
                     <span class="flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 bg-accent-400 rounded-full animate-bounce"></span>
-                        <span class="w-1.5 h-1.5 bg-accent-400 rounded-full animate-bounce" style="animation-delay:150ms"></span>
-                        <span class="w-1.5 h-1.5 bg-accent-400 rounded-full animate-bounce" style="animation-delay:300ms"></span>
+                        <span class="w-1.5 h-1.5 bg-sky-300 rounded-full animate-bounce"></span>
+                        <span class="w-1.5 h-1.5 bg-sky-300 rounded-full animate-bounce" style="animation-delay:150ms"></span>
+                        <span class="w-1.5 h-1.5 bg-sky-300 rounded-full animate-bounce" style="animation-delay:300ms"></span>
                     </span>
                 </div>
             </div>
@@ -234,18 +234,18 @@
                        type="text"
                        maxlength="1000"
                        placeholder="Ketik pertanyaan atau syarat layanan..."
-                       class="flex-1 rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition"
+                       class="flex-1 rounded-lg bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent transition"
                        :disabled="loading">
                 <button type="submit"
-                        class="btn btn-glow !px-3.5 !py-2.5 rounded-xl flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="btn btn-glow !px-3.5 !py-2.5 rounded-lg flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                         :disabled="loading || !input.trim()"
                         aria-label="Kirim Pesan">
                     <i data-lucide="send" class="w-4 h-4"></i>
                 </button>
             </form>
-            <div class="flex items-center justify-between mt-2 px-1 text-[10px] text-gov-300">
-                <span>Tekan <kbd class="px-1 py-0.5 rounded bg-white/10 font-mono text-[9px]">Enter</kbd> untuk kirim</span>
-                <button type="button" @click="expandToFull()" class="hover:text-accent-300 underline flex items-center gap-1">
+            <div class="flex items-center justify-between mt-2 px-1 text-xs font-medium text-gov-300">
+                <span>Tekan <kbd class="px-1 py-0.5 rounded bg-white/10 font-mono text-xs">Enter</kbd> untuk kirim</span>
+                <button type="button" @click="expandToFull()" class="hover:text-sky-300 underline flex items-center gap-1">
                     Buka halaman penuh <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
                 </button>
             </div>

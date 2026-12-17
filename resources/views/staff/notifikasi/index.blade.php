@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-    <div><h2 class="font-display text-2xl font-extrabold">Notifikasi</h2><p class="text-sm text-slate-500">Berita menunggu review, pengaduan & permohonan baru, tugas mendekati tenggat.</p></div>
+    <div><h2 class="font-display text-2xl font-bold">Notifikasi</h2><p class="text-sm text-slate-500">Berita menunggu review, pengaduan &amp; permohonan baru, tugas mendekati tenggat.</p></div>
     <form method="POST" action="{{ route('staff.notifikasi.read-all') }}">@csrf<button class="btn-s btn-s-outline">Tandai semua dibaca</button></form>
 </div>
 

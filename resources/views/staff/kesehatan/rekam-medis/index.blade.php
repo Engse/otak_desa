@@ -204,7 +204,7 @@
                                 <td class="px-4 py-3 max-w-xs">
                                     <p class="text-slate-700 dark:text-slate-200 line-clamp-2">{{ $record->chief_complaint }}</p>
                                     @if($record->vital_signs)
-                                        <p class="text-[11px] text-slate-400 line-clamp-1 mt-0.5" title="{{ $record->vital_signs }}">{{ $record->vital_signs }}</p>
+                                        <p class="text-xs font-medium text-slate-400 line-clamp-1 mt-0.5" title="{{ $record->vital_signs }}">{{ $record->vital_signs }}</p>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">

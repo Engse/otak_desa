@@ -31,7 +31,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-            <h2 class="font-display text-2xl font-extrabold">{{ $isNew ? 'BUAT BERITA' : 'Edit Berita' }}</h2>
+            <h2 class="font-display text-2xl font-bold">{{ $isNew ? 'BUAT BERITA' : 'Edit Berita' }}</h2>
             <p class="text-sm text-slate-500">Ketik berita seperti di aplikasi pesan. Tidak perlu paham HTML.</p>
         </div>
         <div class="flex items-center gap-2">
@@ -40,7 +40,7 @@
         </div>
     </div>
 
-    <div x-show="restoreOffer" x-cloak class="mb-5 rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-4 text-sm flex flex-wrap items-center justify-between gap-3">
+    <div x-show="restoreOffer" x-cloak class="mb-5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 p-4 text-sm flex flex-wrap items-center justify-between gap-3">
         <span>Ditemukan draft otomatis yang belum tersimpan di server. Pulihkan?</span>
         <span class="flex gap-2"><button type="button" @click="restore()" class="btn-s btn-s-primary !py-1.5">Pulihkan</button><button type="button" @click="discardRestore()" class="btn-s btn-s-outline !py-1.5">Abaikan</button></span>
     </div>
@@ -56,7 +56,7 @@
                 </div>
 
                 <div class="ai-panel p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div><p class="font-display font-bold text-violet-700 dark:text-violet-300">✨ Bantuan AI</p><p class="text-xs text-slate-500">Cukup isi poin kegiatan; AI membuat <strong>draft</strong>. Anda tetap meninjau sebelum menerbitkan.</p></div>
+                    <div><p class="font-display font-semibold text-base text-slate-800 dark:text-slate-100">Bantuan AI</p><p class="text-xs font-medium text-slate-500">Cukup isi poin kegiatan; AI membuat <strong>draft</strong>. Anda tetap meninjau sebelum menerbitkan.</p></div>
                     <button type="button" @click="aiOpen = true" class="btn-s btn-s-ai"><i data-lucide="sparkles" class="w-4 h-4"></i> Bantu Buat Berita</button>
                 </div>
 
@@ -114,7 +114,7 @@
                 <div class="pt-3 border-t border-slate-100 dark:border-white/10">
                     <label for="published_at" class="block text-sm font-semibold mb-1.5">Tanggal tayang <span class="text-slate-400 font-normal">(kosong = sekarang)</span></label>
                     <input id="published_at" type="datetime-local" name="published_at" value="{{ old('published_at', optional($news->published_at)->format('Y-m-d\TH:i')) }}" class="w-full rounded-xl border border-slate-200 dark:border-white/10 dark:bg-slate-900/50 px-3 py-2.5 text-sm">
-                    <p class="text-[11px] text-slate-400 mt-1">Isi tanggal masa depan untuk menjadwalkan tayang.</p>
+                    <p class="text-xs font-medium text-slate-400 mt-1">Isi tanggal masa depan untuk menjadwalkan tayang.</p>
                 </div>
             </div>
 
@@ -142,7 +142,7 @@
                         <button type="button" @click="openMedia('main')" class="btn-s btn-s-outline !py-1.5 text-xs">Dari Media Library</button>
                         <button type="button" x-show="photoUrl" @click="clearPhoto()" class="btn-s btn-s-danger !py-1.5 text-xs">Hapus</button>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-2">JPG/PNG/WEBP/GIF, maks 4 MB. Thumbnail dibuat otomatis.</p>
+                    <p class="text-xs font-medium text-slate-400 mt-2">JPG/PNG/WEBP/GIF, maks 4 MB. Thumbnail dibuat otomatis.</p>
                 </div>
                 @error('photo')<p class="text-sm text-red-500 mt-1">{{ $message }}</p>@enderror
                 <div class="grid gap-3 mt-3">
@@ -166,7 +166,7 @@
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" @click="aiOpen = false"></div>
         <div class="relative panel w-full max-w-3xl max-h-[92vh] overflow-y-auto scroll-thin">
             <div class="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between sticky top-0 bg-white dark:bg-[#0d1a2d] z-10">
-                <p class="font-display font-bold text-lg">✨ Buat Berita dengan AI</p>
+                <p class="font-display font-semibold text-base">Buat Berita dengan AI</p>
                 <button type="button" @click="aiOpen = false" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Tutup">×</button>
             </div>
             <div class="p-6 space-y-4">
@@ -184,9 +184,9 @@
                 <button type="button" @click="generateAi()" :disabled="aiLoading" class="btn-s btn-s-ai"><i data-lucide="wand-2" class="w-4 h-4"></i> <span x-text="aiLoading ? 'Membuat draft…' : 'Generate Draft'"></span></button>
 
                 <template x-if="aiResult">
-                    <div class="rounded-2xl border border-violet-200 bg-violet-50/50 dark:bg-white/5 dark:border-white/10 p-5 space-y-3">
-                        <p class="text-xs font-semibold text-violet-600">DRAFT — <span x-text="aiResult.is_mock ? 'dibuat dengan template (mode mock, tanpa API key)' : 'dibuat oleh ' + aiResult.provider"></span></p>
-                        <p class="font-display font-bold text-lg" x-text="aiResult.title"></p>
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 p-5 space-y-3">
+                        <p class="text-xs font-semibold text-sky-700 dark:text-sky-300">DRAFT — <span x-text="aiResult.is_mock ? 'dibuat dengan template (mode mock, tanpa API key)' : 'dibuat oleh ' + aiResult.provider"></span></p>
+                        <p class="font-display font-semibold text-base" x-text="aiResult.title"></p>
                         <div class="prose-desa text-sm max-h-56 overflow-y-auto" x-html="aiResult.content"></div>
                         <dl class="text-xs text-slate-500 space-y-1">
                             <div><dt class="inline font-semibold">Ringkasan:</dt> <dd class="inline" x-text="aiResult.summary"></dd></div>
@@ -220,7 +220,7 @@
                     <template x-for="item in mediaItems" :key="item.id">
                         <button type="button" @click="pickMedia(item)" class="group relative aspect-[4/3] rounded-xl overflow-hidden ring-1 ring-slate-200 dark:ring-white/10 hover:ring-4 hover:ring-sky-400/50 transition">
                             <img :src="item.url" :alt="item.alt || item.name" loading="lazy" class="w-full h-full object-cover">
-                            <span class="absolute inset-x-0 bottom-0 p-1.5 text-[10px] text-white bg-gradient-to-t from-black/70 to-transparent truncate" x-text="item.name"></span>
+                            <span class="absolute inset-x-0 bottom-0 p-1.5 text-xs font-medium text-white bg-gradient-to-t from-black/70 to-transparent truncate" x-text="item.name"></span>
                         </button>
                     </template>
                 </div>
@@ -233,11 +233,11 @@
     {{-- ============ MODAL: PRATINJAU ============ --}}
     <div x-show="previewOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Pratinjau berita">
         <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" @click="previewOpen = false"></div>
-        <div class="relative bg-white text-slate-800 rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl p-8">
+        <div class="relative bg-white text-slate-800 rounded-xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-xl p-8">
             <button type="button" @click="previewOpen = false" class="absolute top-4 right-4 w-9 h-9 rounded-full hover:bg-slate-100" aria-label="Tutup">×</button>
-            <p class="text-xs font-bold tracking-widest text-sky-600 uppercase">Pratinjau tampilan warga</p>
-            <h1 class="font-display text-3xl font-extrabold mt-2" x-text="title || 'Judul berita'"></h1>
-            <img x-show="photoUrl" :src="photoUrl" alt="" class="w-full rounded-2xl mt-5">
+            <p class="text-xs font-medium tracking-wider text-sky-600 uppercase">Pratinjau tampilan warga</p>
+            <h1 class="font-display text-2xl font-bold mt-2" x-text="title || 'Judul berita'"></h1>
+            <img x-show="photoUrl" :src="photoUrl" alt="" class="w-full rounded-xl mt-5">
             <div class="prose-desa mt-6" x-html="previewHtml"></div>
         </div>
     </div>

@@ -22,7 +22,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/staff.css') }}">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -31,10 +31,10 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { display: ['"Plus Jakarta Sans"', 'sans-serif'], sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+                    fontFamily: { display: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'], sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
                     colors: {
                         desa: { dark: '#0a2540', darker: '#061528', gray: '#9db6cf', blue: '#1d6fd6' },
-                        accent: { 400: '#4be0f5', 500: '#22d3ee', 600: '#0fb4cf' },
+                        accent: { 400: '#38bdf8', 500: '#0284c7', 600: '#0369a1' },
                     },
                 },
             },

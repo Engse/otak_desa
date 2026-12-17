@@ -179,7 +179,7 @@
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <span class="font-medium text-slate-700 dark:text-slate-200">{{ $dateObj->translatedFormat('d M Y') }}</span>
                                     @if($isUpcoming)
-                                        <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">Akan Datang</span>
+                                        <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">Akan Datang</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-slate-600 dark:text-slate-300">{{ $service->location }}</td>
@@ -191,7 +191,7 @@
                                 <td class="px-4 py-3 tabular-nums text-slate-600 dark:text-slate-300">
                                     {{ $totalParticipants }} pemeriksaan
                                     @if($service->child_growth_records_count > 0 || $service->elderly_health_records_count > 0)
-                                        <span class="block text-[11px] text-slate-400">
+                                        <span class="block text-xs font-medium text-slate-400">
                                             ({{ $service->child_growth_records_count }} balita, {{ $service->elderly_health_records_count }} lansia)
                                         </span>
                                     @endif

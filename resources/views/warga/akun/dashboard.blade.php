@@ -10,7 +10,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <p class="kicker">Akun Warga</p>
-            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-gov-800 mt-1">Halo, {{ $user->name }}</h2>
+            <h2 class="font-display text-2xl font-bold text-gov-800 mt-1">Halo, {{ $user->name }}</h2>
             <p class="text-sm text-slate-500 mt-1">{{ $user->email }}
                 @if($user->hasVerifiedEmail())
                     <span class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-0.5"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Terverifikasi</span>
@@ -27,7 +27,7 @@
     </div>
 
     @unless($user->hasVerifiedEmail())
-        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-5 flex flex-wrap items-center justify-between gap-4">
             <p class="text-sm text-amber-800 max-w-2xl"><strong>Verifikasi email Anda.</strong> Balasan dan pembaruan dari desa baru dikirim ke email setelah alamat <strong>{{ $user->email }}</strong> terverifikasi. Buka email dari kami dan klik tautannya.</p>
             <form action="{{ route('warga.verification.send') }}" method="POST">@csrf
                 <button type="submit" class="btn btn-outline"><i data-lucide="mail" class="w-4 h-4"></i> Kirim ulang email verifikasi</button>
@@ -37,7 +37,7 @@
 
     <div class="grid lg:grid-cols-2 gap-6">
         <section class="card p-6">
-            <h3 class="font-display font-bold text-gov-800 text-lg">Pengaduan Saya</h3>
+            <h3 class="font-display font-semibold text-gov-800 text-base">Pengaduan Saya</h3>
             <div class="mt-4 divide-y divide-slate-100">
                 @forelse($complaints as $complaint)
                     <a href="{{ route('warga.pengaduan.show', $complaint) }}" class="flex items-start justify-between gap-3 py-3 hover:bg-gov-50/60 -mx-2 px-2 rounded-xl">
@@ -55,7 +55,7 @@
         </section>
 
         <section class="card p-6">
-            <h3 class="font-display font-bold text-gov-800 text-lg">Permohonan Surat Saya</h3>
+            <h3 class="font-display font-semibold text-gov-800 text-base">Permohonan Surat Saya</h3>
             <div class="mt-4 divide-y divide-slate-100">
                 @forelse($letters as $letter)
                     <a href="{{ route('warga.surat.show', $letter) }}" class="flex items-start justify-between gap-3 py-3 hover:bg-gov-50/60 -mx-2 px-2 rounded-xl">
@@ -74,7 +74,7 @@
     </div>
 
     <section class="card p-6">
-        <h3 class="font-display font-bold text-gov-800 text-lg">Notifikasi Terbaru</h3>
+        <h3 class="font-display font-semibold text-gov-800 text-base">Notifikasi Terbaru</h3>
         <div class="mt-4 space-y-2">
             @forelse($notifications as $notification)
                 <a href="{{ $notification->data['url'] ?? '#' }}" class="block rounded-xl border border-gov-100 p-3 text-sm hover:border-gov-500 {{ $notification->read_at ? '' : 'bg-gov-50/70' }}">

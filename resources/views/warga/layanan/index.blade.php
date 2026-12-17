@@ -9,7 +9,7 @@
                     <span class="icon-chip"><i data-lucide="file-text" class="w-5 h-5"></i></span>
                     <span class="chip"><i data-lucide="timer" class="w-3 h-3"></i> {{ $type->processing_days }} hari kerja</span>
                 </div>
-                <h2 class="font-display font-bold text-gov-800 mt-4">{{ $type->name }}</h2>
+                <h2 class="font-display text-base font-semibold text-gov-800 mt-4">{{ $type->name }}</h2>
                 <p class="text-sm text-slate-500 mt-1">{{ $type->description }}</p>
                 <p class="text-xs font-semibold text-gov-700 mt-4">Persyaratan</p>
                 <ul class="mt-1 text-sm text-slate-600 space-y-1 flex-1">

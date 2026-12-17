@@ -220,7 +220,7 @@
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <span class="font-medium text-slate-700 dark:text-slate-200">{{ $checkupDate->translatedFormat('d M Y') }}</span>
                                     @if($record->posyanduService)
-                                        <span class="block text-[11px] text-slate-400 truncate max-w-[180px]" title="{{ $record->posyanduService->title }}">
+                                        <span class="block text-xs font-medium text-slate-400 truncate max-w-[180px]" title="{{ $record->posyanduService->title }}">
                                             {{ $record->posyanduService->title }}
                                         </span>
                                     @endif

@@ -13,20 +13,20 @@
 
 @section('content')
 <section class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
-    <div class="text-center mb-12">
-        <h1 class="font-display text-3xl font-bold text-gov-900">Visi & Misi Desa</h1>
-        <p class="text-gov-500 mt-2">Arah dan tujuan pembangunan desa untuk periode berjalan.</p>
+    <div class="text-center mb-10">
+        <h1 class="font-display text-2xl font-bold text-gov-900">Visi &amp; Misi Desa</h1>
+        <p class="text-sm text-gov-500 mt-2">Arah dan tujuan pembangunan desa untuk periode berjalan.</p>
     </div>
 
-    <div class="bg-gov-700 text-white rounded-2xl p-10 text-center mb-10">
-        <i data-lucide="target" class="w-8 h-8 text-gold-400 mx-auto mb-4"></i>
-        <h2 class="font-display font-semibold text-sm uppercase tracking-wide text-gold-400 mb-3">Visi</h2>
-        <p class="text-xl font-medium leading-relaxed max-w-2xl mx-auto">
+    <div class="bg-gov-700 text-white rounded-xl p-8 text-center mb-10">
+        <i data-lucide="target" class="w-8 h-8 text-gold-400 mx-auto mb-3"></i>
+        <h2 class="font-display font-semibold text-xs uppercase tracking-wide text-gold-400 mb-3">Visi</h2>
+        <p class="text-lg font-medium leading-relaxed max-w-2xl mx-auto">
             "{{ $profile->vision ?? 'Belum tersedia - silakan lengkapi lewat menu Profil Desa di panel staff.' }}"
         </p>
     </div>
 
-    <h2 class="font-display font-bold text-xl text-gov-900 mb-6 text-center">Misi</h2>
+    <h2 class="font-display font-semibold text-base text-gov-900 mb-6 text-center">Misi</h2>
     <div class="grid sm:grid-cols-2 gap-5">
         @forelse(($profile->missions ?? []) as $i => $misi)
             <div class="flex items-start gap-4 bg-gov-50 rounded-xl p-6">
