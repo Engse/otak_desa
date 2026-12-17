@@ -7,24 +7,6 @@ use App\Models\StaffRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * RBAC: izin per modul + pemetaan jabatan -> izin. Kepala Desa juga memegang
- * semua izin secara kode (User::hasPermission).
- *
- * Privasi data kependudukan:
- *  - PPID sengaja TIDAK diberi resident.view.
- *  - NIK & No. KK LENGKAP hanya untuk pemegang resident.sensitive (bukan Admin Sistem, bukan
- *    Staff Pelayanan); selain itu tampil tersamarkan.
- *  - Operator Sistem Informasi Desa (= "Operator Database") DIBERI akses Database Desa karena
- *    itulah tugas utamanya; sebelumnya sengaja dikecualikan sebelum modul Database Desa ada.
- *
- * Pemetaan nama izin pada master prompt -> slug yang dipakai (slug lama dipertahankan agar
- * route/test existing tidak rusak): residents.view=resident.view, residents.update=resident.edit,
- * residents.create=resident.create, residents.export=resident.export,
- * documents.view|upload|delete=document.view|upload|delete, complaints.*=complaint.manage,
- * letters.*=service.manage, programs.*|budgets.*=monitoring.manage, news.*=news.*,
- * users.manage|roles.manage=sama, audit.view=sama, ai.use=sama, reports.export=reports.view.
- */
 class PermissionSeeder extends Seeder
 {
     public function run(): void
@@ -57,10 +39,33 @@ class PermissionSeeder extends Seeder
             ['name' => 'Melihat audit log', 'slug' => 'audit.view', 'module' => 'sistem'],
             ['name' => 'Mengelola pengguna', 'slug' => 'users.manage', 'module' => 'sistem'],
             ['name' => 'Melihat role & izin', 'slug' => 'roles.manage', 'module' => 'sistem'],
+            ['name' => 'Melihat data pertanian & prediksi panen', 'slug' => 'agriculture.view', 'module' => 'pertanian'],
+            ['name' => 'Mengelola lahan, poktan & log pertanian', 'slug' => 'agriculture.manage', 'module' => 'pertanian'],
+            ['name' => 'Mengelola harga komoditas desa', 'slug' => 'commodity.manage', 'module' => 'komoditas'],
+            ['name' => 'Melihat bank sampah & laporan lingkungan', 'slug' => 'environment.view', 'module' => 'lingkungan'],
+            ['name' => 'Mengelola bank sampah, jadwal & laporan lingkungan', 'slug' => 'environment.manage', 'module' => 'lingkungan'],
         ];
 
+        $nextId = (int) Permission::max('id') + 1;
+
         foreach ($permissions as $permission) {
-            Permission::updateOrCreate(['slug' => $permission['slug']], $permission);
+            $existing = Permission::where('slug', $permission['slug'])->first();
+
+            if ($existing) {
+                $existing->update([
+                    'name'   => $permission['name'],
+                    'module' => $permission['module'],
+                ]);
+            } else {
+                DB::table('permissions')->insert([
+                    'id'         => $nextId++,
+                    'name'       => $permission['name'],
+                    'slug'       => $permission['slug'],
+                    'module'     => $permission['module'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
         }
 
         // Bersihkan izin lama versi sebelumnya yang tidak dipakai lagi.
@@ -78,13 +83,13 @@ class PermissionSeeder extends Seeder
             'admin' => $except(['news.publish', 'resident.sensitive', 'mail.approve']),
             'sekretaris-desa' => $except(['news.publish', 'news.delete', 'users.manage', 'roles.manage']),
             'kaur-keuangan' => ['dashboard.view', 'document.view', 'monitoring.manage', 'reports.view', 'ai.use'],
-            'kaur-umum-perencanaan' => ['dashboard.view', 'document.upload', 'document.view', 'monitoring.manage', 'reports.view', 'ai.use', 'news.review', 'mail.view', 'mail.manage'],
+            'kaur-umum-perencanaan' => ['dashboard.view', 'document.upload', 'document.view', 'monitoring.manage', 'reports.view', 'ai.use', 'news.review', 'mail.view', 'mail.manage', 'agriculture.view', 'commodity.manage', 'environment.view'],
             'kasi-pemerintahan' => ['dashboard.view', 'document.view', 'resident.view', 'resident.edit', 'resident.create', 'resident.export', 'resident.sensitive', 'service.manage', 'ai.use', 'mail.view'],
-            'kasi-kesra-pelayanan' => ['dashboard.view', 'service.manage', 'complaint.manage', 'resident.view', 'resident.edit', 'document.view', 'ai.use', 'mail.view'],
+            'kasi-kesra-pelayanan' => ['dashboard.view', 'service.manage', 'complaint.manage', 'resident.view', 'resident.edit', 'document.view', 'ai.use', 'mail.view', 'environment.view', 'environment.manage'],
             'operator-sid' => ['dashboard.view', 'document.upload', 'document.view', 'reports.view', 'ai.use', 'resident.view', 'resident.edit', 'resident.create', 'resident.export', 'resident.import', 'resident.sensitive'],
-            'staff-pelayanan' => ['dashboard.view', 'service.manage', 'complaint.manage', 'document.view', 'resident.view', 'ai.use'],
+            'staff-pelayanan' => ['dashboard.view', 'service.manage', 'complaint.manage', 'document.view', 'resident.view', 'ai.use', 'commodity.manage', 'environment.view', 'environment.manage'],
             'staff-administrasi' => ['dashboard.view', 'document.upload', 'document.view', 'resident.view', 'resident.edit', 'resident.create', 'reports.view', 'ai.use', 'news.review', 'mail.view', 'mail.manage'],
-            'staff-pembangunan' => ['dashboard.view', 'monitoring.manage', 'document.upload', 'document.view', 'reports.view', 'ai.use'],
+            'staff-pembangunan' => ['dashboard.view', 'monitoring.manage', 'document.upload', 'document.view', 'reports.view', 'ai.use', 'agriculture.view', 'agriculture.manage', 'commodity.manage', 'environment.view', 'environment.manage'],
             'ppid' => ['dashboard.view', 'document.upload', 'document.view', 'document.delete', 'complaint.manage', 'reports.view', 'ai.use'],
             'operator-berita' => ['dashboard.view', 'news.create', 'news.edit', 'ai.use'],
         ];

@@ -111,4 +111,10 @@ return [
         ['label' => 'Agenda', 'route' => 'public.agenda'],
         ['label' => 'Galeri Foto', 'route' => 'public.galeri'],
     ]],
+
+    ['label' => 'SMART VILLAGE', 'children' => [
+        ['label' => 'Harga Komoditas Desa', 'route' => 'warga.komoditas'],
+        ['label' => 'Pertanian & Proyeksi Pangan', 'route' => 'warga.pertanian'],
+        ['label' => 'Lingkungan & Bank Sampah', 'route' => 'warga.lingkungan'],
+    ]],
 ];
