@@ -7,7 +7,11 @@
 
 @php
     $u = auth()->user();
-    $dbNotifications = $u ? $u->unreadNotifications()->latest()->limit(6)->get() : collect();
+@endphp
+
+@if($u && $u->isStaff())
+@php
+    $dbNotifications = $u->unreadNotifications()->latest()->limit(6)->get();
     $bellCount = $dbNotifications->count() + ($notifications ? $notifications->count() : 0);
 @endphp
 
@@ -127,18 +131,18 @@
 
         <div class="relative" x-data="{ open: false }">
             <button @click="open = !open" class="flex items-center gap-2 pl-1 pr-2 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition" aria-label="Menu akun">
-                @if($u && $u->photo_url)
+                @if($u->photo_url)
                     <img src="{{ $u->photo_url }}" alt="{{ $u->name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shadow-xs" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-                    <span class="w-8 h-8 rounded-full items-center justify-center text-white text-xs font-bold hidden" style="background: linear-gradient(135deg, #7c5cff, #22d3ee); display: none">{{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}</span>
+                    <span class="w-8 h-8 rounded-full items-center justify-center text-white text-xs font-bold hidden" style="background: linear-gradient(135deg, #7c5cff, #22d3ee); display: none">{{ strtoupper(substr($u->name, 0, 2)) }}</span>
                 @else
-                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">{{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}</span>
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">{{ strtoupper(substr($u->name, 0, 2)) }}</span>
                 @endif
                 <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 hidden sm:block"></i>
             </button>
             <div x-show="open" @click.outside="open = false" x-transition x-cloak class="absolute right-0 mt-2 w-56 panel overflow-hidden shadow-2xl">
                 <div class="px-4 py-3 border-b border-slate-100 dark:border-white/10">
-                    <p class="text-sm font-semibold truncate">{{ $u->name ?? '' }}</p>
-                    <p class="text-xs text-slate-500 truncate">{{ $u->email ?? '' }}</p>
+                    <p class="text-sm font-semibold truncate">{{ $u->name }}</p>
+                    <p class="text-xs text-slate-500 truncate">{{ $u->email }}</p>
                 </div>
                 <a href="{{ route('staff.akun.profil') }}" class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200">
                     <i data-lucide="user-check" class="w-4 h-4 text-sky-500"></i> Edit Profil
@@ -157,3 +161,4 @@
         </div>
     </div>
 </header>
+@endif

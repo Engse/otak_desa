@@ -50,10 +50,14 @@
 <body class="staff-body font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-200" x-data="{ sidebarOpen: window.innerWidth >= 1024 }">
     <div class="min-h-screen flex staff-shell">
 
-        <x-staff.sidebar />
+        @if(auth()->check() && auth()->user()->isStaff())
+            <x-staff.sidebar />
+        @endif
 
         <div class="flex-1 flex flex-col min-w-0">
-            <x-staff.topbar :title="$title ?? 'Dashboard'" :notifications="$notifications ?? null" />
+            @if(auth()->check() && auth()->user()->isStaff())
+                <x-staff.topbar :title="$title ?? 'Dashboard'" :notifications="$notifications ?? null" />
+            @endif
 
             <main class="staff-main flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
                 <div class="space-y-4 mb-4 empty:hidden">

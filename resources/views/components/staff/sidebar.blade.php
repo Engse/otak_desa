@@ -5,8 +5,12 @@
 --}}
 @php
     $u = auth()->user();
-    $can = fn(string ...$permissions) => $u && $u->hasAnyPermission($permissions);
-    $unread = $u ? $u->unreadNotifications()->count() : 0;
+@endphp
+
+@if ($u && $u->isStaff())
+@php
+    $can = fn(string ...$permissions) => $u->hasAnyPermission($permissions);
+    $unread = $u->unreadNotifications()->count();
     $reviewCount = $can('news.publish', 'news.review') ? \App\Models\News::where('status', 'review')->count() : 0;
     $mailCount = $can('mail.view')
         ? \App\Models\IncomingLetter::whereIn('status', ['new', 'pending_disposition'])->count()
@@ -38,19 +42,19 @@
                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
             <div class="w-10 h-10 rounded-full items-center justify-center text-white font-bold flex-shrink-0 hidden"
                 style="background: linear-gradient(135deg, #7c5cff, #22d3ee); display: none">
-                {{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}
+                {{ strtoupper(substr($u->name, 0, 2)) }}
             </div>
         @else
             <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0"
                 style="background: linear-gradient(135deg, #7c5cff, #22d3ee)">
-                {{ strtoupper(substr($u->name ?? 'AD', 0, 2)) }}
+                {{ strtoupper(substr($u->name, 0, 2)) }}
             </div>
         @endif
         <div class="text-white text-sm min-w-0" x-show="sidebarOpen" x-cloak>
-            <p class="font-semibold truncate">{{ $u->name ?? 'Administrator' }}</p>
+            <p class="font-semibold truncate">{{ $u->name }}</p>
             <p class="text-xs text-emerald-300 flex items-center mt-0.5 truncate">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse flex-shrink-0"></span>
-                {{ $u?->staffRole?->name ?? ($u?->isKades() ? 'Kepala Desa' : 'Perangkat Desa') }}
+                {{ $u->staffRole?->name ?? ($u->isKades() ? 'Kepala Desa' : 'Perangkat Desa') }}
             </p>
         </div>
     </div>
@@ -218,3 +222,4 @@
     </nav>
 </aside>
 <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 bg-black/40 z-20 lg:hidden"></div>
+@endif
